@@ -6,19 +6,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import {
-  listAgendaCustomers,
   listAgendaProfessionals,
   listAgendaServices,
   listAppointments,
   listAppointmentsBetween,
+  listProfessionalBlocks,
+  listProfessionalServiceLinks,
+  listRecentServiceIds,
+  dateRangeSaoPaulo,
 } from "@/lib/agenda/queries";
 import {
-  AppointmentForm,
   AppointmentStatusForm,
   CompleteAppointmentForm,
   RescheduleForm,
 } from "@/components/app/agenda-action-forms";
 import { AgendaWhatsappLink } from "@/components/app/agenda-whatsapp-link";
+import { AppointmentForm } from "@/components/app/agenda-appointment-form";
 import { AgendaWeekCalendar } from "@/components/app/agenda-week-calendar";
 import {
   addMonthsToDateString,
@@ -117,7 +120,10 @@ export default async function AgendaPage({
     return "/app/agenda?" + params.toString();
   }
 
-  const [appointments, calendarAppointments, professionals, customers, services, openRegister] = await Promise.all([
+  // Bloqueios do que está na tela (o mês não mostra horários).
+  const blockRange = view === "semana" ? { from: week.fromIso, to: week.toIso } : dateRangeSaoPaulo(date);
+
+  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks] = await Promise.all([
     listAppointments(current.company.id, date, professional),
     // A visão "Dia" usa a lista do próprio dia; só a visão "Semana" precisa dos atendimentos da semana inteira.
     view === "semana"
@@ -126,10 +132,19 @@ export default async function AgendaPage({
         ? listAppointmentsBetween(current.company.id, monthRange.fromIso, monthRange.toIso, professional)
         : Promise.resolve([]),
     listAgendaProfessionals(current.company.id),
-    listAgendaCustomers(current.company.id),
     listAgendaServices(current.company.id),
     getCurrentOpenCashRegister(current.company.id),
+    listProfessionalServiceLinks(),
+    listRecentServiceIds(current.company.id),
+    view === "mes" ? Promise.resolve([]) : listProfessionalBlocks(current.company.id, blockRange.from, blockRange.to, professional),
   ]);
+  const formData = {
+    services: services as { id: string; name: string; duration_minutes: number; sale_price: number }[],
+    professionals: professionals as { id: string; display_name: string; color: string }[],
+    links,
+    recentServiceIds,
+    canBlock: current.role === "owner" || current.role === "admin",
+  };
   const registerOpen = Boolean(openRegister);
   // Os cartões contam a mesma lista da tela, já filtrada pelo profissional.
   const stats = countByStatus(appointments);
@@ -179,7 +194,7 @@ export default async function AgendaPage({
               ) : (
                 <>{shortDateLabel(week.start)} a {shortDateLabel(week.end)}</>
               )}
-              {" "}· clique em um serviço para concluir, reagendar ou cancelar.
+              {" "}· clique em um serviço para concluir, reagendar ou cancelar{view === "mes" ? "" : "; num horário vazio, para agendar"}.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -223,6 +238,8 @@ export default async function AgendaPage({
             professionalId={professional}
             registerOpen={registerOpen}
             companyName={current.company.name}
+            formData={formData}
+            blocks={blocks}
           />
         </div>
       </section>
@@ -248,12 +265,7 @@ export default async function AgendaPage({
             <p className="mt-1 text-sm text-muted-foreground">O sistema bloqueia conflito de profissional, bloqueios e disponibilidade configurada.</p>
           </div>
           {services.length ? (
-            <AppointmentForm
-              date={date}
-              customers={customers}
-              services={services as { id: string; name: string; duration_minutes: number; sale_price: number }[]}
-              professionals={professionals as { id: string; display_name: string; color: string }[]}
-            />
+            <AppointmentForm date={date} data={formData} />
           ) : (
             <div className="rounded-lg border border-dashed p-5 text-center">
               <p className="font-medium">Nenhum serviço ativo</p>

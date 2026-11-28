@@ -2,6 +2,7 @@ import "server-only";
 
 import { createSessionClient } from "@/lib/supabase/server";
 import { normalizePhoneBr } from "@/lib/chat/phone-br";
+import type { ProfessionalBlock } from "@/lib/agenda/slots";
 import { endOfDaySaoPaulo, startOfDaySaoPauloFromDateString } from "@/lib/timezone";
 import type { Appointment } from "@/types/appointment";
 
@@ -77,17 +78,57 @@ export async function listAgendaProfessionals(companyId: string) {
   return data ?? [];
 }
 
-export async function listAgendaCustomers(companyId: string) {
+/** Que serviços cada profissional faz, com duração e preço próprios (o banco limita à empresa de quem consulta). */
+export async function listProfessionalServiceLinks() {
   const supabase = await createSessionClient();
   const { data } = await supabase
-    .from("customers")
-    .select("id,name,phone")
-    .eq("company_id", companyId)
-    .eq("status", "active")
-    .order("name")
-    .limit(500);
+    .from("professional_services")
+    .select("professional_id,service_id,duration_override_minutes,price_override");
 
   return data ?? [];
+}
+
+/** Os últimos serviços agendados, para aparecerem primeiro no formulário. */
+export async function listRecentServiceIds(companyId: string): Promise<string[]> {
+  const supabase = await createSessionClient();
+  const { data } = await supabase
+    .from("appointments")
+    .select("service_id")
+    .eq("company_id", companyId)
+    .order("created_at", { ascending: false })
+    .limit(40);
+
+  return [...new Set((data ?? []).map((row) => row.service_id))].slice(0, 4);
+}
+
+/** Bloqueios que tocam o período (ISO, UTC). */
+export async function listProfessionalBlocks(
+  companyId: string,
+  fromIso: string,
+  toIso: string,
+  professionalId?: string
+): Promise<ProfessionalBlock[]> {
+  const supabase = await createSessionClient();
+  let query = supabase
+    .from("professional_blocks")
+    .select("id,professional_id,starts_at,ends_at,reason, professional_profiles(display_name)")
+    .eq("company_id", companyId)
+    .lt("starts_at", toIso)
+    .gt("ends_at", fromIso)
+    .order("starts_at", { ascending: true })
+    .limit(500);
+
+  if (professionalId) query = query.eq("professional_id", professionalId);
+
+  const { data } = await query;
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    professional_id: row.professional_id,
+    professional_name: (row.professional_profiles as { display_name: string } | null)?.display_name ?? null,
+    starts_at: row.starts_at,
+    ends_at: row.ends_at,
+    reason: row.reason,
+  }));
 }
 
 export async function listAgendaServices(companyId: string) {

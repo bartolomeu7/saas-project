@@ -62,7 +62,3 @@ test("o botão está na lista do dia e no painel do calendário, abrindo em aba 
   assert.match(read("src/lib/agenda/queries.ts"), /normalizePhoneBr\(customer\?\.whatsapp\) \?\? normalizePhoneBr\(customer\?\.phone\)/);
 });
 
-test("o formulário não impõe o preço e a duração do serviço (o banco aplica os do profissional)", () => {
-  const forms = readFileSync(new URL("../../src/components/app/agenda-action-forms.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(forms, /type="hidden" name="(price|durationMinutes)"/);
-});

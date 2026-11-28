@@ -5,7 +5,6 @@ import { useFormState } from "react-dom";
 import type { ActionResult } from "@/lib/auth/actions";
 import {
   completeAppointmentAction,
-  createAppointmentAction,
   rescheduleAppointmentAction,
   setAppointmentStatusAction,
 } from "@/lib/agenda/actions";
@@ -18,106 +17,6 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 
 const initialState: ActionResult = {};
-
-/** Agora em São Paulo no formato do campo datetime-local (AAAA-MM-DDTHH:mm). */
-function nowSaoPauloLocal(): string {
-  return new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16);
-}
-
-/** Avisos (não bloqueiam): horário que já passou e atendimento que termina depois da meia-noite. */
-export function scheduleWarnings(startsAt: string, durationMinutes: number, nowLocal: string): string[] {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(startsAt);
-  if (!match) return [];
-  const warnings: string[] = [];
-  if (startsAt < nowLocal) warnings.push("Esse horário já passou. Confira a data se não quiser registrar um atendimento passado.");
-  if (durationMinutes > 0) {
-    const [y, mo, d, h, mi] = match.slice(1).map(Number) as [number, number, number, number, number];
-    const start = Date.UTC(y, mo - 1, d, h, mi);
-    const end = new Date(start + durationMinutes * 60000);
-    // Termina exatamente às 00:00 do dia seguinte = ainda cabe no dia; só avisa se passar disso.
-    const endsExactlyAtMidnight = end.getTime() === Date.UTC(y, mo - 1, d + 1);
-    if (end.getUTCDate() !== d && !endsExactlyAtMidnight) {
-      const hh = String(end.getUTCHours()).padStart(2, "0");
-      const mm = String(end.getUTCMinutes()).padStart(2, "0");
-      warnings.push(`Esse atendimento termina depois da meia-noite (${hh}:${mm} do dia seguinte). Confira o horário.`);
-    }
-  }
-  return warnings;
-}
-
-export function AppointmentForm({
-  date,
-  customers,
-  services,
-  professionals,
-}: {
-  date: string;
-  customers: { id: string; name: string }[];
-  services: { id: string; name: string; duration_minutes: number; sale_price: number }[];
-  professionals: { id: string; display_name: string; color: string }[];
-}) {
-  const [state, formAction] = useFormState(createAppointmentAction, initialState);
-  const keepInput = useKeepInputOnError(state);
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
-  const [startsAt, setStartsAt] = useState(date + "T08:00");
-  const service = services.find((row) => row.id === serviceId);
-  const [nowLocal, setNowLocal] = useState("");
-  useEffect(() => setNowLocal(nowSaoPauloLocal()), [startsAt]);
-  const warnings = nowLocal ? scheduleWarnings(startsAt, service?.duration_minutes ?? 0, nowLocal) : [];
-
-  return (
-    <form action={formAction} onReset={keepInput} className="grid grid-cols-1 gap-4">
-      {/* Preço e duração não vão no formulário: o banco usa os do profissional para o serviço e, na falta, os do serviço. */}
-      <label className="grid grid-cols-1 gap-1 text-sm">
-        Serviço
-        <NativeSelect
-          name="serviceId"
-          value={serviceId}
-          onChange={(event) => setServiceId(event.target.value)}
-          className="h-10 rounded-md border bg-background px-3"
-          required
-        >
-          <option value="">Selecione...</option>
-          {services.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-        </NativeSelect>
-      </label>
-      <label className="grid grid-cols-1 gap-1 text-sm">
-        Cliente
-        <NativeSelect name="customerId" className="h-10 rounded-md border bg-background px-3">
-          <option value="">Sem cliente definido</option>
-          {customers.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-        </NativeSelect>
-      </label>
-      <label className="grid grid-cols-1 gap-1 text-sm">
-        Profissional
-        <NativeSelect name="professionalId" className="h-10 rounded-md border bg-background px-3">
-          <option value="">Sem profissional definido</option>
-          {professionals.map((row) => <option key={row.id} value={row.id}>{row.display_name}</option>)}
-        </NativeSelect>
-      </label>
-      <label className="grid grid-cols-1 gap-1 text-sm">
-        Horário
-        <input
-          name="startsAt"
-          type="datetime-local"
-          value={startsAt}
-          onChange={(event) => setStartsAt(event.target.value)}
-          className="h-10 rounded-md border bg-background px-3"
-          required
-        />
-        {warnings.map((text) => (
-          <span key={text} role="status" className="text-xs text-amber-700 dark:text-amber-400">⚠ {text}</span>
-        ))}
-      </label>
-      <label className="grid grid-cols-1 gap-1 text-sm">
-        Observações
-        <textarea name="notes" rows={3} className="rounded-md border bg-background px-3 py-2" />
-      </label>
-      <SubmitButton state={state} pendingLabel="Agendando..." className="w-fit">Criar agendamento</SubmitButton>
-      <FormMessage state={state} />
-    </form>
-  );
-}
 
 export function AppointmentStatusForm({
   appointmentId,
