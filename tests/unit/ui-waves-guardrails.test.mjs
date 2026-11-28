@@ -369,9 +369,12 @@ describe("Onda E (lote 4): Caixa e Financeiro, só apresentação", () => {
     for (const view of ['view === "pagar"', 'view === "receber"', 'view === "lancamentos"', 'view === "estrutura"']) {
       assert.ok(finance.includes(view), view);
     }
-    for (const form of ["AccountsPayablePaymentForm", "SalePaymentForm", "FinancialEntryForm", "FinancialCategoryForm", "CostCenterForm"]) {
+    for (const form of ["AccountsPayablePaymentForm", "FinancialEntryForm", "FinancialCategoryForm", "CostCenterForm"]) {
       assert.match(finance, new RegExp(`<${form}`), form);
     }
+    // o recebimento de venda fica nos cartões por cliente, com a mesma trava de owner/admin
+    assert.match(finance, /<CustomerDebts[^>]+canOperate=\{canOperate\}/);
+    assert.match(read("src/components/app/customer-debts.tsx"), /canOperate \? <SalePaymentForm/);
     assert.match(finance, /canOperate \?/);
   });
 

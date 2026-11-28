@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { createSessionClient } from "@/lib/supabase/server";
 import { required } from "@/lib/supabase/required";
+import { normalizePhoneBr } from "@/lib/chat/phone-br";
 import { endOfDaySaoPaulo, startOfMonthSaoPaulo, todayDateSaoPaulo } from "@/lib/timezone";
 import {
   computeNetResult,
@@ -78,44 +79,35 @@ export async function listAccountsPayable(
   return required(await query, "listar as contas a pagar") as AccountsPayable[];
 }
 
+export const RECEIVABLES_LIMIT = 1000;
+
 export async function listAccountsReceivable(companyId: string): Promise<AccountReceivable[]> {
   const supabase = await createSessionClient();
 
+  // Itens e pagamentos vêm embutidos: com centenas de vendas, uma lista de ids na URL não caberia.
   const salesResult = await supabase
     .from("sales")
-    .select("id, customer_id, sold_at, total_amount, payment_status, customers(name)")
+    .select("id, customer_id, sold_at, total_amount, payment_status, customers(name,phone,whatsapp), sale_items(description), sale_payments(amount,status)")
     .eq("company_id", companyId)
     .eq("status", "completed")
     .eq("payment_status", "pending")
     .order("sold_at", { ascending: true })
-    .limit(100);
+    .limit(RECEIVABLES_LIMIT);
 
-  const rows = required(salesResult, "listar as vendas a receber");
-  if (!rows.length) return [];
-
-  const paymentsResult = await supabase
-    .from("sale_payments")
-    .select("sale_id, amount")
-    .eq("company_id", companyId)
-    .eq("status", "paid")
-    .in("sale_id", rows.map((row) => row.id));
-
-  const paidBySale = new Map<string, number>();
-  for (const payment of required(paymentsResult, "somar os recebimentos das vendas")) {
-    paidBySale.set(payment.sale_id, (paidBySale.get(payment.sale_id) ?? 0) + money(payment.amount));
-  }
-
-  return rows
+  return required(salesResult, "listar as vendas a receber")
     .map((row) => {
-      const paidAmount = paidBySale.get(row.id) ?? 0;
-      const outstandingAmount = Math.max(0, money(row.total_amount) - paidAmount);
-      const customer = row.customers as { name: string } | null;
+      const paidAmount = row.sale_payments.reduce((sum, payment) => (payment.status === "paid" ? sum + money(payment.amount) : sum), 0);
+      const outstandingAmount = Math.max(0, Math.round((money(row.total_amount) - paidAmount) * 100) / 100);
+      const customer = row.customers as { name: string; phone: string | null; whatsapp: string | null } | null;
       const dueDate = todayDateSaoPaulo(new Date(row.sold_at));
 
       return {
         sale_id: row.id,
         customer_id: row.customer_id,
         customer_name: customer?.name ?? null,
+        customer_phone: customer?.phone || customer?.whatsapp || null,
+        customer_whatsapp: (normalizePhoneBr(customer?.whatsapp) ?? normalizePhoneBr(customer?.phone))?.e164.slice(1) ?? null,
+        items: row.sale_items.map((item) => item.description).join(", "),
         sold_at: row.sold_at,
         due_date: dueDate,
         total_amount: money(row.total_amount),

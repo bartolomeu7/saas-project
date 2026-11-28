@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarClock, CalendarDays, CheckCircle2 } from "lucide-react";
+import { Cake, CalendarCheck, CalendarClock, CalendarDays, CheckCircle2 } from "lucide-react";
 import { MetricCard } from "@/components/app/metric-card";
 import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -158,21 +158,27 @@ export default async function AgendaPage({
         description={<span className="first-letter:uppercase">{dateLabel(date)}</span>}
         className="xl:items-end"
         actions={
-          <nav aria-label="Navegar entre os dias" className="flex flex-wrap gap-2">
-            <Link
-              href={view === "mes" ? agendaHref({ date: addMonthsToDateString(date, -1) }) : agendaHref({ date: shiftDate(date, -1) })}
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-            >
-              {view === "mes" ? "← Mês anterior" : "← Dia anterior"}
+          <div className="flex flex-wrap gap-2">
+            <Link href="/app/clientes/aniversariantes" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              <Cake aria-hidden className="h-4 w-4" />
+              Aniversariantes
             </Link>
-            <Link href={view === "semana" ? "/app/agenda" : `/app/agenda?visao=${view}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Hoje</Link>
-            <Link
-              href={view === "mes" ? agendaHref({ date: addMonthsToDateString(date, 1) }) : agendaHref({ date: shiftDate(date, 1) })}
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-            >
-              {view === "mes" ? "Próximo mês →" : "Próximo dia →"}
-            </Link>
-          </nav>
+            <nav aria-label="Navegar entre os dias" className="flex flex-wrap gap-2">
+              <Link
+                href={view === "mes" ? agendaHref({ date: addMonthsToDateString(date, -1) }) : agendaHref({ date: shiftDate(date, -1) })}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              >
+                {view === "mes" ? "← Mês anterior" : "← Dia anterior"}
+              </Link>
+              <Link href={view === "semana" ? "/app/agenda" : `/app/agenda?visao=${view}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Hoje</Link>
+              <Link
+                href={view === "mes" ? agendaHref({ date: addMonthsToDateString(date, 1) }) : agendaHref({ date: shiftDate(date, 1) })}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              >
+                {view === "mes" ? "Próximo mês →" : "Próximo dia →"}
+              </Link>
+            </nav>
+          </div>
         }
       />
 

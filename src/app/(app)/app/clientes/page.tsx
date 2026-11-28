@@ -55,6 +55,9 @@ export default async function CustomersPage({
             >
               Ranking
             </Link>
+            <Link href="/app/clientes/aniversariantes" className={cn(buttonVariants({ variant: "outline" }))}>
+              Aniversariantes
+            </Link>
             <Link
               href="/app/clientes/sorteio"
               className={cn(buttonVariants({ variant: "outline" }))}
