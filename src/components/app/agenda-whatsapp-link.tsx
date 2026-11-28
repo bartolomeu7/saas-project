@@ -21,7 +21,7 @@ export function AgendaWhatsappLink({
       <p className="text-xs text-muted-foreground">
         Para avisar pelo WhatsApp,{" "}
         <Link href={`/app/clientes/${appointment.customer_id}`} className="text-primary underline underline-offset-2">
-          cadastre um telefone válido do cliente
+          cadastre um WhatsApp ou telefone válido do cliente
         </Link>
         .
       </p>

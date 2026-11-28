@@ -194,5 +194,5 @@ test("impressão: folha própria que é a única coisa visível ao imprimir, com
   assert.ok(print.includes("no-print") && print.includes('row.status !== "cancelled" && row.status !== "no_show"'));
   assert.ok(print.includes("getCurrentCompany()"), "continua dentro da área logada, com a empresa do usuário");
   assert.ok(read("src/components/app/agenda-print-actions.tsx").includes("window.print()"));
-  assert.ok(read("src/lib/agenda/queries.ts").includes("customers(name,phone)"), "telefone do cliente na folha");
+  assert.ok(read("src/lib/agenda/queries.ts").includes("customers(name,phone,"), "telefone do cliente na folha");
 });

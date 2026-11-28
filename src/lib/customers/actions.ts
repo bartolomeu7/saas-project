@@ -111,6 +111,39 @@ export async function createCustomerAction(
   redirect(`/app/clientes/${data.id}`);
 }
 
+/** Cadastro curto (nome e telefone) feito de dentro da Agenda: mesmas regras do cadastro completo, sem redirecionar. */
+export async function quickCreateCustomerAction(
+  name: string,
+  phone: string
+): Promise<{ error: string } | { id: string; name: string; phone: string | null }> {
+  const parsed = customerSchema.safeParse({ name: String(name ?? ""), phone: String(phone ?? ""), status: "active" });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+
+  const current = await getCurrentCompany();
+  if (!current) return { error: "Nenhuma empresa encontrada para o usuário atual." };
+
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase
+    .from("customers")
+    .insert({ company_id: current.company.id, name: parsed.data.name, phone: parsed.data.phone, status: parsed.data.status })
+    .select("id")
+    .single();
+  if (error || !data) return { error: "Não foi possível salvar o cliente. Tente novamente." };
+
+  const user = await getCurrentUser();
+  await writeAuditLog(supabase, {
+    companyId: current.company.id,
+    actorUserId: user?.id ?? null,
+    entityType: "customer",
+    entityId: data.id,
+    action: AUDIT_ACTIONS.CUSTOMER_CREATED,
+    metadata: { name: parsed.data.name },
+  });
+
+  revalidatePath("/app/clientes");
+  return { id: data.id, name: parsed.data.name, phone: parsed.data.phone };
+}
+
 /**
  * Atualiza um cliente existente. O `id` é passado por bind (não vem do
  * formulário) e o company_id nunca é alterado aqui — RLS + o trigger

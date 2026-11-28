@@ -22,6 +22,9 @@ import {
 } from "@/lib/agenda/week-view";
 import { professionalDotClass, STATE_STYLES } from "@/components/app/agenda-visual";
 import { AgendaWhatsappLink } from "@/components/app/agenda-whatsapp-link";
+import { AppointmentForm, type AgendaFormData } from "@/components/app/agenda-appointment-form";
+import { DeleteBlockForm } from "@/components/app/team-action-forms";
+import { blocksOfDay, localDateTime, type ProfessionalBlock } from "@/lib/agenda/slots";
 import { TimeGrid, type TimeGridColumn } from "@/components/app/agenda-time-grid";
 import { MonthGrid } from "@/components/app/agenda-month-grid";
 import type { Appointment } from "@/types/appointment";
@@ -65,6 +68,9 @@ interface AgendaWeekCalendarProps {
   registerOpen: boolean;
   /** Nome da empresa, usado na mensagem de WhatsApp. */
   companyName: string;
+  /** O que o formulário de novo agendamento precisa (aberto ao tocar num horário vazio). */
+  formData: AgendaFormData;
+  blocks: ProfessionalBlock[];
   /** Profissionais ativos (colunas da visão "Dia"). */
   professionals?: AgendaProfessional[];
   /** Dia mostrado na visão "Dia" (YYYY-MM-DD) ou qualquer dia do mês na visão "Mês". */
@@ -80,11 +86,15 @@ export function AgendaWeekCalendar({
   professionalId,
   registerOpen,
   companyName,
+  formData,
+  blocks,
   professionals = [],
   dayDate,
 }: AgendaWeekCalendarProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [slot, setSlot] = useState<{ date: string; startsAt: string; professionalId?: string } | null>(null);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const now = useMemo(() => new Date(nowIso), [nowIso]);
 
   // A busca filtra o que já está na tela (semana, dia ou mês escolhido): cliente, serviço, profissional e observação.
@@ -111,10 +121,11 @@ export function AgendaWeekCalendar({
         subtitle: shortDateLabel(day),
         href: dayHref(day),
         items: byDay.get(day) ?? [],
+        blocked: blocksOfDay(blocks, day),
       })),
     // dayHref depende só de professionalId
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [days, byDay, professionalId]
+    [days, byDay, professionalId, blocks]
   );
 
   const professionalColumns = useMemo<TimeGridColumn[]>(() => {
@@ -127,6 +138,7 @@ export function AgendaWeekCalendar({
       title: person.display_name,
       dotClass: professionalDotClass(person.color),
       items: visible.filter((row) => row.professional_id === person.id),
+      blocked: blocksOfDay(blocks, date).filter((block) => block.professional_id === person.id),
     }));
     const unassigned = visible.filter((row) => !row.professional_id || !known.has(row.professional_id));
     // "Sem profissional" aparece quando há atendimento sem profissional (ou de profissional que não está na lista) ou quando não há nenhum profissional.
@@ -134,7 +146,7 @@ export function AgendaWeekCalendar({
       columns.push({ key: "sem-profissional", date, title: columns.length === 0 ? "Atendimentos" : "Sem profissional", items: unassigned });
     }
     return columns;
-  }, [visible, professionals, professionalId, dayDate, todayDate]);
+  }, [visible, professionals, professionalId, dayDate, todayDate, blocks]);
 
   function dayHref(day: string) {
     const params = new URLSearchParams({ date: day });
@@ -148,6 +160,15 @@ export function AgendaWeekCalendar({
     if (professionalId) params.set("professional", professionalId);
     return `/app/agenda?${params.toString()}`;
   }
+
+  const selectedBlock = blocks.find((block) => block.id === selectedBlockId) ?? null;
+  /** Coluna do dia = profissional; coluna da semana = dia (vale o profissional filtrado, se houver). */
+  function openSlot(column: TimeGridColumn, minutes: number) {
+    const person = professionals.some((row) => row.id === column.key) ? column.key : professionalId;
+    setSlot({ date: column.date, startsAt: localDateTime(column.date, minutes), professionalId: person });
+  }
+  const openDay = (day: string) => setSlot({ date: day, startsAt: localDateTime(day, 8 * 60), professionalId });
+  const dayList = <DayList days={days} byDay={byDay} todayDate={todayDate} now={now} dayHref={dayHref} onSelect={setSelectedId} blocks={blocks} onNew={openDay} onSelectBlock={setSelectedBlockId} />;
 
   return (
     <div className="flex flex-col gap-4">
@@ -181,19 +202,50 @@ export function AgendaWeekCalendar({
       {mode === "month" ? (
         <MonthGrid days={days} monthDate={dayDate ?? todayDate} todayDate={todayDate} byDay={byDay} now={now} dayHref={dayViewHref} onSelect={setSelectedId} />
       ) : mode === "day" ? (
-        <TimeGrid columns={professionalColumns} todayDate={todayDate} now={now} onSelect={setSelectedId} minColumnWidth={170} hideTodayBadge />
+        <TimeGrid columns={professionalColumns} todayDate={todayDate} now={now} onSelect={setSelectedId} onSlot={openSlot} onSelectBlock={setSelectedBlockId} minColumnWidth={170} hideTodayBadge />
       ) : mode === "hours" ? (
         <>
           <div className="hidden md:block">
-            <TimeGrid columns={weekColumns} todayDate={todayDate} now={now} onSelect={setSelectedId} minColumnWidth={118} showProfessional />
+            <TimeGrid columns={weekColumns} todayDate={todayDate} now={now} onSelect={setSelectedId} onSlot={openSlot} onSelectBlock={setSelectedBlockId} minColumnWidth={118} showProfessional />
           </div>
-          <div className="md:hidden">
-            <DayList days={days} byDay={byDay} todayDate={todayDate} now={now} dayHref={dayHref} onSelect={setSelectedId} />
-          </div>
+          <div className="md:hidden">{dayList}</div>
         </>
       ) : (
-        <DayList days={days} byDay={byDay} todayDate={todayDate} now={now} dayHref={dayHref} onSelect={setSelectedId} />
+        dayList
       )}
+
+      <Dialog open={slot !== null} onOpenChange={(open) => { if (!open) setSlot(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo agendamento</DialogTitle>
+            <DialogDescription>{slot ? `${weekdayShort(slot.date)} ${shortDateLabel(slot.date)}` : ""}</DialogDescription>
+          </DialogHeader>
+          {slot ? (
+            formData.services.length ? (
+              <AppointmentForm key={slot.startsAt + (slot.professionalId ?? "")} date={slot.date} data={formData} defaultStartsAt={slot.startsAt} defaultProfessionalId={slot.professionalId} onSuccess={() => setSlot(null)} />
+            ) : (
+              <p className="text-sm">Cadastre um serviço para começar a agendar. <Link href="/app/servicos/novo" className="text-primary underline">Novo serviço</Link></p>
+            )
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedBlock !== null} onOpenChange={(open) => { if (!open) setSelectedBlockId(null); }}>
+        <DialogContent>
+          {selectedBlock ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Horário bloqueado</DialogTitle>
+                <DialogDescription>
+                  {selectedBlock.professional_name ?? "Profissional"} · {shortDateLabel(dayKeyOf(selectedBlock.starts_at))} {timeLabel(selectedBlock.starts_at)} até {shortDateLabel(dayKeyOf(selectedBlock.ends_at))} {timeLabel(selectedBlock.ends_at)}
+                </DialogDescription>
+              </DialogHeader>
+              {selectedBlock.reason ? <p className="text-sm">{selectedBlock.reason}</p> : null}
+              {formData.canBlock ? <DeleteBlockForm blockId={selectedBlock.id} /> : null}
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
         <DialogContent>
@@ -242,7 +294,7 @@ function AppointmentChip({
   );
 }
 
-function DayList({ days, byDay, todayDate, now, dayHref, onSelect }: ViewProps) {
+function DayList({ days, byDay, todayDate, now, dayHref, onSelect, blocks, onNew, onSelectBlock }: ViewProps & { blocks: ProfessionalBlock[]; onNew: (day: string) => void; onSelectBlock: (id: string) => void }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {days.map((day) => {
@@ -265,6 +317,14 @@ function DayList({ days, byDay, todayDate, now, dayHref, onSelect }: ViewProps) 
               {items.map((appointment) => (
                 <AppointmentChip key={appointment.id} appointment={appointment} now={now} onSelect={onSelect} />
               ))}
+              {blocksOfDay(blocks, day).map((block) => (
+                <button key={block.id} type="button" onClick={() => onSelectBlock(block.id)} className="rounded-md border border-dashed bg-muted/40 px-2 py-1.5 text-left text-xs text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                  Bloqueado {localDateTime(day, block.startMin).slice(11)}–{localDateTime(day, block.endMin).slice(11)}{block.professional_name ? ` · ${block.professional_name}` : ""}
+                </button>
+              ))}
+              <button type="button" onClick={() => onNew(day)} aria-label={`Agendar em ${weekdayShort(day)} ${shortDateLabel(day)}`} className="rounded-md border border-dashed px-2 py-1 text-xs text-muted-foreground hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-ring">
+                + Agendar
+              </button>
             </div>
           </section>
         );

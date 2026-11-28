@@ -137,7 +137,7 @@ import { readFileSync as _read } from "node:fs";
   const hr = _read(new URL("../../src/lib/hr/actions.ts", import.meta.url), "utf8");
   const form = _read(new URL("../../src/components/app/hr-batch-payroll-form.tsx", import.meta.url), "utf8");
   const css = _read(new URL("../../src/app/globals.css", import.meta.url), "utf8");
-  const agendaForms = _read(new URL("../../src/components/app/agenda-action-forms.tsx", import.meta.url), "utf8");
+  const agendaForms = _read(new URL("../../src/components/app/agenda-appointment-form.tsx", import.meta.url), "utf8");
   test("RH: folha sem data informada (lote) vence no dia de pagamento do funcionário, e mês anterior à admissão é recusado", () => {
     assert.ok(hr.includes("dueOn || nextPayday(employee, monthEnd)"));
     assert.ok(hr.includes("anterior à admissão"));

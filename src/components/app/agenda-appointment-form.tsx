@@ -1,0 +1,229 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useFormState } from "react-dom";
+import type { ActionResult } from "@/lib/auth/actions";
+import { createAppointmentAction } from "@/lib/agenda/actions";
+import { createProfessionalBlockAction } from "@/lib/team/actions";
+import { CustomerPicker, type PickedCustomer } from "@/components/app/agenda-customer-picker";
+import { FormMessage } from "@/components/shared/auth/form-message";
+import { SubmitButton } from "@/components/shared/auth/submit-button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { cn } from "@/lib/utils";
+
+const initialState: ActionResult = {};
+const field = "h-10 w-full min-w-0 rounded-md border bg-background px-3";
+const label = "grid grid-cols-1 gap-1 text-sm";
+
+export interface AgendaFormData {
+  services: { id: string; name: string; duration_minutes: number; sale_price: number }[];
+  professionals: { id: string; display_name: string; color: string }[];
+  /** serviços que cada profissional faz, com duração e preço próprios quando houver */
+  links: { professional_id: string; service_id: string; duration_override_minutes: number | null; price_override: number | null }[];
+  recentServiceIds: string[];
+  /** só dono e administrador bloqueiam horário (regra do banco) */
+  canBlock: boolean;
+}
+
+interface AppointmentFormProps {
+  date: string;
+  data: AgendaFormData;
+  defaultStartsAt?: string;
+  defaultProfessionalId?: string;
+  onSuccess?: () => void;
+}
+
+/** Agora em São Paulo no formato do campo datetime-local (AAAA-MM-DDTHH:mm). */
+function nowSaoPauloLocal(): string {
+  return new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T").slice(0, 16);
+}
+
+/** Avisos (não bloqueiam): horário que já passou e atendimento que termina depois da meia-noite. */
+export function scheduleWarnings(startsAt: string, durationMinutes: number, nowLocal: string): string[] {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(startsAt);
+  if (!match) return [];
+  const warnings: string[] = [];
+  if (startsAt < nowLocal) warnings.push("Esse horário já passou. Confira a data se não quiser registrar um atendimento passado.");
+  if (durationMinutes > 0) {
+    const [y, mo, d, h, mi] = match.slice(1).map(Number) as [number, number, number, number, number];
+    const start = Date.UTC(y, mo - 1, d, h, mi);
+    const end = new Date(start + durationMinutes * 60000);
+    // Termina exatamente às 00:00 do dia seguinte = ainda cabe no dia; só avisa se passar disso.
+    const endsExactlyAtMidnight = end.getTime() === Date.UTC(y, mo - 1, d + 1);
+    if (end.getUTCDate() !== d && !endsExactlyAtMidnight) {
+      const hh = String(end.getUTCHours()).padStart(2, "0");
+      const mm = String(end.getUTCMinutes()).padStart(2, "0");
+      warnings.push(`Esse atendimento termina depois da meia-noite (${hh}:${mm} do dia seguinte). Confira o horário.`);
+    }
+  }
+  return warnings;
+}
+
+/** Marcar um atendimento ou bloquear um horário, na mesma tela. */
+export function AppointmentForm(props: AppointmentFormProps) {
+  const [mode, setMode] = useState<"appointment" | "block">("appointment");
+  const canBlock = props.data.canBlock && props.data.professionals.length > 0;
+
+  return (
+    <div className="grid grid-cols-1 gap-4">
+      {canBlock ? (
+        <div role="group" aria-label="O que marcar" className="flex w-fit gap-1 rounded-full border p-0.5">
+          {([["appointment", "Atendimento"], ["block", "Bloqueio"]] as const).map(([key, text]) => (
+            <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)} className={cn("rounded-full px-3 py-1 text-xs", mode === key && "bg-primary text-primary-foreground")}>
+              {text}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {canBlock && mode === "block" ? <BlockForm {...props} /> : <ServiceForm {...props} />}
+    </div>
+  );
+}
+
+function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuccess }: AppointmentFormProps) {
+  const { services, professionals, links, recentServiceIds } = data;
+  const [state, formAction] = useFormState(createAppointmentAction, initialState);
+  const [serviceId, setServiceId] = useState(recentServiceIds.find((id) => services.some((row) => row.id === id)) ?? services[0]?.id ?? "");
+  const [professionalId, setProfessionalId] = useState(defaultProfessionalId ?? "");
+  const [startsAt, setStartsAt] = useState(defaultStartsAt ?? date + "T08:00");
+  const [customer, setCustomer] = useState<PickedCustomer | null>(null);
+  const [duration, setDuration] = useState("");
+  const [price, setPrice] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [times, setTimes] = useState("4");
+  const [notes, setNotes] = useState("");
+  const [nowLocal, setNowLocal] = useState("");
+  useEffect(() => setNowLocal(nowSaoPauloLocal()), [startsAt]);
+
+  const does = (professional: string, service: string) => links.some((link) => link.professional_id === professional && link.service_id === service);
+  // Um profissional que não faz o serviço seria recusado pelo banco: volta para "sem profissional".
+  const chosen = professionalId && does(professionalId, serviceId) ? professionalId : "";
+  const service = services.find((row) => row.id === serviceId);
+  const link = links.find((row) => row.professional_id === chosen && row.service_id === serviceId);
+  const defaultDuration = link?.duration_override_minutes ?? service?.duration_minutes ?? 0;
+  const defaultPrice = link?.price_override ?? service?.sale_price ?? 0;
+  const warnings = nowLocal ? scheduleWarnings(startsAt, Number(duration) || defaultDuration, nowLocal) : [];
+  const recent = recentServiceIds.flatMap((id) => services.filter((row) => row.id === id));
+  const option = (row: (typeof services)[number]) => <option key={row.id} value={row.id}>{row.name}</option>;
+
+  useEffect(() => {
+    if (!state.success) return;
+    setCustomer(null);
+    setDuration("");
+    setPrice("");
+    setRepeat("");
+    setNotes("");
+    onSuccess?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  return (
+    // Todos os campos são controlados: o "limpar" automático do React é cancelado e a limpeza é a do efeito acima.
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="grid grid-cols-1 gap-4">
+      <CustomerPicker value={customer} onChange={setCustomer} />
+      <label className={label}>
+        Serviço
+        <NativeSelect name="serviceId" value={serviceId} onChange={(event) => setServiceId(event.target.value)} className={field} required>
+          <option value="">Selecione...</option>
+          {recent.length ? (
+            <>
+              <optgroup label="Usados recentemente">{recent.map(option)}</optgroup>
+              <optgroup label="Outros serviços">{services.filter((row) => !recentServiceIds.includes(row.id)).map(option)}</optgroup>
+            </>
+          ) : (
+            services.map(option)
+          )}
+        </NativeSelect>
+      </label>
+      <label className={label}>
+        Profissional
+        <NativeSelect name="professionalId" value={chosen} onChange={(event) => setProfessionalId(event.target.value)} className={field}>
+          <option value="">Sem profissional definido</option>
+          {professionals.map((row) => {
+            const able = does(row.id, serviceId);
+            return <option key={row.id} value={row.id} disabled={!able}>{row.display_name}{able ? "" : " (não faz este serviço)"}</option>;
+          })}
+        </NativeSelect>
+      </label>
+      <label className={label}>
+        Horário
+        <input name="startsAt" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} className={field} required />
+        {warnings.map((text) => (
+          <span key={text} role="status" className="text-xs text-amber-700 dark:text-amber-400">⚠ {text}</span>
+        ))}
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className={label}>
+          Duração (min)
+          <input name="durationMinutes" type="number" min="5" max="1440" step="5" inputMode="numeric" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder={defaultDuration ? String(defaultDuration) : ""} className={field} />
+        </label>
+        <label className={label}>
+          Preço (R$)
+          <input name="price" inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} placeholder={defaultPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} className={field} />
+        </label>
+        <p className="col-span-2 -mt-2 text-xs text-muted-foreground">Em branco, vale o cadastrado.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <label className={cn(label, !repeat && "col-span-2")}>
+          Repetir
+          <NativeSelect name="repeat" value={repeat} onChange={(event) => setRepeat(event.target.value)} className={field}>
+            <option value="">Não repetir</option>
+            <option value="weekly">Toda semana</option>
+            <option value="biweekly">A cada 2 semanas</option>
+            <option value="monthly">Todo mês</option>
+          </NativeSelect>
+        </label>
+        {repeat ? (
+          <label className={label}>
+            Quantas vezes
+            <input name="times" type="number" min="2" max="12" value={times} onChange={(event) => setTimes(event.target.value)} className={field} required />
+          </label>
+        ) : null}
+      </div>
+      <label className={label}>
+        Observações
+        <textarea name="notes" rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} className="rounded-md border bg-background px-3 py-2" />
+      </label>
+      <SubmitButton state={state} pendingLabel="Agendando..." className="w-fit">Criar agendamento</SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+function BlockForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuccess }: AppointmentFormProps) {
+  const [state, formAction] = useFormState(createProfessionalBlockAction, initialState);
+  const keepInput = useKeepInputOnError(state);
+  const startsAt = defaultStartsAt ?? date + "T12:00";
+  const endsAt = startsAt.slice(0, 11) + String(Math.min(23, Number(startsAt.slice(11, 13)) + 1)).padStart(2, "0") + startsAt.slice(13);
+
+  useEffect(() => {
+    if (state.success) onSuccess?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  return (
+    <form action={formAction} onReset={keepInput} className="grid grid-cols-1 gap-4">
+      <label className={label}>
+        Profissional
+        <NativeSelect name="professionalId" defaultValue={defaultProfessionalId ?? data.professionals[0]?.id ?? ""} className={field} required>
+          {data.professionals.map((row) => <option key={row.id} value={row.id}>{row.display_name}</option>)}
+        </NativeSelect>
+      </label>
+      <label className={label}>
+        Início
+        <input name="startsAt" type="datetime-local" defaultValue={startsAt} className={field} required />
+      </label>
+      <label className={label}>
+        Fim
+        <input name="endsAt" type="datetime-local" defaultValue={endsAt} className={field} required />
+      </label>
+      <label className={label}>
+        Motivo
+        <input name="reason" placeholder="Almoço, folga, compromisso..." className={field} />
+      </label>
+      <SubmitButton state={state} pendingLabel="Bloqueando..." className="w-fit">Bloquear horário</SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}

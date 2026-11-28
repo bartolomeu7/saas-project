@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo, todayDateSaoPaulo } from "@/lib/timezone";
 import { createAppointmentCore, offDayError } from "@/lib/agenda/create-core";
+import { repeatStarts } from "@/lib/agenda/repeat";
+import { getCurrentCompany } from "@/lib/companies/queries";
+import { buildSearchOr } from "@/lib/search/pattern";
 import type { ActionResult } from "@/lib/auth/actions";
 import type { Database } from "@/types/supabase";
 import { cleanText } from "@/lib/validations/common";
@@ -53,13 +56,47 @@ export async function createAppointmentAction(
   }
   if (startsAtOutOfRange(startsAt)) return { error: "Data fora do período permitido (de 2 anos atrás a 3 anos à frente)." };
   if (isMoneyTooLarge(textValue(formData.get("price")))) return { error: MONEY_TOO_LARGE_MESSAGE };
+  // Em branco vale o cadastrado; algo digitado e ilegível não pode virar o padrão em silêncio.
+  if (textValue(formData.get("price")) && price === undefined) return { error: "Preço inválido." };
+  if (textValue(formData.get("durationMinutes")) && (duration === undefined || duration > 1440)) return { error: "Duração inválida (em minutos, até 1440)." };
   if (notes && notes.length > MAX_NOTES) return { error: `Observação: máximo de ${MAX_NOTES} caracteres.` };
+  const starts = repeatStarts(startsAt, textValue(formData.get("repeat")), Number(textValue(formData.get("times"))));
+  if (!starts) return { error: "Para repetir, escolha de 2 a 12 vezes." };
+  if (starts.some(startsAtOutOfRange)) return { error: "A repetição passa do período permitido (até 3 anos à frente)." };
+
   const supabase = await createSessionClient();
-  const result = await createAppointmentCore(supabase, { customerId, serviceId, professionalId, startsAtLocal: startsAt, durationMinutes: duration, price, notes });
-  if ("error" in result) return { error: result.error };
+  const failed: { day: string; error: string }[] = [];
+  // Um por vez: cada horário passa pelas mesmas conferências (conflito, expediente, bloqueio).
+  for (const startsAtLocal of starts) {
+    const result = await createAppointmentCore(supabase, { customerId, serviceId, professionalId, startsAtLocal, durationMinutes: duration, price, notes });
+    if ("error" in result) failed.push({ day: `${startsAtLocal.slice(8, 10)}/${startsAtLocal.slice(5, 7)}`, error: result.error });
+  }
+  const created = starts.length - failed.length;
+  const reasons = failed.map((item) => `${item.day}: ${item.error}`).join(" ");
+  if (!created) return { error: starts.length === 1 ? failed[0]!.error : `Nenhum horário foi criado. ${reasons}` };
 
   revalidatePath("/app/agenda");
-  return { success: "Agendamento criado." };
+  if (starts.length === 1) return { success: "Agendamento criado." };
+  return {
+    success: failed.length ? `${created} de ${starts.length} agendamentos criados. Não criados: ${reasons}` : `${created} agendamentos criados.`,
+  };
+}
+
+/** Clientes ativos da empresa por nome ou telefone, para o novo agendamento (a lista inteira não vai para o navegador). */
+export async function searchAgendaCustomersAction(term: string): Promise<{ id: string; name: string; phone: string | null }[]> {
+  const filter = buildSearchOr(String(term ?? "").slice(0, 80), ["name"], ["phone", "whatsapp"]);
+  const current = await getCurrentCompany();
+  if (!filter || !current) return [];
+  const supabase = await createSessionClient();
+  const { data } = await supabase
+    .from("customers")
+    .select("id,name,phone,whatsapp")
+    .eq("company_id", current.company.id)
+    .eq("status", "active")
+    .or(filter)
+    .order("name")
+    .limit(8);
+  return (data ?? []).map((row) => ({ id: row.id, name: row.name, phone: row.phone || row.whatsapp || null }));
 }
 
 export async function rescheduleAppointmentAction(

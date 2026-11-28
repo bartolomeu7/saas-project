@@ -11,6 +11,7 @@ import {
   timelinePercent,
 } from "@/lib/agenda/week-view";
 import { STATE_STYLES } from "@/components/app/agenda-visual";
+import { slotMinutes, type DayBlock } from "@/lib/agenda/slots";
 import type { Appointment } from "@/types/appointment";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,8 @@ export interface TimeGridColumn {
   /** Se informado, o cabeçalho vira link. */
   href?: string;
   items: Appointment[];
+  /** Horários bloqueados do dia (ficam atrás dos atendimentos). */
+  blocked?: DayBlock[];
 }
 
 interface TimeGridProps {
@@ -43,13 +46,16 @@ interface TimeGridProps {
   showProfessional?: boolean;
   /** Esconde o "Hoje" do cabeçalho (na visão do dia todas as colunas são o mesmo dia). */
   hideTodayBadge?: boolean;
+  /** Toque num horário vazio (minuto do dia, de meia em meia hora). */
+  onSlot: (column: TimeGridColumn, minutes: number) => void;
+  onSelectBlock: (id: string) => void;
 }
 
 /**
  * Grade de horas: eixo de horas à esquerda, uma coluna por dia (ou por profissional), cada atendimento do tamanho da sua
  * duração, atendimentos que se sobrepõem lado a lado e uma linha vermelha no horário de agora na coluna de hoje.
  */
-export function TimeGrid({ columns, todayDate, now, onSelect, minColumnWidth = 120, showProfessional = false, hideTodayBadge = false }: TimeGridProps) {
+export function TimeGrid({ columns, todayDate, now, onSelect, minColumnWidth = 120, showProfessional = false, hideTodayBadge = false, onSlot, onSelectBlock }: TimeGridProps) {
   const range = useMemo(() => timelineHourRange(columns.flatMap((column) => column.items)), [columns]);
   const hours = Array.from({ length: range.last - range.first }, (_, index) => range.first + index);
   const heightPx = hours.length * HOUR_PX;
@@ -82,12 +88,35 @@ export function TimeGrid({ columns, todayDate, now, onSelect, minColumnWidth = 1
           return (
             <div
               key={column.key}
-              className={cn("relative border-l", isToday && "bg-primary/5")}
+              className={cn("relative cursor-pointer border-l", isToday && "bg-primary/5")}
               style={{ height: heightPx }}
+              // Atalho de mouse e toque; pelo teclado o mesmo formulário está em "Novo agendamento".
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("button")) return;
+                onSlot(column, slotMinutes(event.clientY - event.currentTarget.getBoundingClientRect().top, HOUR_PX, range.first));
+              }}
             >
               {hours.map((hour) => (
-                <div key={hour} className="border-b border-border/60" style={{ height: HOUR_PX }} aria-hidden />
+                <div key={hour} className="border-b border-border/60 hover:bg-muted/20" style={{ height: HOUR_PX }} aria-hidden />
               ))}
+
+              {(column.blocked ?? []).map((block) => {
+                const from = Math.max(block.startMin, range.first * 60);
+                const to = Math.min(block.endMin, range.last * 60);
+                if (to <= from) return null;
+                const text = `Bloqueado${showProfessional && block.professional_name ? ` · ${block.professional_name}` : ""}${block.reason ? ` · ${block.reason}` : ""}`;
+                return (
+                  <button
+                    key={block.id}
+                    type="button"
+                    onClick={() => onSelectBlock(block.id)}
+                    className="absolute inset-x-0.5 overflow-hidden rounded-md border border-dashed border-muted-foreground/40 bg-muted/60 px-1.5 py-1 text-left text-[11px] leading-tight text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    style={{ top: `${((from - range.first * 60) / rangeMinutes) * 100}%`, height: `${((to - from) / rangeMinutes) * 100}%` }}
+                  >
+                    {text}
+                  </button>
+                );
+              })}
 
               {blocks.map(({ item, startMin, endMin, lane, lanes }) => {
                 const topPercent = ((startMin - range.first * 60) / rangeMinutes) * 100;

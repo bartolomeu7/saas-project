@@ -59,5 +59,6 @@ test("o botão está na lista do dia e no painel do calendário, abrindo em aba 
   assert.match(read("src/app/(app)/app/agenda/page.tsx"), /<AgendaWhatsappLink appointment=\{appointment\}/);
   assert.match(read("src/components/app/agenda-week-calendar.tsx"), /<AgendaWhatsappLink[^>]+showHint/);
   assert.match(read("src/components/app/agenda-whatsapp-link.tsx"), /rel="noopener noreferrer"/);
-  assert.match(read("src/lib/agenda/queries.ts"), /customer_whatsapp: normalizePhoneBr/);
+  assert.match(read("src/lib/agenda/queries.ts"), /normalizePhoneBr\(customer\?\.whatsapp\) \?\? normalizePhoneBr\(customer\?\.phone\)/);
 });
+
