@@ -11,6 +11,11 @@ export interface AccountReceivable {
   sale_id: string;
   customer_id: string | null;
   customer_name: string | null;
+  customer_phone?: string | null;
+  /** só dígitos, com o 55; null se não houver número brasileiro válido */
+  customer_whatsapp?: string | null;
+  /** nomes dos itens vendidos, separados por vírgula */
+  items?: string;
   sold_at: string;
   due_date: string | null;
   total_amount: number;

@@ -10,7 +10,7 @@ import {
   customRangeSaoPaulo,
 } from "@/lib/timezone";
 
-export type RankingPeriod = "month" | "quarter" | "semester" | "year" | "custom";
+export type RankingPeriod = "month" | "quarter" | "semester" | "year" | "last12" | "custom";
 
 export interface CustomerRankingEntry {
   customerId: string;
@@ -63,6 +63,9 @@ export function resolvePeriodRange(
     }
     case "year":
       start = startOfYearSaoPaulo(now);
+      break;
+    case "last12":
+      start = startOfDaySaoPaulo(new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000));
       break;
     default:
       // "custom" sem from/to definidos: últimos 30 dias como padrão razoável.

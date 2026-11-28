@@ -2,6 +2,8 @@ import "server-only";
 
 import { cache } from "react";
 import { createSessionClient } from "@/lib/supabase/server";
+import { required } from "@/lib/supabase/required";
+import { normalizePhoneBr } from "@/lib/chat/phone-br";
 import { buildSearchOr } from "@/lib/search/pattern";
 import type { Customer, CustomerStatus } from "@/types/customer";
 
@@ -156,4 +158,32 @@ export async function getRecentCustomers(
   }
 
   return (data ?? []) as Customer[];
+}
+
+/** Clientes ativos com data de nascimento, já com o número do WhatsApp. Lê em páginas: o banco devolve até 1000 por vez. */
+export async function listCustomerBirthdays(companyId: string) {
+  const supabase = await createSessionClient();
+  const rows: { id: string; name: string; birth_date: string; phone: string | null; whatsapp: string | null }[] = [];
+  for (let from = 0; from < 20_000; from += 1000) {
+    const result = await supabase
+      .from("customers")
+      .select("id,name,birth_date,phone,whatsapp")
+      .eq("company_id", companyId)
+      .eq("status", "active")
+      .not("birth_date", "is", null)
+      .order("id")
+      .range(from, from + 999);
+    const page = required(result, "listar os aniversariantes");
+    for (const row of page) {
+      rows.push({
+        id: row.id,
+        name: row.name,
+        birth_date: row.birth_date!,
+        phone: row.phone || row.whatsapp || null,
+        whatsapp: (normalizePhoneBr(row.whatsapp) ?? normalizePhoneBr(row.phone))?.e164.slice(1) ?? null,
+      });
+    }
+    if (page.length < 1000) break;
+  }
+  return rows;
 }

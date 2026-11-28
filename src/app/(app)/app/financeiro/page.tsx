@@ -7,7 +7,9 @@ import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
-import { getFinanceWorkspace } from "@/lib/finance/queries";
+import { getFinanceWorkspace, RECEIVABLES_LIMIT } from "@/lib/finance/queries";
+import { filterDebts, groupByCustomer } from "@/lib/finance/collections";
+import { CustomerDebts } from "@/components/app/customer-debts";
 import { resolveReportRange } from "@/lib/reports/period";
 import { parseComposition, ReportEntries } from "@/components/app/report-entries";
 import {
@@ -196,12 +198,16 @@ export default async function FinancePage({
   }
 
   if (view === "receber") {
+    const query = (first(searchParams?.busca) ?? "").slice(0, 80);
+    const debts = groupByCustomer(receivables);
+    const shown = filterDebts(debts, query);
+    const listed = receivables.reduce((sum, row) => sum + row.outstanding_amount, 0);
     return (
       <PageShell current="receber">
         <div className="grid gap-3 sm:grid-cols-3">
           <Kpi label="A receber" value={money(dashboard.accountsReceivable)} />
           <Kpi label="Vencidas" value={String(dashboard.overdueReceivableCount)} detail="vendas pendentes" />
-          <Kpi label="Itens" value={String(receivables.length)} />
+          <Kpi label="Clientes devendo" value={String(debts.filter((debt) => debt.customerId).length)} detail={`${receivables.length} venda${receivables.length === 1 ? "" : "s"} em aberto`} />
         </div>
 
         {!canOperate && (
@@ -210,42 +216,33 @@ export default async function FinancePage({
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
-          <Table className="w-full min-w-[850px] text-sm">
-            <TableHeader className="bg-secondary/60 text-[11px] uppercase tracking-wider">
-              <TableRow className="border-b text-left text-muted-foreground">
-                <TableHead className="p-3">Venda</TableHead>
-                <TableHead className="p-3">Cliente</TableHead>
-                <TableHead className="p-3">Data</TableHead>
-                <TableHead className="p-3 text-right">Total</TableHead>
-                <TableHead className="p-3 text-right">Recebido</TableHead>
-                <TableHead className="p-3 text-right">Saldo</TableHead>
-                <TableHead className="p-3">Receber</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {receivables.map((row) => (
-                <TableRow key={row.sale_id} className="border-b align-top last:border-0 hover:bg-muted/30">
-                  <TableCell className="p-3"><Link href={"/app/vendas/" + row.sale_id} className="font-medium hover:underline">{row.sale_id.slice(0, 8).toUpperCase()}</Link></TableCell>
-                  <TableCell className="p-3">{row.customer_name ?? "Consumidor"}</TableCell>
-                  <TableCell className="p-3">{dateOnly(row.sold_at)}</TableCell>
-                  <TableCell className="p-3 text-right">{money(row.total_amount)}</TableCell>
-                  <TableCell className="p-3 text-right">{money(row.paid_amount)}</TableCell>
-                  <TableCell className="p-3 text-right font-semibold">{money(row.outstanding_amount)}</TableCell>
-                  <TableCell className="p-3">
-                    {canOperate ? (
-                      <SalePaymentForm saleId={row.sale_id} balance={row.outstanding_amount} />
-                    ) : (
-                      <span className="text-xs text-muted-foreground">Somente leitura</span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          {!receivables.length && <div className="p-10 text-center text-sm text-muted-foreground">Nenhum recebível pendente.</div>}
-          {receivables.reduce((sum, row) => sum + row.outstanding_amount, 0) < dashboard.accountsReceivable - 0.005 && <p className="border-t p-3 text-xs text-muted-foreground">Mostrando as 100 vendas pendentes mais antigas; o total a receber acima considera todas.</p>}
-        </div>
+        {debts.length ? (
+          <form role="search" action="/app/financeiro" className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="view" value="receber" />
+            <input
+              key={query}
+              type="search"
+              name="busca"
+              defaultValue={query}
+              aria-label="Buscar cliente por nome ou telefone"
+              placeholder="Buscar cliente por nome ou telefone"
+              className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
+            />
+            <button type="submit" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Buscar</button>
+            {query ? <Link href="/app/financeiro?view=receber" className="text-sm text-primary hover:underline">Limpar</Link> : null}
+          </form>
+        ) : null}
+
+        {shown.length ? (
+          <CustomerDebts debts={shown} companyName={current.company.name} canOperate={canOperate} />
+        ) : (
+          <div className="rounded-xl border border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
+            {query ? "Nenhum cliente com valor em aberto para essa busca." : "Nenhum recebível pendente."}
+          </div>
+        )}
+        {listed < dashboard.accountsReceivable - 0.005 && (
+          <p className="text-xs text-muted-foreground">Mostrando as {RECEIVABLES_LIMIT} vendas pendentes mais antigas; o total a receber acima considera todas.</p>
+        )}
       </PageShell>
     );
   }

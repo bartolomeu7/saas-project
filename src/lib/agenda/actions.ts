@@ -77,9 +77,9 @@ export async function createAppointmentAction(
 
   revalidatePath("/app/agenda");
   if (starts.length === 1) return { success: "Agendamento criado." };
-  return {
-    success: failed.length ? `${created} de ${starts.length} agendamentos criados. Não criados: ${reasons}` : `${created} agendamentos criados.`,
-  };
+  if (!failed.length) return { success: `${created} agendamentos criados.` };
+  // "partial": a janela do agendamento não fecha, para a pessoa ler quais dias ficaram de fora.
+  return { success: `${created} de ${starts.length} agendamentos criados. Não criados: ${reasons}`, code: "partial" };
 }
 
 /** Clientes ativos da empresa por nome ou telefone, para o novo agendamento (a lista inteira não vai para o navegador). */

@@ -114,7 +114,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
     setPrice("");
     setRepeat("");
     setNotes("");
-    onSuccess?.();
+    if (state.code !== "partial") onSuccess?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 

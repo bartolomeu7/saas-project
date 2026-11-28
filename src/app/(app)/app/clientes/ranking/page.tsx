@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 function parsePeriod(value?: string): RankingPeriod {
-  return value === "quarter" || value === "semester" || value === "year" || value === "custom"
+  return value === "quarter" || value === "semester" || value === "year" || value === "last12" || value === "custom"
     ? value
     : "month";
 }

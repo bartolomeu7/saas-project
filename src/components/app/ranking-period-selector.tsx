@@ -11,6 +11,7 @@ const PERIODS: { label: string; value: string }[] = [
   { label: "Trimestre atual", value: "quarter" },
   { label: "Semestre atual", value: "semester" },
   { label: "Ano atual", value: "year" },
+  { label: "Últimos 12 meses", value: "last12" },
   { label: "Personalizado", value: "custom" },
 ];
 
