@@ -235,14 +235,14 @@ export function CompleteAppointmentForm({ appointment, registerOpen }: { appoint
   return (
     <form action={formAction} onReset={keepInput} className="grid gap-2">
       <input type="hidden" name="appointmentId" value={appointment.id} />
-      <div className="grid gap-2 sm:grid-cols-[1fr_120px]">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_120px]">
         <label className="grid gap-1 text-xs text-muted-foreground">
           Recebimento
           <NativeSelect
             name="method"
             value={method}
             onChange={(event) => chooseMethod(event.target.value)}
-            className="h-9 rounded-md border bg-background px-2 text-sm text-foreground"
+            className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm text-foreground"
           >
             {COMPLETE_METHOD_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
@@ -261,7 +261,7 @@ export function CompleteAppointmentForm({ appointment, registerOpen }: { appoint
             disabled={!method}
             onChange={(event) => setAmount(event.target.value)}
             placeholder={method ? "" : "—"}
-            className="h-9 rounded-md border bg-background px-2 text-sm text-foreground disabled:opacity-50"
+            className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm text-foreground disabled:opacity-50"
           />
         </label>
       </div>
