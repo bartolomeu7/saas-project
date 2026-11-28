@@ -59,25 +59,15 @@ export function AppointmentForm({
   const [state, formAction] = useFormState(createAppointmentAction, initialState);
   const keepInput = useKeepInputOnError(state);
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
-  const [price, setPrice] = useState(services[0] ? String(services[0].sale_price) : "");
   const [startsAt, setStartsAt] = useState(date + "T08:00");
   const service = services.find((row) => row.id === serviceId);
   const [nowLocal, setNowLocal] = useState("");
   useEffect(() => setNowLocal(nowSaoPauloLocal()), [startsAt]);
   const warnings = nowLocal ? scheduleWarnings(startsAt, service?.duration_minutes ?? 0, nowLocal) : [];
 
-  // Depende dos campos primitivos de propósito: `service` é um novo objeto
-  // a cada render (retorno de `.find()`), então incluí-lo re-executaria o
-  // efeito sempre, mesmo sem mudança real de id/preço.
-  useEffect(() => {
-    if (service) setPrice(String(service.sale_price));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [service?.id, service?.sale_price]);
-
   return (
     <form action={formAction} onReset={keepInput} className="grid grid-cols-1 gap-4">
-      <input type="hidden" name="durationMinutes" value={service?.duration_minutes ?? ""} />
-      <input type="hidden" name="price" value={price} />
+      {/* Preço e duração não vão no formulário: o banco usa os do profissional para o serviço e, na falta, os do serviço. */}
       <label className="grid grid-cols-1 gap-1 text-sm">
         Serviço
         <NativeSelect

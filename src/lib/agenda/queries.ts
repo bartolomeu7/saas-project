@@ -33,7 +33,7 @@ export async function listAppointmentsBetween(
   let query = supabase
     .from("appointments")
     .select(
-      "*, customers(name,phone), services(name), professional_profiles(display_name,color)"
+      "*, customers(name,phone,whatsapp), services(name), professional_profiles(display_name,color)"
     )
     .eq("company_id", companyId)
     .gte("starts_at", fromIso)
@@ -46,7 +46,7 @@ export async function listAppointmentsBetween(
   const { data } = await query;
 
   return (data ?? []).map((row) => {
-    const customer = row.customers as { name: string; phone: string | null } | null;
+    const customer = row.customers as { name: string; phone: string | null; whatsapp: string | null } | null;
     const service = row.services as { name: string } | null;
     const professional = row.professional_profiles as
       | { display_name: string; color: string }
@@ -55,8 +55,9 @@ export async function listAppointmentsBetween(
     return {
       ...(row as Appointment),
       customer_name: customer?.name ?? null,
-      customer_phone: customer?.phone ?? null,
-      customer_whatsapp: normalizePhoneBr(customer?.phone)?.e164.slice(1) ?? null,
+      customer_phone: customer?.phone || customer?.whatsapp || null,
+      // o campo "WhatsApp" do cadastro vale mais que o "Telefone"; sem ele (ou inválido), usa o telefone
+      customer_whatsapp: (normalizePhoneBr(customer?.whatsapp) ?? normalizePhoneBr(customer?.phone))?.e164.slice(1) ?? null,
       service_name: service?.name ?? null,
       professional_name: professional?.display_name ?? null,
       professional_color: professional?.color ?? null,
