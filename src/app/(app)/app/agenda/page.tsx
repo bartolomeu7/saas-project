@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import {
+  listAgendaProducts,
   listAgendaProfessionals,
   listAgendaServices,
   listAppointments,
@@ -124,7 +125,7 @@ export default async function AgendaPage({
   // Bloqueios do que está na tela (o mês não mostra horários).
   const blockRange = view === "semana" ? { from: week.fromIso, to: week.toIso } : dateRangeSaoPaulo(date);
 
-  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks, templates] = await Promise.all([
+  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks, templates, products] = await Promise.all([
     listAppointments(current.company.id, date, professional),
     // A visão "Dia" usa a lista do próprio dia; só a visão "Semana" precisa dos atendimentos da semana inteira.
     view === "semana"
@@ -139,12 +140,14 @@ export default async function AgendaPage({
     listRecentServiceIds(current.company.id),
     view === "mes" ? Promise.resolve([]) : listProfessionalBlocks(current.company.id, blockRange.from, blockRange.to, professional),
     getMessageTemplates(current.company.id),
+    listAgendaProducts(current.company.id),
   ]);
   const formData = {
     services: services as { id: string; name: string; duration_minutes: number; sale_price: number }[],
     professionals: professionals as { id: string; display_name: string; color: string }[],
     links,
     recentServiceIds,
+    products,
     canBlock: current.role === "owner" || current.role === "admin",
   };
   const registerOpen = Boolean(openRegister);
@@ -332,6 +335,11 @@ export default async function AgendaPage({
                     <p className="mt-1 text-sm text-muted-foreground">
                       {appointment.customer_name ?? "Sem cliente"} • {appointment.professional_name ?? "Sem profissional"}
                     </p>
+                    {appointment.items?.some((item) => item.item_type === "product") ? (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Produtos: {appointment.items.filter((item) => item.item_type === "product").map((item) => `${Number(item.quantity).toLocaleString("pt-BR")}× ${item.description}`).join(", ")}
+                      </p>
+                    ) : null}
                     {appointment.notes ? <p className="mt-2 text-sm">{appointment.notes}</p> : null}
                   </div>
 

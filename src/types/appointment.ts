@@ -1,4 +1,5 @@
 import type { Database } from "@/types/supabase";
+import type { SavedItem } from "@/lib/agenda/items";
 
 export type AppointmentStatus = Database["public"]["Enums"]["appointment_status"];
 
@@ -23,6 +24,9 @@ export interface Appointment {
   customer_phone?: string | null;
   /** telefone no formato do wa.me (só dígitos, com 55); null se não for válido */
   customer_whatsapp?: string | null;
+  /** comanda; vazia nos atendimentos de um serviço só */
+  items?: SavedItem[];
+  /** serviços do atendimento ("Lavagem + Cera") */
   service_name?: string | null;
   professional_name?: string | null;
   professional_color?: string | null;

@@ -2,6 +2,8 @@ import "server-only";
 
 import type { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo } from "@/lib/timezone";
+import type { ItemPayload } from "@/lib/agenda/items";
+import type { Json } from "@/types/supabase";
 
 /**
  * Criação de agendamento — núcleo ÚNICO usado pela tela da Agenda (createAppointmentAction) e pelo Chat AI.
@@ -40,6 +42,8 @@ export interface CreateAppointmentInput {
   /** só quando a pessoa definiu o valor; senão o banco usa o do profissional, depois o do serviço */
   price?: number;
   notes?: string;
+  /** lista completa (comanda), com o serviço principal incluído; vazia ou ausente = um serviço só */
+  items?: ItemPayload[];
 }
 
 export type CreateAppointmentResult = { error: string } | { id: string };
@@ -52,15 +56,25 @@ export async function createAppointmentCore(supabase: SessionClient, input: Crea
   const offDay = await offDayError(supabase, input.professionalId, input.startsAtLocal);
   if (offDay) return { error: offDay };
 
-  const { data, error } = await supabase.rpc("create_appointment", {
-    p_customer_id: input.customerId,
-    p_service_id: input.serviceId,
-    p_professional_id: input.professionalId,
-    p_starts_at: startsAt.toISOString(),
-    p_duration_minutes: input.durationMinutes,
-    p_price: input.price,
-    p_notes: input.notes,
-  });
+  // Com lista, o preço é a soma dos itens (calculada no banco); a duração só vai se a pessoa informou o total.
+  const { data, error } = input.items?.length
+    ? await supabase.rpc("create_appointment_with_items", {
+        p_customer_id: input.customerId,
+        p_professional_id: input.professionalId,
+        p_starts_at: startsAt.toISOString(),
+        p_items: input.items as unknown as Json,
+        p_duration_minutes: input.durationMinutes,
+        p_notes: input.notes,
+      })
+    : await supabase.rpc("create_appointment", {
+        p_customer_id: input.customerId,
+        p_service_id: input.serviceId,
+        p_professional_id: input.professionalId,
+        p_starts_at: startsAt.toISOString(),
+        p_duration_minutes: input.durationMinutes,
+        p_price: input.price,
+        p_notes: input.notes,
+      });
   if (error) return { error: error.message || "Não foi possível criar o agendamento." };
   const row = (Array.isArray(data) ? data[0] : data) as { id?: string } | null;
   return { id: row?.id ?? "" };

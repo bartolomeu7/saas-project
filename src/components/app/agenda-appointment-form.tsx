@@ -6,6 +6,8 @@ import type { ActionResult } from "@/lib/auth/actions";
 import { createAppointmentAction } from "@/lib/agenda/actions";
 import { createProfessionalBlockAction } from "@/lib/team/actions";
 import { CustomerPicker, type PickedCustomer } from "@/components/app/agenda-customer-picker";
+import { ItemsFields } from "@/components/app/agenda-items-fields";
+import { itemTotals, type ItemRow } from "@/lib/agenda/items";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -22,6 +24,7 @@ export interface AgendaFormData {
   /** serviços que cada profissional faz, com duração e preço próprios quando houver */
   links: { professional_id: string; service_id: string; duration_override_minutes: number | null; price_override: number | null }[];
   recentServiceIds: string[];
+  products: { id: string; name: string; sale_price: number; stock_quantity: number }[];
   /** só dono e administrador bloqueiam horário (regra do banco) */
   canBlock: boolean;
 }
@@ -93,6 +96,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
   const [repeat, setRepeat] = useState("");
   const [times, setTimes] = useState("4");
   const [notes, setNotes] = useState("");
+  const [extras, setExtras] = useState<ItemRow[]>([]);
   const [nowLocal, setNowLocal] = useState("");
   useEffect(() => setNowLocal(nowSaoPauloLocal()), [startsAt]);
 
@@ -103,7 +107,12 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
   const link = links.find((row) => row.professional_id === chosen && row.service_id === serviceId);
   const defaultDuration = link?.duration_override_minutes ?? service?.duration_minutes ?? 0;
   const defaultPrice = link?.price_override ?? service?.sale_price ?? 0;
-  const warnings = nowLocal ? scheduleWarnings(startsAt, Number(duration) || defaultDuration, nowLocal) : [];
+  // Com itens extras, a duração em branco é a soma dos serviços e o total aparece abaixo da lista.
+  const catalog = { services, products: data.products, links };
+  const mainRow = { key: serviceId ? `service:${serviceId}` : "", quantity: "1", price };
+  const totals = itemTotals([mainRow, ...extras], chosen, catalog);
+  const shownDuration = extras.length ? totals.minutes : defaultDuration;
+  const warnings = nowLocal ? scheduleWarnings(startsAt, Number(duration) || shownDuration, nowLocal) : [];
   const recent = recentServiceIds.flatMap((id) => services.filter((row) => row.id === id));
   const option = (row: (typeof services)[number]) => <option key={row.id} value={row.id}>{row.name}</option>;
 
@@ -114,6 +123,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
     setPrice("");
     setRepeat("");
     setNotes("");
+    setExtras([]);
     if (state.code !== "partial") onSuccess?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
@@ -146,6 +156,8 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
           })}
         </NativeSelect>
       </label>
+      <input type="hidden" name="items" value={extras.length ? JSON.stringify(extras) : ""} />
+      <ItemsFields rows={extras} onChange={setExtras} catalog={catalog} professionalId={chosen} />
       <label className={label}>
         Horário
         <input name="startsAt" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} className={field} required />
@@ -155,14 +167,19 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className={label}>
-          Duração (min)
-          <input name="durationMinutes" type="number" min="5" max="1440" step="5" inputMode="numeric" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder={defaultDuration ? String(defaultDuration) : ""} className={field} />
+          {extras.length ? "Duração total (min)" : "Duração (min)"}
+          <input name="durationMinutes" type="number" min="1" max="1440" inputMode="numeric" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder={shownDuration ? String(shownDuration) : ""} className={field} />
         </label>
         <label className={label}>
-          Preço (R$)
+          {extras.length ? "Preço do 1º serviço (R$)" : "Preço (R$)"}
           <input name="price" inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} placeholder={defaultPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} className={field} />
         </label>
         <p className="col-span-2 -mt-2 text-xs text-muted-foreground">Em branco, vale o cadastrado.</p>
+        {extras.length ? (
+          <p role="status" className="col-span-2 text-sm">
+            Total do atendimento: <strong>{totals.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
+          </p>
+        ) : null}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <label className={cn(label, !repeat && "col-span-2")}>

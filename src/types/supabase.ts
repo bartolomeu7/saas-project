@@ -120,6 +120,59 @@ export type Database = {
           },
         ]
       }
+      appointment_items: {
+        Row: {
+          appointment_id: string
+          company_id: string
+          created_at: string
+          description: string
+          duration_minutes: number
+          id: string
+          item_type: Database["public"]["Enums"]["sale_item_type"]
+          position: number
+          product_id: string | null
+          quantity: number
+          service_id: string | null
+          unit_price: number
+        }
+        Insert: {
+          appointment_id: string
+          company_id: string
+          created_at?: string
+          description: string
+          duration_minutes?: number
+          id?: string
+          item_type: Database["public"]["Enums"]["sale_item_type"]
+          position: number
+          product_id?: string | null
+          quantity: number
+          service_id?: string | null
+          unit_price: number
+        }
+        Update: {
+          appointment_id?: string
+          company_id?: string
+          created_at?: string
+          description?: string
+          duration_minutes?: number
+          id?: string
+          item_type?: Database["public"]["Enums"]["sale_item_type"]
+          position?: number
+          product_id?: string | null
+          quantity?: number
+          service_id?: string | null
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_items_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           cancellation_reason: string | null
@@ -4006,6 +4059,17 @@ export type Database = {
           rejection: string
         }[]
       }
+      create_appointment_with_items: {
+        Args: {
+          p_customer_id?: string
+          p_duration_minutes?: number
+          p_items?: Json
+          p_notes?: string
+          p_professional_id?: string
+          p_starts_at?: string
+        }
+        Returns: Database["public"]["Tables"]["appointments"]["Row"]
+      }
       create_appointment: {
         Args: {
           p_customer_id?: string
@@ -5080,6 +5144,10 @@ export type Database = {
       set_sale_item_professional: {
         Args: { p_professional_id: string; p_sale_item_id: string }
         Returns: undefined
+      }
+      set_appointment_items: {
+        Args: { p_appointment_id: string; p_duration_minutes?: number; p_items: Json }
+        Returns: Database["public"]["Tables"]["appointments"]["Row"]
       }
       set_message_template: {
         Args: { p_body: string; p_company_id: string; p_kind: string }
