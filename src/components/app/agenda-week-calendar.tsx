@@ -25,6 +25,7 @@ import { AgendaWhatsappLink } from "@/components/app/agenda-whatsapp-link";
 import { AppointmentForm, type AgendaFormData } from "@/components/app/agenda-appointment-form";
 import { DeleteBlockForm } from "@/components/app/team-action-forms";
 import { blocksOfDay, localDateTime, type ProfessionalBlock } from "@/lib/agenda/slots";
+import type { MessageTemplates } from "@/lib/messages/templates";
 import { TimeGrid, type TimeGridColumn } from "@/components/app/agenda-time-grid";
 import { MonthGrid } from "@/components/app/agenda-month-grid";
 import type { Appointment } from "@/types/appointment";
@@ -68,6 +69,8 @@ interface AgendaWeekCalendarProps {
   registerOpen: boolean;
   /** Nome da empresa, usado na mensagem de WhatsApp. */
   companyName: string;
+  /** Mensagens prontas personalizadas pela empresa. */
+  templates: MessageTemplates;
   /** O que o formulário de novo agendamento precisa (aberto ao tocar num horário vazio). */
   formData: AgendaFormData;
   blocks: ProfessionalBlock[];
@@ -86,6 +89,7 @@ export function AgendaWeekCalendar({
   professionalId,
   registerOpen,
   companyName,
+  templates,
   formData,
   blocks,
   professionals = [],
@@ -249,7 +253,7 @@ export function AgendaWeekCalendar({
 
       <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
         <DialogContent>
-          {selected ? <AppointmentDetails appointment={selected} now={now} registerOpen={registerOpen} companyName={companyName} /> : null}
+          {selected ? <AppointmentDetails appointment={selected} now={now} registerOpen={registerOpen} companyName={companyName} templates={templates} /> : null}
         </DialogContent>
       </Dialog>
     </div>
@@ -333,7 +337,7 @@ function DayList({ days, byDay, todayDate, now, dayHref, onSelect, blocks, onNew
   );
 }
 
-function AppointmentDetails({ appointment, now, registerOpen, companyName }: { appointment: Appointment; now: Date; registerOpen: boolean; companyName: string }) {
+function AppointmentDetails({ appointment, now, registerOpen, companyName, templates }: { appointment: Appointment; now: Date; registerOpen: boolean; companyName: string; templates: MessageTemplates }) {
   const state = appointmentVisualState(appointment, now);
   const open = appointment.status === "scheduled" || appointment.status === "confirmed";
   const date = dayKeyOf(appointment.starts_at);
@@ -371,7 +375,7 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName }: { a
 
       {open ? (
         <div className="flex flex-col gap-3 border-t pt-4">
-          <AgendaWhatsappLink appointment={appointment} companyName={companyName} now={now} showHint />
+          <AgendaWhatsappLink appointment={appointment} companyName={companyName} now={now} templates={templates} showHint />
           <div className="rounded-lg border bg-muted/30 p-3">
             <p className="mb-2 text-sm font-medium">Concluir e cobrar</p>
             <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />

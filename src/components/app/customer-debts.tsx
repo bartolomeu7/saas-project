@@ -11,15 +11,18 @@ export function CustomerDebts({
   debts,
   companyName,
   canOperate,
+  template,
 }: {
   debts: CustomerDebt[];
   companyName: string;
   canOperate: boolean;
+  /** mensagem de cobrança personalizada */
+  template?: string;
 }) {
   return (
     <ul className="grid gap-3">
       {debts.map((debt) => {
-        const link = chargeLink(debt, companyName);
+        const link = chargeLink(debt, companyName, template);
         const count = debt.sales.length;
         return (
           <li key={debt.customerId ?? "sem-cliente"} className="rounded-xl border border-border bg-card/40 p-4">

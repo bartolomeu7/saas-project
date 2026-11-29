@@ -1,5 +1,7 @@
 /** Aniversariantes: contas puras em cima de datas "AAAA-MM-DD" (sem fuso: aniversário é um dia do calendário). */
 
+import { messageKind, renderTemplate } from "../messages/templates.ts";
+
 export interface BirthdayRow {
   birth_date: string;
 }
@@ -49,8 +51,8 @@ export function upcomingBirthdays<T extends BirthdayRow>(rows: readonly T[], tod
     .sort((a, b) => a.daysUntil - b.daysUntil);
 }
 
-export function birthdayLink(whatsapp: string | null, name: string, companyName: string): string | null {
+export function birthdayLink(whatsapp: string | null, name: string, companyName: string, template?: string): string | null {
   if (!whatsapp) return null;
-  const first = name.trim().split(/\s+/)[0];
-  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Olá, ${first}! Aqui é ${companyName}. Feliz aniversário! Desejamos um ótimo dia.`)}`;
+  const text = renderTemplate(template ?? messageKind("birthday")!.defaultBody, { nome: name.trim().split(/\s+/)[0], empresa: companyName });
+  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
 }

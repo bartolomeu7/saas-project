@@ -40,6 +40,7 @@ import { countByStatus } from "@/lib/agenda/stats";
 import { APPOINTMENT_STATUS_LABELS } from "@/types/appointment";
 import { cn } from "@/lib/utils";
 import { getCurrentOpenCashRegister } from "@/lib/cash-register/queries";
+import { getMessageTemplates } from "@/lib/messages/queries";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -123,7 +124,7 @@ export default async function AgendaPage({
   // Bloqueios do que está na tela (o mês não mostra horários).
   const blockRange = view === "semana" ? { from: week.fromIso, to: week.toIso } : dateRangeSaoPaulo(date);
 
-  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks] = await Promise.all([
+  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks, templates] = await Promise.all([
     listAppointments(current.company.id, date, professional),
     // A visão "Dia" usa a lista do próprio dia; só a visão "Semana" precisa dos atendimentos da semana inteira.
     view === "semana"
@@ -137,6 +138,7 @@ export default async function AgendaPage({
     listProfessionalServiceLinks(),
     listRecentServiceIds(current.company.id),
     view === "mes" ? Promise.resolve([]) : listProfessionalBlocks(current.company.id, blockRange.from, blockRange.to, professional),
+    getMessageTemplates(current.company.id),
   ]);
   const formData = {
     services: services as { id: string; name: string; duration_minutes: number; sale_price: number }[],
@@ -246,6 +248,7 @@ export default async function AgendaPage({
             companyName={current.company.name}
             formData={formData}
             blocks={blocks}
+            templates={templates}
           />
         </div>
       </section>
@@ -333,7 +336,7 @@ export default async function AgendaPage({
                   </div>
 
                   <div className="flex flex-wrap gap-2 lg:justify-end">
-                    <AgendaWhatsappLink appointment={appointment} companyName={current.company.name} now={now} />
+                    <AgendaWhatsappLink appointment={appointment} companyName={current.company.name} now={now} templates={templates} />
                     {appointment.status === "scheduled" ? <AppointmentStatusForm appointmentId={appointment.id} status="confirmed" label="Confirmar" /> : null}
                     {appointment.status === "scheduled" || appointment.status === "confirmed" ? (
                       <details className="w-full lg:w-auto">

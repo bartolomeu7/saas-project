@@ -608,6 +608,30 @@ export type Database = {
           },
         ]
       }
+      company_message_templates: {
+        Row: {
+          body: string
+          company_id: string
+          kind: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body: string
+          company_id: string
+          kind: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          company_id?: string
+          kind?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       company_revenue_goals: {
         Row: {
           company_id: string
@@ -5055,6 +5079,10 @@ export type Database = {
       }
       set_sale_item_professional: {
         Args: { p_professional_id: string; p_sale_item_id: string }
+        Returns: undefined
+      }
+      set_message_template: {
+        Args: { p_body: string; p_company_id: string; p_kind: string }
         Returns: undefined
       }
       set_revenue_goal: {
