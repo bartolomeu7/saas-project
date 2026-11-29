@@ -5,10 +5,11 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo, todayDateSaoPaulo } from "@/lib/timezone";
 import { createAppointmentCore, offDayError } from "@/lib/agenda/create-core";
 import { repeatStarts } from "@/lib/agenda/repeat";
+import { MAX_ITEMS, parseItemRows, type ItemPayload } from "@/lib/agenda/items";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { buildSearchOr } from "@/lib/search/pattern";
 import type { ActionResult } from "@/lib/auth/actions";
-import type { Database } from "@/types/supabase";
+import type { Database, Json } from "@/types/supabase";
 import { cleanText } from "@/lib/validations/common";
 import { isMoneyTooLarge, MONEY_TOO_LARGE_MESSAGE, parseMoneyInput } from "@/lib/parse-money";
 
@@ -60,6 +61,13 @@ export async function createAppointmentAction(
   if (textValue(formData.get("price")) && price === undefined) return { error: "Preço inválido." };
   if (textValue(formData.get("durationMinutes")) && (duration === undefined || duration > 1440)) return { error: "Duração inválida (em minutos, até 1440)." };
   if (notes && notes.length > MAX_NOTES) return { error: `Observação: máximo de ${MAX_NOTES} caracteres.` };
+  // Itens extras: o primeiro item é o serviço escolhido, com o preço digitado nele.
+  const extras = parseItemRows(textValue(formData.get("items")));
+  if ("error" in extras) return { error: extras.error };
+  if (extras.items.length >= MAX_ITEMS) return { error: `Um atendimento aceita no máximo ${MAX_ITEMS} itens.` };
+  const items: ItemPayload[] | undefined = extras.items.length
+    ? [{ type: "service", id: serviceId, quantity: "1", ...(price === undefined ? {} : { unit_price: price.toFixed(2) }) }, ...extras.items]
+    : undefined;
   const starts = repeatStarts(startsAt, textValue(formData.get("repeat")), Number(textValue(formData.get("times"))));
   if (!starts) return { error: "Para repetir, escolha de 2 a 12 vezes." };
   if (starts.some(startsAtOutOfRange)) return { error: "A repetição passa do período permitido (até 3 anos à frente)." };
@@ -68,7 +76,7 @@ export async function createAppointmentAction(
   const failed: { day: string; error: string }[] = [];
   // Um por vez: cada horário passa pelas mesmas conferências (conflito, expediente, bloqueio).
   for (const startsAtLocal of starts) {
-    const result = await createAppointmentCore(supabase, { customerId, serviceId, professionalId, startsAtLocal, durationMinutes: duration, price, notes });
+    const result = await createAppointmentCore(supabase, { customerId, serviceId, professionalId, startsAtLocal, durationMinutes: duration, price, notes, items });
     if ("error" in result) failed.push({ day: `${startsAtLocal.slice(8, 10)}/${startsAtLocal.slice(5, 7)}`, error: result.error });
   }
   const created = starts.length - failed.length;
@@ -127,6 +135,32 @@ export async function rescheduleAppointmentAction(
   return { success: "Agendamento reagendado." };
 }
 
+/** Troca a lista de serviços e produtos de um atendimento aberto (o banco confere conflito, itens e papel). */
+export async function setAppointmentItemsAction(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const appointmentId = textValue(formData.get("appointmentId"));
+  const parsed = parseItemRows(textValue(formData.get("items")));
+  const duration = parsePositiveInt(formData.get("durationMinutes"));
+
+  if (!appointmentId) return { error: "Agendamento inválido." };
+  if ("error" in parsed) return { error: parsed.error };
+  if (!parsed.items.length) return { error: "Inclua pelo menos um serviço." };
+  if (textValue(formData.get("durationMinutes")) && (duration === undefined || duration > 1440)) return { error: "Duração inválida (em minutos, até 1440)." };
+
+  const supabase = await createSessionClient();
+  const { error } = await supabase.rpc("set_appointment_items", {
+    p_appointment_id: appointmentId,
+    p_items: parsed.items as unknown as Json,
+    p_duration_minutes: duration,
+  });
+  if (error) return { error: error.message || "Não foi possível salvar os itens." };
+
+  revalidatePath("/app/agenda");
+  return { success: "Itens salvos." };
+}
+
 const PAYMENT_METHODS = ["cash", "pix", "debit", "credit", "other"] as const;
 type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -174,6 +208,8 @@ export async function completeAppointmentAction(
   revalidatePath("/app/vendas");
   revalidatePath("/app/caixa");
   revalidatePath("/app/financeiro");
+  revalidatePath("/app/produtos");
+  revalidatePath("/app/estoque");
   revalidatePath("/app");
   return {
     success: method

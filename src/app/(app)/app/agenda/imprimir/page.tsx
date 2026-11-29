@@ -89,6 +89,11 @@ export default async function AgendaPrintPage({
                 </td>
                 <td className="py-1.5 pr-3">
                   {row.service_name ?? "Serviço"}
+                  {row.items?.some((item) => item.item_type === "product") ? (
+                    <span className="block text-xs text-zinc-500">
+                      Produtos: {row.items.filter((item) => item.item_type === "product").map((item) => `${Number(item.quantity).toLocaleString("pt-BR")}× ${item.description}`).join(", ")}
+                    </span>
+                  ) : null}
                   {row.notes ? <span className="block text-xs text-zinc-500">{row.notes}</span> : null}
                 </td>
                 <td className="py-1.5 pr-3">

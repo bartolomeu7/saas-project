@@ -3,6 +3,7 @@ import "server-only";
 import { createSessionClient } from "@/lib/supabase/server";
 import { normalizePhoneBr } from "@/lib/chat/phone-br";
 import type { ProfessionalBlock } from "@/lib/agenda/slots";
+import { serviceNames, type SavedItem } from "@/lib/agenda/items";
 import { endOfDaySaoPaulo, startOfDaySaoPauloFromDateString } from "@/lib/timezone";
 import type { Appointment } from "@/types/appointment";
 
@@ -34,7 +35,7 @@ export async function listAppointmentsBetween(
   let query = supabase
     .from("appointments")
     .select(
-      "*, customers(name,phone,whatsapp), services(name), professional_profiles(display_name,color)"
+      "*, customers(name,phone,whatsapp), services(name), professional_profiles(display_name,color), appointment_items(item_type,service_id,product_id,description,quantity,unit_price,duration_minutes,position)"
     )
     .eq("company_id", companyId)
     .gte("starts_at", fromIso)
@@ -52,6 +53,7 @@ export async function listAppointmentsBetween(
     const professional = row.professional_profiles as
       | { display_name: string; color: string }
       | null;
+    const items = ((row.appointment_items ?? []) as unknown as SavedItem[]).slice().sort((a, b) => a.position - b.position);
 
     return {
       ...(row as Appointment),
@@ -59,7 +61,8 @@ export async function listAppointmentsBetween(
       customer_phone: customer?.phone || customer?.whatsapp || null,
       // o campo "WhatsApp" do cadastro vale mais que o "Telefone"; sem ele (ou inválido), usa o telefone
       customer_whatsapp: (normalizePhoneBr(customer?.whatsapp) ?? normalizePhoneBr(customer?.phone))?.e164.slice(1) ?? null,
-      service_name: service?.name ?? null,
+      items,
+      service_name: serviceNames(items, service?.name ?? null),
       professional_name: professional?.display_name ?? null,
       professional_color: professional?.color ?? null,
     };
@@ -129,6 +132,20 @@ export async function listProfessionalBlocks(
     ends_at: row.ends_at,
     reason: row.reason,
   }));
+}
+
+/** Produtos ativos, para a comanda (o estoque aparece só como informação; a baixa é ao concluir). */
+export async function listAgendaProducts(companyId: string) {
+  const supabase = await createSessionClient();
+  const { data } = await supabase
+    .from("products")
+    .select("id,name,sale_price,stock_quantity")
+    .eq("company_id", companyId)
+    .eq("status", "active")
+    .order("name")
+    .limit(1000);
+
+  return data ?? [];
 }
 
 export async function listAgendaServices(companyId: string) {

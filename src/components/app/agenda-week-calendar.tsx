@@ -24,6 +24,7 @@ import { professionalDotClass, STATE_STYLES } from "@/components/app/agenda-visu
 import { AgendaWhatsappLink } from "@/components/app/agenda-whatsapp-link";
 import { AppointmentForm, type AgendaFormData } from "@/components/app/agenda-appointment-form";
 import { DeleteBlockForm } from "@/components/app/team-action-forms";
+import { AppointmentItemsEditor } from "@/components/app/agenda-items-editor";
 import { blocksOfDay, localDateTime, type ProfessionalBlock } from "@/lib/agenda/slots";
 import type { MessageTemplates } from "@/lib/messages/templates";
 import { TimeGrid, type TimeGridColumn } from "@/components/app/agenda-time-grid";
@@ -253,7 +254,7 @@ export function AgendaWeekCalendar({
 
       <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
         <DialogContent>
-          {selected ? <AppointmentDetails appointment={selected} now={now} registerOpen={registerOpen} companyName={companyName} templates={templates} /> : null}
+          {selected ? <AppointmentDetails appointment={selected} now={now} registerOpen={registerOpen} companyName={companyName} templates={templates} catalog={formData} /> : null}
         </DialogContent>
       </Dialog>
     </div>
@@ -337,7 +338,7 @@ function DayList({ days, byDay, todayDate, now, dayHref, onSelect, blocks, onNew
   );
 }
 
-function AppointmentDetails({ appointment, now, registerOpen, companyName, templates }: { appointment: Appointment; now: Date; registerOpen: boolean; companyName: string; templates: MessageTemplates }) {
+function AppointmentDetails({ appointment, now, registerOpen, companyName, templates, catalog }: { appointment: Appointment; now: Date; registerOpen: boolean; companyName: string; templates: MessageTemplates; catalog: AgendaFormData }) {
   const state = appointmentVisualState(appointment, now);
   const open = appointment.status === "scheduled" || appointment.status === "confirmed";
   const date = dayKeyOf(appointment.starts_at);
@@ -354,6 +355,20 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
       <span className={cn("inline-flex w-fit rounded-full border px-3 py-1 text-xs font-medium", STATE_STYLES[state])}>
         {AGENDA_VISUAL_LABELS[state]}
       </span>
+
+      {appointment.items?.length ? (
+        <div className="text-sm">
+          <h3 className="text-xs text-muted-foreground">Itens</h3>
+          <ul className="divide-y rounded-md border">
+            {appointment.items.map((item) => (
+              <li key={item.position} className="flex justify-between gap-3 px-3 py-1.5">
+                <span className="min-w-0 break-words">{Number(item.quantity).toLocaleString("pt-BR")}× {item.description}{item.item_type === "product" ? <span className="text-muted-foreground"> (produto)</span> : null}</span>
+                <span className="shrink-0">{formatMoney(Math.round(Number(item.quantity) * Number(item.unit_price) * 100) / 100)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <dl className="grid gap-2 text-sm">
         <div><dt className="text-xs text-muted-foreground">Cliente</dt><dd>{appointment.customer_name ?? "Sem cliente"}</dd></div>
@@ -387,6 +402,13 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
             <AppointmentStatusForm appointmentId={appointment.id} status="no_show" label="Não compareceu" destructive />
             <AppointmentStatusForm appointmentId={appointment.id} status="cancelled" label="Cancelar" destructive />
           </div>
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">Itens (comanda): adicionar ou alterar</summary>
+            <div className="mt-2">
+              {/* a chave recarrega o formulário com o que o banco salvou */}
+              <AppointmentItemsEditor key={appointment.updated_at + (appointment.items?.length ?? 0)} appointment={appointment} catalog={catalog} />
+            </div>
+          </details>
           <details>
             <summary className="cursor-pointer text-sm font-medium">Reagendar</summary>
             <div className="mt-2">
