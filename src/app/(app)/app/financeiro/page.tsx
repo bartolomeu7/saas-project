@@ -10,6 +10,7 @@ import { NoAccess } from "@/components/app/no-access";
 import { getFinanceWorkspace, RECEIVABLES_LIMIT } from "@/lib/finance/queries";
 import { filterDebts, groupByCustomer } from "@/lib/finance/collections";
 import { CustomerDebts } from "@/components/app/customer-debts";
+import { getMessageTemplates } from "@/lib/messages/queries";
 import { resolveReportRange } from "@/lib/reports/period";
 import { parseComposition, ReportEntries } from "@/components/app/report-entries";
 import {
@@ -202,6 +203,7 @@ export default async function FinancePage({
     const debts = groupByCustomer(receivables);
     const shown = filterDebts(debts, query);
     const listed = receivables.reduce((sum, row) => sum + row.outstanding_amount, 0);
+    const templates = await getMessageTemplates(current.company.id);
     return (
       <PageShell current="receber">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -230,11 +232,12 @@ export default async function FinancePage({
             />
             <button type="submit" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Buscar</button>
             {query ? <Link href="/app/financeiro?view=receber" className="text-sm text-primary hover:underline">Limpar</Link> : null}
+            {canOperate ? <Link href="/app/configuracoes/mensagens" className="text-sm text-primary hover:underline sm:ml-auto">Editar a mensagem de cobrança</Link> : null}
           </form>
         ) : null}
 
         {shown.length ? (
-          <CustomerDebts debts={shown} companyName={current.company.name} canOperate={canOperate} />
+          <CustomerDebts debts={shown} companyName={current.company.name} canOperate={canOperate} template={templates.charge} />
         ) : (
           <div className="rounded-xl border border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
             {query ? "Nenhum cliente com valor em aberto para essa busca." : "Nenhum recebível pendente."}

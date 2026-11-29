@@ -1,20 +1,23 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { whatsappNotice, type WhatsappAppointment } from "@/lib/agenda/whatsapp";
+import type { MessageTemplates } from "@/lib/messages/templates";
 
 /** Botão de aviso pelo WhatsApp; com `showHint`, explica como habilitar quando falta o telefone do cliente. */
 export function AgendaWhatsappLink({
   appointment,
   companyName,
   now,
+  templates,
   showHint = false,
 }: {
   appointment: WhatsappAppointment;
   companyName: string;
   now: Date;
+  templates?: MessageTemplates;
   showHint?: boolean;
 }) {
-  const notice = whatsappNotice(appointment, companyName, now);
+  const notice = whatsappNotice(appointment, companyName, now, templates);
   if (!notice) return null;
   if (!notice.href) {
     return showHint ? (

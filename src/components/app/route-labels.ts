@@ -48,6 +48,7 @@ export const APP_ROUTE_PATTERNS: readonly string[] = [
   "/app/configuracoes/aparencia",
   "/app/configuracoes/aplicativo",
   "/app/configuracoes/empresa",
+  "/app/configuracoes/mensagens",
   "/app/configuracoes/perfil",
   "/app/configuracoes/seguranca",
   "/app/equipe",
@@ -113,6 +114,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   pagamentos: "Pagamentos",
   "folha-lote": "Folha em lote",
   configuracoes: "Configurações",
+  mensagens: "Mensagens",
 };
 
 const DYNAMIC_LABEL = "Detalhes";

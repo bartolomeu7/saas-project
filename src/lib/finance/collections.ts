@@ -1,6 +1,7 @@
 /** Financeiro — cobranças agrupadas por cliente: contas puras (sem banco), usadas pela tela, pelo extrato e pelos testes. */
 
 import type { AccountReceivable } from "../../types/finance.ts";
+import { messageKind, renderTemplate } from "../messages/templates.ts";
 
 export interface CustomerDebt {
   customerId: string | null;
@@ -55,24 +56,23 @@ export function filterDebts(debts: readonly CustomerDebt[], query: string): Cust
   );
 }
 
-export function chargeMessage(debt: CustomerDebt, companyName: string): string {
+export function chargeMessage(debt: CustomerDebt, companyName: string, template?: string): string {
   const first = debt.name.trim().split(/\s+/)[0];
   const lines = debt.sales
     .slice(0, MAX_LINES)
     .map((sale) => `• ${saleDate(sale.sold_at)}${sale.items ? ` (${sale.items})` : ""}: ${money(sale.outstanding_amount)}`);
   const rest = debt.sales.length - lines.length;
   if (rest > 0) lines.push(`• e mais ${rest} ${rest === 1 ? "venda" : "vendas"}`);
-  return [
-    `Olá, ${first}! Aqui é ${companyName}.`,
-    "Em aberto no seu nome:",
-    ...lines,
-    `Total: ${money(debt.total)}`,
-    "Pode me avisar quando conseguir acertar? Obrigado!",
-  ].join("\n");
+  return renderTemplate(template ?? messageKind("charge")!.defaultBody, {
+    nome: first,
+    empresa: companyName,
+    itens: lines.join("\n"),
+    total: money(debt.total),
+  });
 }
 
 /** Link do WhatsApp com a cobrança pronta (a pessoa confere e envia); null sem cliente ou sem número válido. */
-export function chargeLink(debt: CustomerDebt, companyName: string): string | null {
+export function chargeLink(debt: CustomerDebt, companyName: string, template?: string): string | null {
   if (!debt.customerId || !debt.whatsapp) return null;
-  return `https://wa.me/${debt.whatsapp}?text=${encodeURIComponent(chargeMessage(debt, companyName))}`;
+  return `https://wa.me/${debt.whatsapp}?text=${encodeURIComponent(chargeMessage(debt, companyName, template))}`;
 }
