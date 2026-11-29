@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo, todayDateSaoPaulo } from "@/lib/timezone";
 import { createAppointmentCore, offDayError } from "@/lib/agenda/create-core";
-import { repeatStarts } from "@/lib/agenda/repeat";
+import { pickedStarts, repeatStarts } from "@/lib/agenda/repeat";
 import { MAX_ITEMS, parseItemRows, type ItemPayload } from "@/lib/agenda/items";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { buildSearchOr } from "@/lib/search/pattern";
@@ -68,16 +68,22 @@ export async function createAppointmentAction(
   const items: ItemPayload[] | undefined = extras.items.length
     ? [{ type: "service", id: serviceId, quantity: "1", ...(price === undefined ? {} : { unit_price: price.toFixed(2) }) }, ...extras.items]
     : undefined;
-  const starts = repeatStarts(startsAt, textValue(formData.get("repeat")), Number(textValue(formData.get("times"))));
-  if (!starts) return { error: "Para repetir, escolha de 2 a 12 vezes." };
-  if (starts.some(startsAtOutOfRange)) return { error: "A repetição passa do período permitido (até 3 anos à frente)." };
+  const repeat = textValue(formData.get("repeat"));
+  const picking = repeat === "dates";
+  const starts = picking
+    ? pickedStarts(startsAt, formData.getAll("extraStarts").map(textValue))
+    : repeatStarts(startsAt, repeat, Number(textValue(formData.get("times"))));
+  if (!starts) return { error: picking ? "Escolha de 2 a 12 datas, sem horário repetido." : "Para repetir, escolha de 2 a 12 vezes." };
+  if (starts.some(startsAtOutOfRange)) return { error: picking ? "Há uma data fora do período permitido (de 2 anos atrás a 3 anos à frente)." : "A repetição passa do período permitido (até 3 anos à frente)." };
 
   const supabase = await createSessionClient();
   const failed: { day: string; error: string }[] = [];
   // Um por vez: cada horário passa pelas mesmas conferências (conflito, expediente, bloqueio).
   for (const startsAtLocal of starts) {
     const result = await createAppointmentCore(supabase, { customerId, serviceId, professionalId, startsAtLocal, durationMinutes: duration, price, notes, items });
-    if ("error" in result) failed.push({ day: `${startsAtLocal.slice(8, 10)}/${startsAtLocal.slice(5, 7)}`, error: result.error });
+    // nas datas escolhidas pode haver dois horários no mesmo dia
+    const day = `${startsAtLocal.slice(8, 10)}/${startsAtLocal.slice(5, 7)}${picking ? ` às ${startsAtLocal.slice(11, 16)}` : ""}`;
+    if ("error" in result) failed.push({ day, error: result.error });
   }
   const created = starts.length - failed.length;
   const reasons = failed.map((item) => `${item.day}: ${item.error}`).join(" ");

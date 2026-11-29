@@ -40,6 +40,14 @@ export function slotMinutes(offsetPx: number, hourPx: number, firstHour: number)
   return Math.min(1410, Math.max(0, Math.floor(raw / 30) * 30));
 }
 
+/** Mesmo horário uma semana depois: sugestão para a próxima data escolhida. */
+export function weekAfter(local: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2})/.exec(local);
+  if (!match) return "";
+  const [, year, month, day, time] = match;
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day) + 7)).toISOString().slice(0, 10) + time;
+}
+
 /** Formato do campo datetime-local. */
 export function localDateTime(date: string, minutes: number): string {
   const clamped = Math.min(1439, Math.max(0, minutes));

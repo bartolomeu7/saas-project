@@ -8,6 +8,18 @@ const FREQUENCIES: Record<string, Pick<Recurrence, "freq" | "interval">> = {
 };
 
 /**
+ * "Escolher datas": o horário principal mais os outros, em ordem. null se faltar a segunda data, passar do máximo,
+ * houver horário repetido ou ilegível.
+ */
+export function pickedStarts(first: string, others: string[]): string[] | null {
+  const all = [first, ...others.filter(Boolean)];
+  if (all.length < 2 || all.length > MAX_OCCURRENCES) return null;
+  if (!all.every((value) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value))) return null;
+  const unique = new Set(all.map((value) => value.slice(0, 16)));
+  return unique.size === all.length ? [...unique].sort() : null;
+}
+
+/**
  * Horários locais ("AAAA-MM-DDTHH:mm") a criar: só o informado quando não repete; null quando o pedido de repetição é
  * inválido. `times` é o total de atendimentos, contando o primeiro.
  */

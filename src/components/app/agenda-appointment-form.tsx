@@ -8,6 +8,8 @@ import { createProfessionalBlockAction } from "@/lib/team/actions";
 import { CustomerPicker, type PickedCustomer } from "@/components/app/agenda-customer-picker";
 import { ItemsFields } from "@/components/app/agenda-items-fields";
 import { itemTotals, type ItemRow } from "@/lib/agenda/items";
+import { weekAfter } from "@/lib/agenda/slots";
+import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -95,6 +97,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
   const [price, setPrice] = useState("");
   const [repeat, setRepeat] = useState("");
   const [times, setTimes] = useState("4");
+  const [moreDates, setMoreDates] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [extras, setExtras] = useState<ItemRow[]>([]);
   const [nowLocal, setNowLocal] = useState("");
@@ -122,6 +125,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
     setDuration("");
     setPrice("");
     setRepeat("");
+    setMoreDates([]);
     setNotes("");
     setExtras([]);
     if (state.code !== "partial") onSuccess?.();
@@ -182,20 +186,57 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
         ) : null}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <label className={cn(label, !repeat && "col-span-2")}>
+        <label className={cn(label, (!repeat || repeat === "dates") && "col-span-2")}>
           Repetir
-          <NativeSelect name="repeat" value={repeat} onChange={(event) => setRepeat(event.target.value)} className={field}>
+          <NativeSelect
+            name="repeat"
+            value={repeat}
+            onChange={(event) => {
+              setRepeat(event.target.value);
+              if (event.target.value === "dates" && !moreDates.length) setMoreDates([weekAfter(startsAt)]);
+            }}
+            className={field}
+          >
             <option value="">Não repetir</option>
             <option value="weekly">Toda semana</option>
             <option value="biweekly">A cada 2 semanas</option>
             <option value="monthly">Todo mês</option>
+            <option value="dates">Escolher datas</option>
           </NativeSelect>
         </label>
-        {repeat ? (
+        {repeat && repeat !== "dates" ? (
           <label className={label}>
             Quantas vezes
             <input name="times" type="number" min="2" max="12" value={times} onChange={(event) => setTimes(event.target.value)} className={field} required />
           </label>
+        ) : null}
+        {repeat === "dates" ? (
+          <div className="col-span-2 grid grid-cols-1 gap-3">
+            {moreDates.map((value, index) => (
+              <div key={index} className="grid grid-cols-1 gap-1">
+                <div className="flex items-end gap-2">
+                  <label className={cn(label, "flex-1")}>
+                    Data {index + 2}
+                    <input name="extraStarts" type="datetime-local" value={value} onChange={(event) => setMoreDates(moreDates.map((row, i) => (i === index ? event.target.value : row)))} className={field} required />
+                  </label>
+                  {moreDates.length > 1 ? (
+                    <Button type="button" variant="outline" size="sm" className="h-10" aria-label={`Remover a data ${index + 2}`} onClick={() => setMoreDates(moreDates.filter((_, i) => i !== index))}>
+                      Remover
+                    </Button>
+                  ) : null}
+                </div>
+                {(nowLocal ? scheduleWarnings(value, Number(duration) || shownDuration, nowLocal) : []).map((text) => (
+                  <span key={text} role="status" className="text-xs text-amber-700 dark:text-amber-400">⚠ {text}</span>
+                ))}
+              </div>
+            ))}
+            {/* 12 no total, contando o horário principal */}
+            {moreDates.length < 11 ? (
+              <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setMoreDates([...moreDates, weekAfter(moreDates[moreDates.length - 1] || startsAt)])}>
+                + Outra data
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       <label className={label}>
