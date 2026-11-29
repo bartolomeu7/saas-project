@@ -2,10 +2,32 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { repeatStarts } from "../../src/lib/agenda/repeat.ts";
-import { blocksOfDay, localDateTime, slotMinutes } from "../../src/lib/agenda/slots.ts";
+import { pickedStarts, repeatStarts } from "../../src/lib/agenda/repeat.ts";
+import { blocksOfDay, localDateTime, slotMinutes, weekAfter } from "../../src/lib/agenda/slots.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("datas escolhidas saem em ordem, com o horário principal junto", () => {
+  assert.deepEqual(pickedStarts("2026-12-10T09:00", ["2026-12-03T15:30", "", "2026-12-10T14:00"]), ["2026-12-03T15:30", "2026-12-10T09:00", "2026-12-10T14:00"]);
+});
+
+test("datas escolhidas: recusa uma só, mais de 12, repetida ou ilegível", () => {
+  const day = (n) => `2026-12-${String(n).padStart(2, "0")}T09:00`;
+  const eleven = Array.from({ length: 11 }, (_, i) => day(i + 2));
+  assert.equal(pickedStarts(day(1), eleven).length, 12);
+  assert.equal(pickedStarts(day(1), [...eleven, day(13)]), null);
+  assert.equal(pickedStarts(day(1), []), null);
+  assert.equal(pickedStarts(day(1), [""]), null);
+  assert.equal(pickedStarts(day(1), [day(1)]), null);
+  assert.equal(pickedStarts(day(1), [`${day(1)}:00`]), null);
+  assert.equal(pickedStarts(day(1), ["amanhã"]), null);
+});
+
+test("a próxima data sugerida é uma semana depois, virando mês e ano", () => {
+  assert.equal(weekAfter("2026-12-28T18:15"), "2027-01-04T18:15");
+  assert.equal(weekAfter("2028-02-25T08:00"), "2028-03-03T08:00");
+  assert.equal(weekAfter(""), "");
+});
 
 test("sem repetição vai só o horário informado", () => {
   assert.deepEqual(repeatStarts("2026-12-01T14:30", "", 0), ["2026-12-01T14:30"]);
