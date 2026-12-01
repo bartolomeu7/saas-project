@@ -8,6 +8,7 @@ import {
   rescheduleAppointmentAction,
   setAppointmentStatusAction,
 } from "@/lib/agenda/actions";
+import { chargePackageSessionAction, reopenPackageSessionAction } from "@/lib/packages/actions";
 import type { Appointment } from "@/types/appointment";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
@@ -166,6 +167,59 @@ export function CompleteAppointmentForm({ appointment, registerOpen }: { appoint
       <SubmitButton state={state} pendingLabel="Concluindo..." successLabel="Concluído" size="sm" className="w-auto">
         Concluir serviço
       </SubmitButton>
+      {state.error || state.success ? <FormMessage state={state} /> : null}
+    </form>
+  );
+}
+
+/** Atendimento só com sessões de pacote: já foi pago na venda do pacote, então concluir não cobra nem gera venda. */
+export function CompletePackageForm({ appointment }: { appointment: Appointment }) {
+  const [state, formAction] = useFormState(completeAppointmentAction, initialState);
+  return (
+    <form action={formAction} className="grid gap-2">
+      <input type="hidden" name="appointmentId" value={appointment.id} />
+      <input type="hidden" name="packageOnly" value="1" />
+      <p className="text-xs text-muted-foreground">Sessão de pacote: já foi paga na venda do pacote. Nada a cobrar agora.</p>
+      <SubmitButton state={state} pendingLabel="Concluindo..." successLabel="Concluído" size="sm" className="w-auto">
+        Concluir sessão
+      </SubmitButton>
+      {state.error || state.success ? <FormMessage state={state} /> : null}
+    </form>
+  );
+}
+
+/** Falta com sessão de pacote: por padrão a sessão volta ao pacote; quem atende pode descontá-la (e desfazer). */
+export function PackageChargeForm({ appointmentId, charged }: { appointmentId: string; charged: boolean }) {
+  const [state, formAction] = useFormState(chargePackageSessionAction, initialState);
+  return (
+    <form action={formAction} className="grid gap-2 rounded-lg border bg-muted/30 p-3">
+      <input type="hidden" name="appointmentId" value={appointmentId} />
+      <input type="hidden" name="charge" value={charged ? "0" : "1"} />
+      <p className="text-sm">{charged ? "A sessão desta falta foi descontada do pacote." : "A sessão desta falta não foi descontada do pacote."}</p>
+      <SubmitButton state={state} pendingLabel="..." size="sm" className="w-auto">
+        {charged ? "Devolver a sessão ao pacote" : "Descontar a sessão do pacote"}
+      </SubmitButton>
+      {state.error || state.success ? <FormMessage state={state} /> : null}
+    </form>
+  );
+}
+
+/** Dono e administrador: desfaz a conclusão de uma sessão de pacote (não há venda para cancelar). */
+export function ReopenPackageSessionForm({ appointmentId }: { appointmentId: string }) {
+  const [state, formAction] = useFormState(reopenPackageSessionAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+  return (
+    <form action={formAction} ref={formRef} className="grid gap-2">
+      <input type="hidden" name="appointmentId" value={appointmentId} />
+      <ConfirmDialog
+        trigger={<Button type="button" variant="outline" size="sm" className="w-auto text-destructive">Estornar a sessão</Button>}
+        title="Estornar esta sessão?"
+        description="O atendimento volta a agendado e a sessão volta a ser reservada no pacote."
+        confirmLabel="Estornar"
+        cancelLabel="Voltar"
+        destructive
+        onConfirm={() => formRef.current?.requestSubmit()}
+      />
       {state.error || state.success ? <FormMessage state={state} /> : null}
     </form>
   );

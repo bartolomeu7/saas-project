@@ -20,6 +20,7 @@ const textValue = (value: FormDataEntryValue | null) =>
   typeof value === "string" ? cleanText(value).trim() : "";
 
 const MAX_NOTES = 1000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Datas absurdas (ano 1999, daqui a 20 anos) quase sempre são erro de digitação: só de 2 anos atrás a 3 anos à frente. */
 function startsAtOutOfRange(startsAtLocal: string): boolean {
@@ -65,9 +66,13 @@ export async function createAppointmentAction(
   const extras = parseItemRows(textValue(formData.get("items")));
   if ("error" in extras) return { error: extras.error };
   if (extras.items.length >= MAX_ITEMS) return { error: `Um atendimento aceita no máximo ${MAX_ITEMS} itens.` };
-  const items: ItemPayload[] | undefined = extras.items.length
-    ? [{ type: "service", id: serviceId, quantity: "1", ...(price === undefined ? {} : { unit_price: price.toFixed(2) }) }, ...extras.items]
-    : undefined;
+  // Sessão de pacote: o serviço principal vai com o saldo escolhido (já pago, sem preço); o banco confere cliente, validade e saldo.
+  const packageCreditId = textValue(formData.get("packageCreditId")) || undefined;
+  if (packageCreditId && !UUID.test(packageCreditId)) return { error: "Pacote inválido." };
+  const main: ItemPayload = packageCreditId
+    ? { type: "service", id: serviceId, quantity: "1", package_credit_id: packageCreditId }
+    : { type: "service", id: serviceId, quantity: "1", ...(price === undefined ? {} : { unit_price: price.toFixed(2) }) };
+  const items: ItemPayload[] | undefined = extras.items.length || packageCreditId ? [main, ...extras.items] : undefined;
   const repeat = textValue(formData.get("repeat"));
   const picking = repeat === "dates";
   const starts = picking
@@ -181,6 +186,7 @@ export async function completeAppointmentAction(
   const appointmentId = textValue(formData.get("appointmentId"));
   const rawMethod = textValue(formData.get("method"));
   const amount = parseMoney(formData.get("amount"));
+  const packageOnly = textValue(formData.get("packageOnly")) === "1";
 
   if (!appointmentId) return { error: "Agendamento inválido." };
   if (isMoneyTooLarge(textValue(formData.get("amount")))) return { error: MONEY_TOO_LARGE_MESSAGE };
@@ -218,7 +224,9 @@ export async function completeAppointmentAction(
   revalidatePath("/app/estoque");
   revalidatePath("/app");
   return {
-    success: method
+    success: packageOnly
+      ? "Sessão concluída (nada a cobrar)."
+      : method
       ? "Atendimento concluído e pagamento registrado."
       : "Atendimento concluído. A venda ficou a receber.",
   };

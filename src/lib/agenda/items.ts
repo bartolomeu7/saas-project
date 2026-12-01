@@ -12,6 +12,8 @@ export interface ItemRow {
   key: string;
   quantity: string;
   price: string;
+  /** sessão de um pacote do cliente (id do saldo): já foi paga, preço 0 e quantidade 1 */
+  credit?: string;
 }
 
 export interface SavedItem {
@@ -23,6 +25,9 @@ export interface SavedItem {
   unit_price: number;
   duration_minutes: number;
   position: number;
+  package_credit_id?: string | null;
+  /** só nas faltas: a sessão foi descontada do pacote */
+  package_charged?: boolean;
 }
 
 export interface ItemCatalog {
@@ -36,6 +41,7 @@ export interface ItemPayload {
   id: string;
   quantity: string;
   unit_price?: string;
+  package_credit_id?: string;
 }
 
 /** Preço e duração cadastrados para a linha (do profissional, na falta o do serviço). */
@@ -50,6 +56,8 @@ export function itemDefaults(key: string, professionalId: string, catalog: ItemC
   };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const amount = (quantity: string) => Number((quantity.trim() || "1").replace(",", "."));
 
 /** Prévia do total e da duração. Linha sem item escolhido não conta. Soma em centavos, uma linha por vez. */
@@ -60,7 +68,7 @@ export function itemTotals(rows: readonly ItemRow[], professionalId: string, cat
     if (!row.key) continue;
     const defaults = itemDefaults(row.key, professionalId, catalog);
     const quantity = amount(row.quantity);
-    const price = row.price.trim() ? parseMoneyInput(row.price) ?? 0 : defaults.price;
+    const price = row.credit ? 0 : row.price.trim() ? parseMoneyInput(row.price) ?? 0 : defaults.price;
     if (!Number.isFinite(quantity) || quantity <= 0) continue;
     cents += Math.round(quantity * price * 100);
     minutes += defaults.minutes * Math.trunc(quantity);
@@ -87,6 +95,12 @@ export function parseItemRows(raw: string): { items: ItemPayload[] } | { error: 
     if (!match) return { error: "Itens inválidos." };
     const quantity = (String(row.quantity ?? "").trim() || "1").replace(",", ".");
     if (!/^\d{1,4}(\.\d{1,3})?$/.test(quantity) || Number(quantity) <= 0) return { error: "Quantidade inválida num dos itens." };
+    const credit = String(row.credit ?? "");
+    if (credit) {
+      if (match[1] !== "service" || !UUID.test(credit) || Number(quantity) !== 1) return { error: "Itens inválidos." };
+      items.push({ type: "service", id: match[2]!, quantity: "1", package_credit_id: credit });
+      continue;
+    }
     const typed = String(row.price ?? "").trim();
     let unit: string | undefined;
     if (typed) {
@@ -106,8 +120,19 @@ export function rowsFromAppointment(appointment: { service_id: string; price: nu
   if (!appointment.items?.length) return [{ key: `service:${appointment.service_id}`, quantity: "1", price: text(appointment.price) }];
   return [...appointment.items]
     .sort((a, b) => a.position - b.position)
-    .map((item) => ({ key: `${item.item_type}:${item.service_id ?? item.product_id}`, quantity: text(item.quantity), price: text(item.unit_price) }));
+    .map((item) => ({
+      key: `${item.item_type}:${item.service_id ?? item.product_id}`,
+      quantity: text(item.quantity),
+      price: text(item.unit_price),
+      ...(item.package_credit_id ? { credit: item.package_credit_id } : {}),
+    }));
 }
+
+/** O atendimento usa alguma sessão de pacote? */
+export const hasPackageItems = (items: readonly SavedItem[] | null | undefined) => Boolean(items?.some((item) => item.package_credit_id));
+
+/** Só sessões de pacote: nada a cobrar, e concluir não gera venda. */
+export const isPackageOnly = (items: readonly SavedItem[] | null | undefined) => Boolean(items?.length) && items!.every((item) => item.package_credit_id);
 
 /** Nomes dos serviços do atendimento, para o calendário e a mensagem ("Lavagem + Cera"). */
 export function serviceNames(items: readonly SavedItem[] | null | undefined, fallback: string | null): string | null {

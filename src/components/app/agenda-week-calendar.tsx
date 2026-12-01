@@ -9,7 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AppointmentStatusForm, CompleteAppointmentForm, RescheduleForm } from "@/components/app/agenda-action-forms";
+import { AppointmentStatusForm, CompleteAppointmentForm, CompletePackageForm, PackageChargeForm, ReopenPackageSessionForm, RescheduleForm } from "@/components/app/agenda-action-forms";
+import { hasPackageItems, isPackageOnly } from "@/lib/agenda/items";
 import {
   AGENDA_VISUAL_LABELS,
   appointmentVisualState,
@@ -342,6 +343,8 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
   const state = appointmentVisualState(appointment, now);
   const open = appointment.status === "scheduled" || appointment.status === "confirmed";
   const date = dayKeyOf(appointment.starts_at);
+  const usesPackage = hasPackageItems(appointment.items);
+  const packageOnly = isPackageOnly(appointment.items);
 
   return (
     <>
@@ -363,7 +366,7 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
             {appointment.items.map((item) => (
               <li key={item.position} className="flex justify-between gap-3 px-3 py-1.5">
                 <span className="min-w-0 break-words">{Number(item.quantity).toLocaleString("pt-BR")}× {item.description}{item.item_type === "product" ? <span className="text-muted-foreground"> (produto)</span> : null}</span>
-                <span className="shrink-0">{formatMoney(Math.round(Number(item.quantity) * Number(item.unit_price) * 100) / 100)}</span>
+                <span className="shrink-0">{item.package_credit_id ? "Pacote" : formatMoney(Math.round(Number(item.quantity) * Number(item.unit_price) * 100) / 100)}</span>
               </li>
             ))}
           </ul>
@@ -388,12 +391,22 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
         ) : null}
       </dl>
 
+      {appointment.status === "no_show" && usesPackage ? (
+        <PackageChargeForm appointmentId={appointment.id} charged={Boolean(appointment.items?.some((item) => item.package_charged))} />
+      ) : null}
+      {appointment.status === "completed" && usesPackage && !appointment.sale_id ? (
+        <div className="grid gap-2 rounded-lg border bg-muted/30 p-3">
+          <p className="text-sm">Sessão de pacote concluída (sem venda: já foi paga na venda do pacote).</p>
+          {catalog.canManagePackages ? <ReopenPackageSessionForm appointmentId={appointment.id} /> : null}
+        </div>
+      ) : null}
+
       {open ? (
         <div className="flex flex-col gap-3 border-t pt-4">
           <AgendaWhatsappLink appointment={appointment} companyName={companyName} now={now} templates={templates} showHint />
           <div className="rounded-lg border bg-muted/30 p-3">
-            <p className="mb-2 text-sm font-medium">Concluir e cobrar</p>
-            <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />
+            <p className="mb-2 text-sm font-medium">{packageOnly ? "Concluir a sessão do pacote" : "Concluir e cobrar"}</p>
+            {packageOnly ? <CompletePackageForm appointment={appointment} /> : <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />}
           </div>
           <div className="flex flex-wrap gap-2">
             {appointment.status === "scheduled" ? (

@@ -37,6 +37,8 @@ export interface CommissionReportRow {
     chosen: boolean;
     percent: Numeric;
     commission: Numeric;
+    /** "session": sessão feita de um pacote (a venda do pacote não gera comissão); "sale": serviço de uma venda */
+    kind?: string;
   }>;
   items_total: Numeric;
   team: Array<{ id: string; name: string; active: boolean; percent: Numeric | null; valid_from: string | null }>;
@@ -80,6 +82,8 @@ export function buildCommissionReport(raw: CommissionReportRow) {
       chosen: row.chosen,
       percent: number(row.percent),
       commission: number(row.commission),
+      /** Sessão de pacote: quem fez vem do atendimento, não se escolhe aqui. */
+      isPackageSession: row.kind === "session",
     })),
     itemsTotal: number(raw.items_total),
     team,

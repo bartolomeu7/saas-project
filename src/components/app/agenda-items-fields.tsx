@@ -36,8 +36,8 @@ export function ItemsFields({
         const missing = row.key && !(type === "service" ? catalog.services : catalog.products).some((item) => item.id === id);
         return (
           <fieldset key={index} className="grid grid-cols-[1fr_1fr] gap-2 rounded-md border p-2">
-            <legend className="px-1 text-xs text-muted-foreground">Item {index + 1}</legend>
-            <NativeSelect aria-label={`Item ${index + 1}: serviço ou produto`} value={row.key} onChange={(event) => change(index, { key: event.target.value, price: "" })} className={`${field} col-span-2`}>
+            <legend className="px-1 text-xs text-muted-foreground">Item {index + 1}{row.credit ? " · sessão do pacote (já paga)" : ""}</legend>
+            <NativeSelect aria-label={`Item ${index + 1}: serviço ou produto`} disabled={Boolean(row.credit)} value={row.key} onChange={(event) => change(index, { key: event.target.value, price: "" })} className={`${field} col-span-2`}>
               <option value="">Selecione...</option>
               {missing ? <option value={row.key}>Item desativado (mantido)</option> : null}
               <optgroup label="Serviços">
@@ -59,11 +59,11 @@ export function ItemsFields({
             </NativeSelect>
             <label className="grid gap-1 text-xs text-muted-foreground">
               Quantidade
-              <input inputMode="decimal" value={row.quantity} onChange={(event) => change(index, { quantity: event.target.value })} className={`${field} text-foreground`} />
+              <input inputMode="decimal" disabled={Boolean(row.credit)} value={row.quantity} onChange={(event) => change(index, { quantity: event.target.value })} className={`${field} text-foreground`} />
             </label>
             <label className="grid gap-1 text-xs text-muted-foreground">
               Preço unitário (R$)
-              <input inputMode="decimal" value={row.price} onChange={(event) => change(index, { price: event.target.value })} placeholder={row.key ? money(itemDefaults(row.key, professionalId, catalog).price) : ""} className={`${field} text-foreground`} />
+              <input inputMode="decimal" disabled={Boolean(row.credit)} value={row.price} onChange={(event) => change(index, { price: event.target.value })} placeholder={row.credit ? "Pacote" : row.key ? money(itemDefaults(row.key, professionalId, catalog).price) : ""} className={`${field} text-foreground`} />
             </label>
             <Button type="button" variant="outline" size="sm" className="col-span-2 w-fit" onClick={() => onChange(rows.filter((_, i) => i !== index))}>
               Remover item {index + 1}
