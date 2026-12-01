@@ -129,6 +129,8 @@ export type Database = {
           duration_minutes: number
           id: string
           item_type: Database["public"]["Enums"]["sale_item_type"]
+          package_charged: boolean
+          package_credit_id: string | null
           position: number
           product_id: string | null
           quantity: number
@@ -143,6 +145,8 @@ export type Database = {
           duration_minutes?: number
           id?: string
           item_type: Database["public"]["Enums"]["sale_item_type"]
+          package_charged?: boolean
+          package_credit_id?: string | null
           position: number
           product_id?: string | null
           quantity: number
@@ -157,6 +161,8 @@ export type Database = {
           duration_minutes?: number
           id?: string
           item_type?: Database["public"]["Enums"]["sale_item_type"]
+          package_charged?: boolean
+          package_credit_id?: string | null
           position?: number
           product_id?: string | null
           quantity?: number
@@ -171,6 +177,211 @@ export type Database = {
             referencedRelation: "appointments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "appointment_items_package_credit_id_fkey"
+            columns: ["package_credit_id"]
+            isOneToOne: false
+            referencedRelation: "customer_package_credits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_package_credits: {
+        Row: {
+          company_id: string
+          customer_package_id: string
+          id: string
+          line_total: number
+          sale_item_id: string
+          service_id: string
+          sessions: number
+        }
+        Insert: {
+          company_id: string
+          customer_package_id: string
+          id?: string
+          line_total: number
+          sale_item_id: string
+          service_id: string
+          sessions: number
+        }
+        Update: {
+          company_id?: string
+          customer_package_id?: string
+          id?: string
+          line_total?: number
+          sale_item_id?: string
+          service_id?: string
+          sessions?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_package_credits_customer_package_id_fkey"
+            columns: ["customer_package_id"]
+            isOneToOne: false
+            referencedRelation: "customer_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_package_credits_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_package_credits_sale_item_id_fkey"
+            columns: ["sale_item_id"]
+            isOneToOne: true
+            referencedRelation: "sale_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_packages: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          closed_reason: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          expires_on: string | null
+          id: string
+          name: string
+          package_id: string | null
+          price: number
+          sale_id: string
+          status: string
+        }
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closed_reason?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          expires_on?: string | null
+          id?: string
+          name: string
+          package_id?: string | null
+          price: number
+          sale_id: string
+          status?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closed_reason?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          expires_on?: string | null
+          id?: string
+          name?: string
+          package_id?: string | null
+          price?: number
+          sale_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_packages_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_packages_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "service_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_packages_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_package_items: {
+        Row: {
+          company_id: string
+          package_id: string
+          position: number
+          service_id: string
+          sessions: number
+        }
+        Insert: {
+          company_id: string
+          package_id: string
+          position: number
+          service_id: string
+          sessions: number
+        }
+        Update: {
+          company_id?: string
+          package_id?: string
+          position?: number
+          service_id?: string
+          sessions?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_package_items_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "service_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_package_items_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_packages: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          price: number
+          status: Database["public"]["Enums"]["service_status"]
+          updated_at: string
+          validity_days: number | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          price: number
+          status?: Database["public"]["Enums"]["service_status"]
+          updated_at?: string
+          validity_days?: number | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          status?: Database["public"]["Enums"]["service_status"]
+          updated_at?: string
+          validity_days?: number | null
+        }
+        Relationships: [
         ]
       }
       appointments: {
@@ -3603,7 +3814,19 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      customer_package_credit_balances: {
+        Row: {
+          company_id: string | null
+          credit_id: string | null
+          customer_package_id: string | null
+          remaining: number | null
+          reserved: number | null
+          service_id: string | null
+          sessions: number | null
+          used: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_existing_company_member: {
@@ -5144,6 +5367,44 @@ export type Database = {
       set_sale_item_professional: {
         Args: { p_professional_id: string; p_sale_item_id: string }
         Returns: undefined
+      }
+      charge_package_session: {
+        Args: { p_appointment_id: string; p_charge: boolean }
+        Returns: undefined
+      }
+      close_customer_package: {
+        Args: { p_customer_package_id: string; p_reason?: string }
+        Returns: Database["public"]["Tables"]["customer_packages"]["Row"]
+      }
+      extend_customer_package: {
+        Args: { p_customer_package_id: string; p_expires_on: string }
+        Returns: Database["public"]["Tables"]["customer_packages"]["Row"]
+      }
+      reopen_package_session: {
+        Args: { p_appointment_id: string }
+        Returns: Database["public"]["Tables"]["appointments"]["Row"]
+      }
+      save_service_package: {
+        Args: {
+          p_id: string | null
+          p_items: Json
+          p_name: string
+          p_price: number
+          p_status?: Database["public"]["Enums"]["service_status"]
+          p_validity_days: number | null
+        }
+        Returns: Database["public"]["Tables"]["service_packages"]["Row"]
+      }
+      sell_customer_package: {
+        Args: {
+          p_amount?: number
+          p_customer_id: string
+          p_method?: Database["public"]["Enums"]["sale_payment_method"]
+          p_notes?: string
+          p_package_id: string
+          p_price?: number
+        }
+        Returns: Database["public"]["Tables"]["customer_packages"]["Row"]
       }
       set_appointment_items: {
         Args: { p_appointment_id: string; p_duration_minutes?: number; p_items: Json }

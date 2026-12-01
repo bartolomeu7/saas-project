@@ -149,6 +149,7 @@ export default async function AgendaPage({
     recentServiceIds,
     products,
     canBlock: current.role === "owner" || current.role === "admin",
+    canManagePackages: current.role === "owner" || current.role === "admin",
   };
   const registerOpen = Boolean(openRegister);
   // Os cartões contam a mesma lista da tela, já filtrada pelo profissional.

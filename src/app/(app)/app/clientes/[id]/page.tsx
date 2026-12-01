@@ -25,6 +25,8 @@ import { CustomerProfileTabs } from "@/components/app/customer-profile-tabs";
 import { CustomerSummaryTab } from "@/components/app/customer-summary-tab";
 import { CustomerHistoryTab } from "@/components/app/customer-history-tab";
 import { CustomerDocumentsTab } from "@/components/app/customer-documents-tab";
+import { CustomerPackagesTab } from "@/components/app/customer-packages-tab";
+import { listCustomerPackages, listServicePackages } from "@/lib/packages/queries";
 import { CustomerLoyaltyTab, CustomerLoyaltyTabSkeleton } from "@/components/app/customer-loyalty-tab";
 import { EmptyState } from "@/components/app/empty-state";
 import { formatDate } from "@/lib/format";
@@ -37,6 +39,7 @@ const VALID_TABS = [
   "resumo",
   "historico",
   "compras",
+  "pacotes",
   "servicos",
   "financeiro",
   "documentos",
@@ -113,6 +116,11 @@ export default async function CustomerDetailPage({
   const documents =
     tab === "documentos" ? await listCustomerDocuments(current.company.id, customer.id) : [];
 
+  const [packageModels, customerPackages] =
+    tab === "pacotes"
+      ? await Promise.all([listServicePackages(current.company.id, true), listCustomerPackages(current.company.id, customer.id)])
+      : [[], []];
+
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
       <div>
@@ -183,6 +191,16 @@ export default async function CustomerDetailPage({
                 currentUserId={currentUser?.id ?? null}
               />
             ))}
+
+          {tab === "pacotes" && (
+            <CustomerPackagesTab
+              customerId={customer.id}
+              customerActive={customer.status === "active"}
+              models={packageModels}
+              packages={customerPackages}
+              canManage={current.role === "owner" || current.role === "admin"}
+            />
+          )}
 
           {tab === "servicos" && (
             <EmptyState

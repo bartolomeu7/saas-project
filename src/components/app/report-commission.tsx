@@ -87,13 +87,17 @@ export async function ReportCommission({ companyId, range }: { companyId: string
             formatCurrency(item.base),
             <div key="p">
               <div className="print:hidden">
-                <ItemProfessionalForm
-                  itemId={item.itemId}
-                  value={item.chosen ? (item.professionalId ?? "") : ""}
-                  emptyLabel={item.chosen ? "Voltar ao da agenda" : item.professional ? `Da agenda: ${item.professional}` : "Escolher..."}
-                  team={activeTeam}
-                  description={item.description}
-                />
+                {item.isPackageSession ? (
+                  <span className="text-sm">{item.professional ?? "Sem profissional"} <span className="text-xs text-muted-foreground">(sessão do pacote: vem do atendimento)</span></span>
+                ) : (
+                  <ItemProfessionalForm
+                    itemId={item.itemId}
+                    value={item.chosen ? (item.professionalId ?? "") : ""}
+                    emptyLabel={item.chosen ? "Voltar ao da agenda" : item.professional ? `Da agenda: ${item.professional}` : "Escolher..."}
+                    team={activeTeam}
+                    description={item.description}
+                  />
+                )}
               </div>
               <span className="hidden print:inline">{item.professional ?? "Sem profissional"}</span>
             </div>,

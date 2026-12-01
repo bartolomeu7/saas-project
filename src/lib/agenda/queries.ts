@@ -35,7 +35,7 @@ export async function listAppointmentsBetween(
   let query = supabase
     .from("appointments")
     .select(
-      "*, customers(name,phone,whatsapp), services(name), professional_profiles(display_name,color), appointment_items(item_type,service_id,product_id,description,quantity,unit_price,duration_minutes,position)"
+      "*, customers(name,phone,whatsapp), services(name), professional_profiles(display_name,color), appointment_items(item_type,service_id,product_id,description,quantity,unit_price,duration_minutes,position,package_credit_id,package_charged)"
     )
     .eq("company_id", companyId)
     .gte("starts_at", fromIso)

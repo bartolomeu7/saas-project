@@ -5,6 +5,7 @@ const TABS = [
   { key: "resumo", label: "Resumo" },
   { key: "historico", label: "Histórico" },
   { key: "compras", label: "Compras" },
+  { key: "pacotes", label: "Pacotes" },
   { key: "servicos", label: "Serviços" },
   { key: "financeiro", label: "Financeiro" },
   { key: "documentos", label: "Documentos" },

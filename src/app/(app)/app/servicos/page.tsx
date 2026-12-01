@@ -94,6 +94,12 @@ export default async function ServicesPage({
         actions={
           <>
             <Link
+              href="/app/servicos/pacotes"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              Pacotes
+            </Link>
+            <Link
               href="/app/servicos/categorias"
               className={cn(buttonVariants({ variant: "outline" }))}
             >

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useFormState } from "react-dom";
 import type { ActionResult } from "@/lib/auth/actions";
 import { createAppointmentAction } from "@/lib/agenda/actions";
+import { listCustomerCreditsAction } from "@/lib/packages/actions";
+import type { UsableCredit } from "@/lib/packages/parse";
 import { createProfessionalBlockAction } from "@/lib/team/actions";
 import { CustomerPicker, type PickedCustomer } from "@/components/app/agenda-customer-picker";
 import { ItemsFields } from "@/components/app/agenda-items-fields";
@@ -29,6 +31,8 @@ export interface AgendaFormData {
   products: { id: string; name: string; sale_price: number; stock_quantity: number }[];
   /** só dono e administrador bloqueiam horário (regra do banco) */
   canBlock: boolean;
+  /** só dono e administrador estornam sessão de pacote (regra do banco) */
+  canManagePackages: boolean;
 }
 
 interface AppointmentFormProps {
@@ -93,6 +97,8 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
   const [professionalId, setProfessionalId] = useState(defaultProfessionalId ?? "");
   const [startsAt, setStartsAt] = useState(defaultStartsAt ?? date + "T08:00");
   const [customer, setCustomer] = useState<PickedCustomer | null>(null);
+  const [credits, setCredits] = useState<UsableCredit[]>([]);
+  const [useCredit, setUseCredit] = useState(true);
   const [duration, setDuration] = useState("");
   const [price, setPrice] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -103,6 +109,17 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
   const [nowLocal, setNowLocal] = useState("");
   useEffect(() => setNowLocal(nowSaoPauloLocal()), [startsAt]);
 
+  // Pacotes do cliente escolhido (lidos no servidor): se ele tem saldo deste serviço, oferece usar a sessão.
+  const customerId = customer?.id;
+  useEffect(() => {
+    let cancelled = false;
+    setCredits([]);
+    if (customerId) {
+      listCustomerCreditsAction(customerId).then((rows) => { if (!cancelled) setCredits(rows); }).catch(() => undefined);
+    }
+    return () => { cancelled = true; };
+  }, [customerId]);
+
   const does = (professional: string, service: string) => links.some((link) => link.professional_id === professional && link.service_id === service);
   // Um profissional que não faz o serviço seria recusado pelo banco: volta para "sem profissional".
   const chosen = professionalId && does(professionalId, serviceId) ? professionalId : "";
@@ -112,7 +129,10 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
   const defaultPrice = link?.price_override ?? service?.sale_price ?? 0;
   // Com itens extras, a duração em branco é a soma dos serviços e o total aparece abaixo da lista.
   const catalog = { services, products: data.products, links };
-  const mainRow = { key: serviceId ? `service:${serviceId}` : "", quantity: "1", price };
+  const credit = credits.find((row) => row.service_id === serviceId);
+  const usingPackage = Boolean(credit && useCredit);
+  const mainRow = { key: serviceId ? `service:${serviceId}` : "", quantity: "1", price, ...(usingPackage && credit ? { credit: credit.credit_id } : {}) };
+  const plannedCount = repeat === "dates" ? 1 + moreDates.length : repeat ? Number(times) || 1 : 1;
   const totals = itemTotals([mainRow, ...extras], chosen, catalog);
   const shownDuration = extras.length ? totals.minutes : defaultDuration;
   const warnings = nowLocal ? scheduleWarnings(startsAt, Number(duration) || shownDuration, nowLocal) : [];
@@ -125,6 +145,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
     setDuration("");
     setPrice("");
     setRepeat("");
+    setUseCredit(true);
     setMoreDates([]);
     setNotes("");
     setExtras([]);
@@ -150,6 +171,21 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
           )}
         </NativeSelect>
       </label>
+      {credit ? (
+        <label className="flex items-start gap-2 rounded-md border bg-muted/30 p-2 text-sm">
+          <input type="checkbox" checked={useCredit} onChange={(event) => setUseCredit(event.target.checked)} className="mt-1" />
+          <span className="grid gap-1">
+            <span>Usar uma sessão do pacote <strong>{credit.package_name}</strong> (restam {credit.remaining}). Sem cobrança.</span>
+            {usingPackage && credit.expires_on && startsAt.slice(0, 10) > credit.expires_on ? (
+              <span role="status" className="text-xs text-amber-700 dark:text-amber-400">⚠ O pacote vence em {credit.expires_on.split("-").reverse().join("/")}; este horário fica depois e será recusado.</span>
+            ) : null}
+            {usingPackage && plannedCount > credit.remaining ? (
+              <span role="status" className="text-xs text-amber-700 dark:text-amber-400">⚠ Só restam {credit.remaining}: as demais datas serão recusadas.</span>
+            ) : null}
+          </span>
+        </label>
+      ) : null}
+      {usingPackage && credit ? <input type="hidden" name="packageCreditId" value={credit.credit_id} /> : null}
       <label className={label}>
         Profissional
         <NativeSelect name="professionalId" value={chosen} onChange={(event) => setProfessionalId(event.target.value)} className={field}>
@@ -176,10 +212,10 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
         </label>
         <label className={label}>
           {extras.length ? "Preço do 1º serviço (R$)" : "Preço (R$)"}
-          <input name="price" inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} placeholder={defaultPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} className={field} />
+          <input name="price" inputMode="decimal" disabled={usingPackage} value={price} onChange={(event) => setPrice(event.target.value)} placeholder={usingPackage ? "Pacote" : defaultPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} className={field} />
         </label>
         <p className="col-span-2 -mt-2 text-xs text-muted-foreground">Em branco, vale o cadastrado.</p>
-        {extras.length ? (
+        {extras.length || usingPackage ? (
           <p role="status" className="col-span-2 text-sm">
             Total do atendimento: <strong>{totals.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
           </p>
