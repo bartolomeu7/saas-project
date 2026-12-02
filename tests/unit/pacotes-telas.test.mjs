@@ -100,3 +100,11 @@ test("ações dos pacotes conferem o identificador antes de chamar o banco", () 
   }
   assert.match(actions, /listCustomerCreditsAction[\s\S]*?UUID\.test/);
 });
+
+test("a lista do dia e o painel usam o mesmo formulário para atendimento só com sessão de pacote", () => {
+  for (const file of ["src/app/(app)/app/agenda/page.tsx", "src/components/app/agenda-week-calendar.tsx"]) {
+    const source = read(file);
+    assert.match(source, /isPackageOnly\(/, file);
+    assert.match(source, /<CompletePackageForm /, file);
+  }
+});
