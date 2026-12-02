@@ -18,8 +18,8 @@ export const privacyPolicy: LegalDocument = {
   type: "PRIVACY_POLICY",
   slug: "politica-de-privacidade",
   title: "Política de Privacidade",
-  version: "1.0.0-rc.4",
-  effectiveAt: "2026-11-25",
+  version: "1.0.0-rc.5",
+  effectiveAt: "2026-12-02",
   summary:
     "Quais dados o Prime Ges trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos.",
   sections: [
@@ -38,7 +38,7 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: [
         "Esta Política vale para o site público, para o cadastro e para o uso da plataforma Prime Ges. Há dois tipos de dados e, por isso, dois papéis:",
         "1) Dados da conta de quem usa a plataforma (nome, e-mail, acesso, pagamento da assinatura). Aqui a Prime Ges decide as finalidades e atua como controladora.",
-        "2) Dados que a empresa usuária cadastra sobre os seus próprios clientes, fornecedores, colaboradores, produtos e vendas. Nesse caso a empresa usuária é a controladora e a Prime Ges trata os dados em nome dela, conforme as suas instruções, como operadora, apenas para prestar o serviço. A empresa deve ter base legal para esses dados e atender os pedidos dos seus clientes. Se um pedido chegar até nós, repassamos à empresa ou orientamos o titular a procurá-la.",
+        "2) Dados que a empresa usuária cadastra sobre os seus próprios clientes, fornecedores, colaboradores, produtos e vendas, inclusive os que um cliente da empresa informa ao pedir um horário pelo link público de agendamento dela. Nesse caso a empresa usuária é a controladora e a Prime Ges trata os dados em nome dela, conforme as suas instruções, como operadora, apenas para prestar o serviço. A empresa deve ter base legal para esses dados e atender os pedidos dos seus clientes. Se um pedido chegar até nós, repassamos à empresa ou orientamos o titular a procurá-la.",
       ],
     },
     {
@@ -56,6 +56,7 @@ export const privacyPolicy: LegalDocument = {
         "Dados técnicos de acesso: o servidor e a Cloudflare registram informações técnicas das requisições (como endereço IP e tipo de navegador) para operar, proteger e medir o desempenho do serviço.",
         "Comunicação com o suporte: o que você nos enviar ao pedir ajuda (mensagem, e-mail e anexos), inclusive os chamados abertos sobre uma ordem de pagamento.",
         "Assistente de agenda (chat): as mensagens que você digita ou dita, em texto, os rascunhos e o resultado de cada pedido. O ditado usa o reconhecimento de voz do seu navegador, que pode enviar o áudio ao serviço dele (no Chrome, ao Google); a Prime Ges não recebe nem guarda o áudio.",
+        "Agendamento online (link público de uma empresa): quando você pede um horário pelo link de agendamento de uma empresa usuária, tratamos o nome e o WhatsApp que você informa, a observação opcional, o serviço e o horário pedidos, o seu aceite e um identificador irreversível da sua conexão (resultado de uma função de embaralhamento com chave secreta do servidor aplicada ao endereço IP; o endereço IP em si não é gravado). Esses dados são tratados em nome da empresa, que é a controladora.",
         "Dados que a empresa cadastra sobre os seus clientes e fornecedores (como nome, documento, contatos, endereço, data de nascimento, anotações, anexos, agendamentos, orçamentos, vendas e pontos de fidelidade): tratados em nome da empresa, conforme a seção de papéis.",
         "Dados que a empresa cadastra sobre a sua equipe (módulos Equipe e RH, como nome, telefone, data de nascimento, função, chave Pix, remuneração, presença, vales, pagamentos, férias, número de dependentes e vale-transporte): tratados em nome da empresa, conforme a seção de papéis.",
       ],
@@ -69,6 +70,7 @@ export const privacyPolicy: LegalDocument = {
       items: [
         "Obrigatórios para ter conta: nome, e-mail e aceite dos documentos. Sem eles não é possível criar o acesso.",
         "Obrigatórios para contratar plano pago: CPF ou CNPJ do pagador e os dados que o prestador de pagamentos exigir. Sem eles a cobrança não é gerada.",
+        "Obrigatórios para pedir um horário pelo link de agendamento de uma empresa: nome, WhatsApp e o aceite. A observação é opcional.",
         "Os demais campos são opcionais ou escolhidos pela empresa usuária; deixar de informar apenas limita o recurso correspondente.",
       ],
     },
@@ -84,6 +86,8 @@ export const privacyPolicy: LegalDocument = {
         "Proteger a plataforma, prevenir fraudes e abusos (inclusive o uso repetido do teste grátis) e manter registros de auditoria. Base: legítimo interesse (art. 7º, IX), limitado ao mínimo necessário. Você pode pedir informações sobre a avaliação desse interesse e se opor ao tratamento (art. 18, § 2º).",
         "Mostrar presença e último acesso e controlar as sessões simultâneas permitidas pelo plano. Base: execução de contrato (art. 7º, V).",
         "Guardar o registro de aceite dos documentos legais para poder comprová-lo. Base: exercício regular de direitos (art. 7º, VI) e cumprimento de obrigação legal (art. 7º, II).",
+        "Receber e responder ao pedido de horário que você faz pelo link de agendamento de uma empresa. Base: procedimentos preliminares relacionados a contrato, a pedido do titular (art. 7º, V), pela empresa controladora.",
+        "Limitar pedidos repetidos ou automatizados no agendamento online, com o identificador irreversível da conexão. Base: legítimo interesse (art. 7º, IX), limitado ao mínimo necessário.",
         "Medir o acesso e o desempenho do site, em estatísticas agregadas. Base: legítimo interesse (art. 7º, IX).",
         "Atender solicitações de titulares e de autoridades e responder a processos. Base: cumprimento de obrigação legal (art. 7º, II) e exercício regular de direitos (art. 7º, VI).",
         "Comunicações de marketing: hoje não enviamos. Se passarmos a enviar, dependerão de consentimento específico, opcional e revogável (art. 7º, I), separado deste aceite e sem efeito sobre o uso do serviço.",
@@ -130,6 +134,7 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: [
         "Usamos apenas cookies e armazenamento do navegador necessários ao funcionamento ou às preferências que você escolhe: cookies de sessão e segurança do provedor de login (Clerk), um cookie temporário (1 hora) que leva o seu aceite durante o cadastro, o estado do menu lateral, o tema claro ou escuro, a forma de recebimento usada na agenda e a marcação de avisos já vistos. Eles não dependem de consentimento porque são indispensáveis ao serviço que você pediu ou guardam uma escolha sua. Não usamos cookies de publicidade. Você pode apagá-los no navegador; sem os de login não é possível entrar.",
         "Para medir acessos e desempenho, o site usa o Cloudflare Web Analytics, que, segundo o fornecedor, não usa cookies nem armazenamento no seu navegador para isso.",
+        "A página pública de agendamento de uma empresa não grava cookies nem armazena dados no seu navegador.",
         "A fonte de texto é entregue pelo próprio site. A página inicial não carrega imagens de serviços externos.",
         "Se passarmos a usar cookies não essenciais, pediremos o seu consentimento antes, com opção de recusar, e atualizaremos esta Política.",
       ],
@@ -157,6 +162,7 @@ export const privacyPolicy: LegalDocument = {
         "Dados que a empresa cadastra sobre clientes, fornecedores, equipe, agenda e demais registros: enquanto o ambiente da empresa existir ou até a empresa apagá-los.",
         "Conversas e rascunhos do assistente de agenda: apagados automaticamente depois de 90 dias (prazo padrão).",
         "Registros de auditoria: enquanto existir o ambiente da empresa a que pertencem.",
+        "Pedidos de horário feitos pelo link de agendamento: o pedido sem resposta vence em 48 horas; os recusados ou vencidos são apagados em 30 dias; o aprovado vira agendamento e cadastro de cliente da empresa, que ficam enquanto a empresa mantiver o ambiente ou até apagá-los. O identificador da conexão guardado no pedido segue o prazo do pedido.",
         "Identificador antifraude do teste grátis: 30 dias (prazo padrão).",
         "Histórico de entregas de notificações de pagamento: 60 dias.",
         "Registros técnicos de acesso do servidor e dos prestadores de infraestrutura: pelo prazo de cada um e, quando a lei exigir guarda de registros de acesso a aplicações, pelo prazo legal (Marco Civil da Internet, art. 15).",
