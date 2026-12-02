@@ -23,6 +23,7 @@ import {
   RescheduleForm,
 } from "@/components/app/agenda-action-forms";
 import { isPackageOnly } from "@/lib/agenda/items";
+import { getBookingBadge } from "@/lib/booking/queries";
 import { AgendaWhatsappLink } from "@/components/app/agenda-whatsapp-link";
 import { AppointmentForm } from "@/components/app/agenda-appointment-form";
 import { AgendaWeekCalendar } from "@/components/app/agenda-week-calendar";
@@ -127,7 +128,7 @@ export default async function AgendaPage({
   // Bloqueios do que está na tela (o mês não mostra horários).
   const blockRange = view === "semana" ? { from: week.fromIso, to: week.toIso } : dateRangeSaoPaulo(date);
 
-  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks, templates, products] = await Promise.all([
+  const [appointments, calendarAppointments, professionals, services, openRegister, links, recentServiceIds, blocks, templates, products, bookingBadge] = await Promise.all([
     listAppointments(current.company.id, date, professional),
     // A visão "Dia" usa a lista do próprio dia; só a visão "Semana" precisa dos atendimentos da semana inteira.
     view === "semana"
@@ -143,6 +144,7 @@ export default async function AgendaPage({
     view === "mes" ? Promise.resolve([]) : listProfessionalBlocks(current.company.id, blockRange.from, blockRange.to, professional),
     getMessageTemplates(current.company.id),
     listAgendaProducts(current.company.id),
+    getBookingBadge(current.company.id),
   ]);
   const formData = {
     services: services as { id: string; name: string; duration_minutes: number; sale_price: number }[],
@@ -167,6 +169,11 @@ export default async function AgendaPage({
         className="xl:items-end"
         actions={
           <div className="flex flex-wrap gap-2">
+            {bookingBadge.enabled || bookingBadge.pending > 0 ? (
+              <Link href="/app/agenda/pedidos" className={cn(buttonVariants({ variant: bookingBadge.pending > 0 ? "default" : "outline", size: "sm" }))}>
+                Pedidos online{bookingBadge.pending > 0 ? ` (${bookingBadge.pending})` : ""}
+              </Link>
+            ) : null}
             <Link href="/app/clientes/aniversariantes" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
               <Cake aria-hidden className="h-4 w-4" />
               Aniversariantes
