@@ -39,6 +39,8 @@ function coveringLayouts(page) {
 
 /** Páginas públicas estáticas que, de propósito, NÃO carregam o Clerk. */
 const WITHOUT_CLERK = [
+  // página pública de agendamento de uma empresa: o visitante não tem conta nem login
+  "src/app/(public)/agendar/[slug]/page.tsx",
   "src/app/(public)/direitos-do-titular/page.tsx",
   "src/app/(public)/duvidas/[slug]/page.tsx",
   "src/app/(public)/duvidas/page.tsx",
