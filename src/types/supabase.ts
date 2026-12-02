@@ -5380,6 +5380,28 @@ export type Database = {
         Args: { p_customer_package_id: string; p_expires_on: string }
         Returns: Database["public"]["Tables"]["customer_packages"]["Row"]
       }
+      public_booking_info: {
+        Args: { p_slug: string }
+        Returns: Json
+      }
+      public_booking_request: {
+        Args: {
+          p_consent: boolean
+          p_ip_hash: string | null
+          p_name: string
+          p_notes: string | null
+          p_professional_id: string | null
+          p_service_id: string
+          p_slug: string
+          p_starts_at: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
+      public_booking_slots: {
+        Args: { p_day: string; p_professional_id: string | null; p_service_id: string; p_slug: string }
+        Returns: Json
+      }
       reopen_package_session: {
         Args: { p_appointment_id: string }
         Returns: Database["public"]["Tables"]["appointments"]["Row"]
