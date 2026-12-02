@@ -64,6 +64,9 @@ export default async function CustomersPage({
             >
               Sortear cliente
             </Link>
+            <Link href="/app/clientes/importar" className={cn(buttonVariants({ variant: "outline" }))}>
+              Importar
+            </Link>
             <Link href="/app/clientes/novo" className={cn(buttonVariants())}>
               + Novo cliente
             </Link>
