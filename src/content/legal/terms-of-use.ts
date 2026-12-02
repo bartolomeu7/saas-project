@@ -19,8 +19,8 @@ export const termsOfUse: LegalDocument = {
   type: "TERMS_OF_USE",
   slug: "termos-de-uso",
   title: "Termos de Uso",
-  version: "1.0.0-rc.4",
-  effectiveAt: "2026-11-25",
+  version: "1.0.0-rc.5",
+  effectiveAt: "2026-12-02",
   summary:
     "Regras para usar o Prime Ges: conta, planos e pagamento, cancelamento e reembolso, uso permitido, responsabilidades e encerramento.",
   sections: [
@@ -151,6 +151,16 @@ export const termsOfUse: LegalDocument = {
         "Fidelidade e sorteios: a Empresa define as regras e responde por elas perante os participantes e as autoridades. Promoções com sorteio ou distribuição de prêmios podem exigir autorização prévia (Lei nº 5.768/1971 e regulamentação): obtê-la é obrigação da Empresa. A ferramenta apenas organiza participantes e registra o resultado e não é uma autorização.",
         "Assistente de agenda: interpreta texto ou ditado de forma automatizada e pode errar. Confira o resumo antes de confirmar; o que for confirmado vale como lançamento da Empresa.",
         "Pagamentos dos clientes da Empresa: a plataforma apenas registra a forma e a situação informadas; não recebe, não processa e não garante esses pagamentos.",
+      ],
+    },
+    {
+      id: "agendamento-online",
+      title: "Agendamento online (link público da Empresa)",
+      paragraphs: [
+        "A Empresa pode ligar um link público de agendamento. Quem acessa o link escolhe um horário livre e envia um pedido. O pedido não é um agendamento: o horário só passa a valer quando a Empresa o aprovar. O Prime Ges não garante a aprovação nem a disponibilidade dos horários.",
+        "A Empresa decide se liga o link e o que aparece nele (serviços, profissionais, intervalos e prazos), mantém corretos os serviços, os preços e os expedientes, responde os pedidos e avisa o seu cliente. O Prime Ges não envia mensagens sozinho por esse recurso.",
+        "A Empresa é a controladora dos dados que o seu cliente informa no pedido e deve ter base legal para tratá-los, informar o seu cliente sobre o uso desses dados e atender os pedidos dele, conforme a Política de Privacidade.",
+        "Para proteger o serviço, o Prime Ges limita a quantidade de pedidos por conexão, por telefone e por empresa e descarta pedidos automatizados. Pedido sem resposta vence em 48 horas.",
       ],
     },
     {
