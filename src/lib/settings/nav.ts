@@ -21,6 +21,7 @@ export function appSettingsNav(role: CompanyRole): SettingsNavItem[] {
     ...(canEditCompany(role)
       ? [
           { href: "/app/configuracoes/mensagens", label: "Mensagens" },
+          { href: "/app/configuracoes/agendamento-online", label: "Agendamento online" },
           { href: "/app/configuracoes/empresa", label: "Empresa" },
         ]
       : []),

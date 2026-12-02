@@ -384,6 +384,125 @@ export type Database = {
         Relationships: [
         ]
       }
+      booking_requests: {
+        Row: {
+          any_professional: boolean
+          appointment_id: string | null
+          company_id: string
+          consent_at: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          ip_hash: string | null
+          name: string
+          notes: string | null
+          professional_id: string | null
+          refusal_reason: string | null
+          service_id: string
+          starts_at: string
+          status: string
+          whatsapp: string
+        }
+        Insert: {
+          any_professional?: boolean
+          appointment_id?: string | null
+          company_id: string
+          consent_at: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          ip_hash?: string | null
+          name: string
+          notes?: string | null
+          professional_id?: string | null
+          refusal_reason?: string | null
+          service_id: string
+          starts_at: string
+          status?: string
+          whatsapp: string
+        }
+        Update: {
+          any_professional?: boolean
+          appointment_id?: string | null
+          company_id?: string
+          consent_at?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          ip_hash?: string | null
+          name?: string
+          notes?: string | null
+          professional_id?: string | null
+          refusal_reason?: string | null
+          service_id?: string
+          starts_at?: string
+          status?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_requests_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_booking_settings: {
+        Row: {
+          company_id: string
+          enabled: boolean
+          max_days_ahead: number
+          min_notice_hours: number
+          notice: string | null
+          slug: string
+          step_minutes: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          company_id: string
+          enabled?: boolean
+          max_days_ahead?: number
+          min_notice_hours?: number
+          notice?: string | null
+          slug: string
+          step_minutes?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          enabled?: boolean
+          max_days_ahead?: number
+          min_notice_hours?: number
+          notice?: string | null
+          slug?: string
+          step_minutes?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+        ]
+      }
       appointments: {
         Row: {
           cancellation_reason: string | null
@@ -2314,6 +2433,7 @@ export type Database = {
       }
       professional_profiles: {
         Row: {
+          online_booking: boolean
           active: boolean
           color: string
           company_id: string
@@ -2327,6 +2447,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          online_booking?: boolean
           active?: boolean
           color?: string
           company_id: string
@@ -2340,6 +2461,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          online_booking?: boolean
           active?: boolean
           color?: string
           company_id?: string
@@ -3028,6 +3150,7 @@ export type Database = {
       }
       services: {
         Row: {
+          online_booking: boolean
           category_id: string | null
           company_id: string
           cost_price: number
@@ -3041,6 +3164,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          online_booking?: boolean
           category_id?: string | null
           company_id: string
           cost_price?: number
@@ -3054,6 +3178,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          online_booking?: boolean
           category_id?: string | null
           company_id?: string
           cost_price?: number
@@ -5379,6 +5504,30 @@ export type Database = {
       extend_customer_package: {
         Args: { p_customer_package_id: string; p_expires_on: string }
         Returns: Database["public"]["Tables"]["customer_packages"]["Row"]
+      }
+      approve_booking_request: {
+        Args: { p_professional_id?: string; p_request_id: string }
+        Returns: Database["public"]["Tables"]["booking_requests"]["Row"]
+      }
+      expire_booking_requests: {
+        Args: never
+        Returns: undefined
+      }
+      refuse_booking_request: {
+        Args: { p_reason?: string; p_request_id: string }
+        Returns: Database["public"]["Tables"]["booking_requests"]["Row"]
+      }
+      save_booking_settings: {
+        Args: {
+          p_enabled: boolean
+          p_max_days_ahead: number
+          p_min_notice_hours: number
+          p_notice: string | null
+          p_professional_ids: string[]
+          p_service_ids: string[]
+          p_step_minutes: number
+        }
+        Returns: Database["public"]["Tables"]["company_booking_settings"]["Row"]
       }
       public_booking_info: {
         Args: { p_slug: string }
