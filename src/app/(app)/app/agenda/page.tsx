@@ -19,8 +19,10 @@ import {
 import {
   AppointmentStatusForm,
   CompleteAppointmentForm,
+  CompletePackageForm,
   RescheduleForm,
 } from "@/components/app/agenda-action-forms";
+import { isPackageOnly } from "@/lib/agenda/items";
 import { AgendaWhatsappLink } from "@/components/app/agenda-whatsapp-link";
 import { AppointmentForm } from "@/components/app/agenda-appointment-form";
 import { AgendaWeekCalendar } from "@/components/app/agenda-week-calendar";
@@ -351,7 +353,7 @@ export default async function AgendaPage({
                       <details className="w-full lg:w-auto">
                         <summary className="cursor-pointer rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Concluir</summary>
                         <div className="mt-2 min-w-[280px] rounded-lg border bg-card p-3">
-                          <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />
+                          {isPackageOnly(appointment.items) ? <CompletePackageForm appointment={appointment} /> : <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />}
                         </div>
                       </details>
                     ) : null}
