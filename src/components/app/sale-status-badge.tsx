@@ -6,6 +6,7 @@ const VARIANTS: Record<SaleStatus, BadgeProps["variant"]> = {
   draft: "muted",
   completed: "success",
   cancelled: "danger",
+  courtesy: "info",
 };
 
 export function SaleStatusBadge({ status }: { status: SaleStatus }) {

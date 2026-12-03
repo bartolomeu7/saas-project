@@ -187,14 +187,17 @@ export async function completeAppointmentAction(
   const rawMethod = textValue(formData.get("method"));
   const amount = parseMoney(formData.get("amount"));
   const packageOnly = textValue(formData.get("packageOnly")) === "1";
+  const courtesy = rawMethod === "courtesy";
+  const reason = textValue(formData.get("courtesyReason"))?.trim() ?? "";
 
   if (!appointmentId) return { error: "Agendamento inválido." };
+  if (courtesy && (reason.length < 3 || reason.length > 200)) return { error: "Informe o motivo da cortesia (de 3 a 200 letras)." };
   if (isMoneyTooLarge(textValue(formData.get("amount")))) return { error: MONEY_TOO_LARGE_MESSAGE };
-  if (rawMethod && !PAYMENT_METHODS.includes(rawMethod as PaymentMethod)) {
+  if (!courtesy && rawMethod && !PAYMENT_METHODS.includes(rawMethod as PaymentMethod)) {
     return { error: "Forma de pagamento inválida." };
   }
-  const method = (rawMethod || undefined) as PaymentMethod | undefined;
-  if (!method && textValue(formData.get("amount"))) {
+  const method = (courtesy ? undefined : rawMethod || undefined) as PaymentMethod | undefined;
+  if (!courtesy && !method && textValue(formData.get("amount"))) {
     return { error: "Informe a forma de pagamento." };
   }
   if (method && textValue(formData.get("amount")) && amount === undefined) {
@@ -212,6 +215,7 @@ export async function completeAppointmentAction(
     p_appointment_id: appointmentId,
     p_method: method,
     p_amount: method ? amount : undefined,
+    p_courtesy_reason: courtesy ? reason : undefined,
   });
 
   if (error) return { error: error.message || "Não foi possível concluir o atendimento." };
@@ -226,6 +230,8 @@ export async function completeAppointmentAction(
   return {
     success: packageOnly
       ? "Sessão concluída (nada a cobrar)."
+      : courtesy
+      ? "Atendimento concluído como cortesia (sem cobrança)."
       : method
       ? "Atendimento concluído e pagamento registrado."
       : "Atendimento concluído. A venda ficou a receber.",

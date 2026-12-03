@@ -17,7 +17,7 @@ import { SaleSummaryCard } from "@/components/app/sale-summary-card";
 import { UseLoyaltyPointsCard } from "@/components/app/use-loyalty-points-card";
 import { SalePaymentForm } from "@/components/app/sale-payment-form";
 import { SalePaymentList } from "@/components/app/sale-payment-list";
-import { CompleteSaleButton } from "@/components/app/complete-sale-button";
+import { CompleteSaleButton, CourtesySaleForm } from "@/components/app/complete-sale-button";
 import { CancelSaleButton } from "@/components/app/cancel-sale-button";
 import { SaleHistoryList } from "@/components/app/sale-history-list";
 import { ConfirmActionForm } from "@/components/app/confirm-dialog";
@@ -53,7 +53,9 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
   const isCompleted = sale.status === "completed";
   // Dono/admin mexem em qualquer venda; funcionário só na própria (o banco repete a regra).
   const canManage = current.role === "owner" || current.role === "admin" || sale.user_id === user?.id;
-  const canCancel = isCompleted && canManage;
+  const isCourtesy = sale.status === "courtesy";
+  const canCancel = (isCompleted || isCourtesy) && canManage;
+  const canCourtesy = current.role === "owner" || current.role === "admin";
 
   const marginPercentage = calculateMarginPercentage(sale.estimated_margin, sale.total_amount);
 
@@ -93,6 +95,9 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
           {formatDate(sale.sold_at)} · Responsável: {sale.user_name ?? "—"}
           {sale.customer_name ? ` · Cliente: ${sale.customer_name}` : " · Sem cliente"}
         </p>
+        {isCourtesy && (
+          <p className="mt-1 text-sm text-muted-foreground">Cortesia, sem cobrança · Motivo: {sale.courtesy_reason}</p>
+        )}
         {sale.status === "cancelled" && (
           <p className="mt-1 text-sm text-destructive">
             Cancelada em {sale.cancelled_at ? formatDate(sale.cancelled_at) : "—"}
@@ -142,7 +147,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
             />
           )}
 
-          {sale.status !== "cancelled" && (
+          {sale.status !== "cancelled" && !isCourtesy && (
             <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="mb-4 text-sm font-semibold text-foreground">Pagamento</h2>
               <div className="flex flex-col gap-4">
@@ -160,6 +165,11 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                 editada — apenas cancelada.
               </p>
               <CompleteSaleButton saleId={sale.id} />
+              {canCourtesy && (
+                <div className="mt-4">
+                  <CourtesySaleForm saleId={sale.id} />
+                </div>
+              )}
               {canManage && (
                 <div className="mt-4">
                   <ConfirmActionForm

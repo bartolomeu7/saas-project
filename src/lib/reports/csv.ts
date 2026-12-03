@@ -39,6 +39,8 @@ export function buildReportCsv(report: ReportsWorkspace, goal: number | null = n
     ["Datas", csvText(`${formatDay(report.range.fromDate)} a ${formatDay(report.range.toDate)}`)],
     ["Faturamento", csvNumber(summary.revenue)],
     ["Vendas concluídas", String(summary.completedSales)],
+    ["Cortesias", String(summary.courtesyCount)],
+    ["Valor de tabela das cortesias (fora do faturamento)", csvNumber(summary.courtesyValue)],
     ["Ticket médio", summary.averageTicket === null ? "" : csvNumber(summary.averageTicket)],
     ["Custo das vendas", csvNumber(summary.costOfGoods)],
     ["Outras receitas", csvNumber(summary.otherIncome)],

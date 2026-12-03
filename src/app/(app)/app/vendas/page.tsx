@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 function parseStatus(value?: string): SaleStatus | "all" {
-  return value === "draft" || value === "completed" || value === "cancelled" ? value : "all";
+  return value === "draft" || value === "completed" || value === "cancelled" || value === "courtesy" ? value : "all";
 }
 
 function parsePaymentStatus(value?: string): SalePaymentStatus | "all" {

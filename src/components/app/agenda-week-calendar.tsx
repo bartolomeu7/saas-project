@@ -406,7 +406,7 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
           <AgendaWhatsappLink appointment={appointment} companyName={companyName} now={now} templates={templates} showHint />
           <div className="rounded-lg border bg-muted/30 p-3">
             <p className="mb-2 text-sm font-medium">{packageOnly ? "Concluir a sessão do pacote" : "Concluir e cobrar"}</p>
-            {packageOnly ? <CompletePackageForm appointment={appointment} /> : <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />}
+            {packageOnly ? <CompletePackageForm appointment={appointment} /> : <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} canCourtesy={catalog.canCourtesy} />}
           </div>
           <div className="flex flex-wrap gap-2">
             {appointment.status === "scheduled" ? (

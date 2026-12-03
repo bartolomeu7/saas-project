@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 
-const STATUS_FILTERS: { label: string; value: "all" | "draft" | "completed" | "cancelled" }[] = [
+const STATUS_FILTERS: { label: string; value: "all" | "draft" | "completed" | "cancelled" | "courtesy" }[] = [
   { label: "Todos", value: "all" },
   { label: "Rascunho", value: "draft" },
   { label: "Concluídas", value: "completed" },
   { label: "Canceladas", value: "cancelled" },
+  { label: "Cortesias", value: "courtesy" },
 ];
 
 const PAYMENT_FILTERS: { label: string; value: string }[] = [

@@ -7,6 +7,7 @@ import {
   Wallet,
   ArrowRightLeft,
   History,
+  Gift,
 } from "lucide-react";
 import type { AuditLog } from "@/types/audit";
 import { EmptyState } from "@/components/app/empty-state";
@@ -17,6 +18,7 @@ const ACTION_META: Record<string, { label: string; icon: LucideIcon }> = {
   "sale.updated": { label: "Venda atualizada", icon: Pencil },
   "sale.completed": { label: "Venda concluída", icon: CheckCircle2 },
   "sale.cancelled": { label: "Venda cancelada", icon: XCircle },
+  "sale.courtesy": { label: "Cortesia (sem cobrança)", icon: Gift },
   "sale.payment_added": { label: "Pagamento registrado", icon: Wallet },
   "sale.payment_removed": { label: "Pagamento removido", icon: Wallet },
   "sale.stock_adjusted": { label: "Estoque ajustado", icon: ArrowRightLeft },
@@ -39,6 +41,9 @@ const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
 function describeMetadata(log: AuditLog): string | null {
   const metadata = log.metadata as Record<string, unknown>;
 
+  if (log.action === "sale.courtesy") {
+    return String(metadata.reason ?? "") || null;
+  }
   if (log.action === "sale.stock_adjusted" && "stock_before" in metadata) {
     return `${formatQuantity(Number(metadata.stock_before))} → ${formatQuantity(Number(metadata.stock_after))}`;
   }

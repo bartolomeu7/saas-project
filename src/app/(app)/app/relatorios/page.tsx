@@ -193,6 +193,11 @@ export default async function ReportsPage({
       {header}
 
       <div className="flex flex-col gap-3">
+        {report.summary.courtesyCount > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Cortesias no período: {report.summary.courtesyCount} · valor de tabela {money(report.summary.courtesyValue)} (fora do faturamento).
+          </p>
+        ) : null}
         {previous ? (
           <p className="text-xs text-muted-foreground">
             {formatDay(range.fromDate)} a {formatDay(range.toDate)}, comparado com {formatDay(previous.fromDate)} a {formatDay(previous.toDate)}.

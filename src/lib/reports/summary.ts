@@ -20,6 +20,8 @@ export interface ReportSummaryRow {
   revenue: Numeric;
   cost_of_goods: Numeric;
   completed_sales: Numeric;
+  courtesy_count?: Numeric;
+  courtesy_value?: Numeric;
   days: Array<{ date: string; value: Numeric }>;
   items: Array<{ item_type: string; description: string; quantity: Numeric; revenue: Numeric }>;
   payments: Array<{ method: string | null; received: Numeric; refunded: Numeric }>;
@@ -74,6 +76,8 @@ export function buildReportWorkspace(
       revenue,
       costOfGoods,
       completedSales,
+      courtesyCount: number(raw.courtesy_count),
+      courtesyValue: number(raw.courtesy_value),
       averageTicket: completedSales ? revenue / completedSales : null,
       otherIncome,
       operatingExpenses,
