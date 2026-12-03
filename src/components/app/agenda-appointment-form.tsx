@@ -286,6 +286,11 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
       </label>
       <SubmitButton state={state} pendingLabel="Agendando..." className="w-fit">Criar agendamento</SubmitButton>
       <FormMessage state={state} />
+      {state.code?.startsWith("repeated:") ? (
+        <SubmitButton name="confirmRepeated" value={state.code.slice("repeated:".length)} variant="outline" pendingLabel="Agendando..." className="w-fit">
+          Criar mesmo assim
+        </SubmitButton>
+      ) : null}
     </form>
   );
 }
