@@ -96,6 +96,7 @@ export function SaleSummaryCard({ sale, editable }: { sale: Sale; editable: bool
           <dt className="text-muted-foreground">Custo estimado</dt>
           <dd className="text-muted-foreground">{formatMoney(sale.total_cost)}</dd>
         </div>
+        {sale.courtesy_reason ? null : (
         <div className="flex items-center justify-between">
           <dt className="text-muted-foreground">Margem estimada</dt>
           <dd className="text-foreground">
@@ -107,6 +108,7 @@ export function SaleSummaryCard({ sale, editable }: { sale: Sale; editable: bool
             )}
           </dd>
         </div>
+        )}
       </dl>
     </div>
   );

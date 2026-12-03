@@ -18,7 +18,7 @@ export interface PublicBookingInfo {
   company: { name: string; phone: string | null; whatsapp: string | null; city: string | null };
   settings: { step_minutes: number; min_notice_hours: number; max_days_ahead: number; notice: string | null };
   services: { id: string; name: string; duration_minutes: number; price: number }[];
-  professionals: { id: string; name: string; service_ids: string[] }[];
+  professionals: { id: string; name: string; service_ids: string[]; terms?: Record<string, { price: number; duration_minutes: number }> }[];
 }
 
 export interface PublicSlot {

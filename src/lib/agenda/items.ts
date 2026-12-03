@@ -61,19 +61,26 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const amount = (quantity: string) => Number((quantity.trim() || "1").replace(",", "."));
 
 /** Prévia do total e da duração. Linha sem item escolhido não conta. Soma em centavos, uma linha por vez. */
-export function itemTotals(rows: readonly ItemRow[], professionalId: string, catalog: ItemCatalog): { total: number; minutes: number } {
+export function itemTotals(rows: readonly ItemRow[], professionalId: string, catalog: ItemCatalog): { total: number; minutes: number; invalid: boolean } {
   let cents = 0;
   let minutes = 0;
+  // preço ou quantidade ilegível: a tela não mostra um total que não vai valer
+  let invalid = false;
   for (const row of rows) {
     if (!row.key) continue;
     const defaults = itemDefaults(row.key, professionalId, catalog);
     const quantity = amount(row.quantity);
-    const price = row.credit ? 0 : row.price.trim() ? parseMoneyInput(row.price) ?? 0 : defaults.price;
-    if (!Number.isFinite(quantity) || quantity <= 0) continue;
+    const typed = row.credit || !row.price.trim() ? null : parseMoneyInput(row.price);
+    if (!row.credit && row.price.trim() && (typed === null || typed < 0)) invalid = true;
+    const price = row.credit ? 0 : row.price.trim() ? typed ?? 0 : defaults.price;
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      invalid = true;
+      continue;
+    }
     cents += Math.round(quantity * price * 100);
     minutes += defaults.minutes * Math.trunc(quantity);
   }
-  return { total: cents / 100, minutes };
+  return { total: cents / 100, minutes, invalid };
 }
 
 /** O que veio do formulário (JSON) no formato da função do banco. Linhas sem item escolhido são ignoradas. */

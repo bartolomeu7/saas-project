@@ -13,7 +13,7 @@ import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 const initialState: ActionResult = {};
 
 /** Dono e administrador: prorrogar a validade ou encerrar o saldo de um pacote do cliente. */
-export function PackageAdminForms({ packageId, minDate }: { packageId: string; minDate: string }) {
+export function PackageAdminForms({ packageId, minDate, unpaid = false }: { packageId: string; minDate: string; unpaid?: boolean }) {
   const [extendState, extendAction] = useFormState(extendCustomerPackageAction, initialState);
   const [closeState, closeAction] = useFormState(closeCustomerPackageAction, initialState);
   const keepInput = useKeepInputOnError(extendState);
@@ -39,6 +39,11 @@ export function PackageAdminForms({ packageId, minDate }: { packageId: string; m
           description={
             <span className="grid gap-3">
               <span>As sessões que sobraram deixam de poder ser agendadas. A devolução de dinheiro, se houver, é combinada fora do sistema e lançada como despesa.</span>
+              {unpaid ? (
+                <strong className="text-amber-700 dark:text-amber-400">
+                  Atenção: a venda deste pacote ainda não foi paga e continua em Contas a receber depois de encerrar. Se não for cobrar e nenhuma sessão foi usada, cancele a venda em vez de encerrar.
+                </strong>
+              ) : null}
               {/* O modal é renderizado fora do <form>; o atributo `form` liga o campo a ele. */}
               <label className="grid gap-1 text-left text-xs text-muted-foreground">
                 Motivo (opcional)

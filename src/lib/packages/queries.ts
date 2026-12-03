@@ -58,6 +58,8 @@ export interface CustomerPackage {
   sale_id: string;
   created_at: string;
   closed_reason: string | null;
+  /** a venda do pacote ainda está a receber */
+  unpaid: boolean;
   credits: CustomerPackageCredit[];
 }
 
@@ -66,12 +68,13 @@ export async function listCustomerPackages(companyId: string, customerId: string
   const supabase = await createSessionClient();
   const { data } = await supabase
     .from("customer_packages")
-    .select("id,name,status,price,expires_on,sale_id,created_at,closed_reason,customer_package_credits(id,service_id,sessions,services(name))")
+    .select("id,name,status,price,expires_on,sale_id,created_at,closed_reason,sales(status,payment_status),customer_package_credits(id,service_id,sessions,services(name))")
     .eq("company_id", companyId)
     .eq("customer_id", customerId)
     .order("created_at", { ascending: false })
     .limit(100);
-  type Row = Omit<CustomerPackage, "credits"> & {
+  type Row = Omit<CustomerPackage, "credits" | "unpaid"> & {
+    sales: { status: string; payment_status: string } | null;
     customer_package_credits: { id: string; service_id: string; sessions: number; services: { name: string } | null }[];
   };
   const rows = (data ?? []) as unknown as Row[];
@@ -92,6 +95,7 @@ export async function listCustomerPackages(companyId: string, customerId: string
     sale_id: row.sale_id,
     created_at: row.created_at,
     closed_reason: row.closed_reason,
+    unpaid: row.sales?.status === "completed" && row.sales.payment_status === "pending",
     credits: row.customer_package_credits.map((credit) => ({
       id: credit.id,
       service_id: credit.service_id,

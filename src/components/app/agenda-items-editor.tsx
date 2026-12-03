@@ -10,13 +10,15 @@ import { ItemsFields } from "@/components/app/agenda-items-fields";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { toastOnSuccess } from "@/lib/toast-on-success";
 
 const initialState: ActionResult = {};
+const save = toastOnSuccess(setAppointmentItemsAction);
 const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /** A comanda de um atendimento aberto: troca a lista inteira e, se quiser, a duração total. */
 export function AppointmentItemsEditor({ appointment, catalog }: { appointment: Appointment; catalog: ItemCatalog }) {
-  const [state, formAction] = useFormState(setAppointmentItemsAction, initialState);
+  const [state, formAction] = useFormState(save, initialState);
   const keepInput = useKeepInputOnError(state);
   const professionalId = appointment.professional_id ?? "";
   const [rows, setRows] = useState(() => rowsFromAppointment(appointment));
@@ -36,7 +38,7 @@ export function AppointmentItemsEditor({ appointment, catalog }: { appointment: 
         <input name="durationMinutes" type="number" min="1" max="1440" inputMode="numeric" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder={String(totals.minutes)} className="h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground" />
         <span>Em branco, vale a soma dos serviços.</span>
       </label>
-      <p className="text-sm">Novo total: <strong>{money(totals.total)}</strong></p>
+      <p className="text-sm">Novo total: <strong>{totals.invalid ? "confira preços e quantidades" : money(totals.total)}</strong></p>
       <SubmitButton state={state} pendingLabel="Salvando..." className="w-fit">Salvar itens</SubmitButton>
       <FormMessage state={state} />
     </form>

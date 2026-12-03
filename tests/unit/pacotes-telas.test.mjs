@@ -68,8 +68,8 @@ test("sessão de pacote: só serviço, quantidade 1 e saldo válido", () => {
 
 test("a prévia não cobra a sessão do pacote, mas conta o tempo", () => {
   const catalog = { services: [{ id: A, name: "S", duration_minutes: 30, sale_price: 50 }], products: [], links: [] };
-  assert.deepEqual(itemTotals([{ key: `service:${A}`, quantity: "1", price: "", credit: CREDIT }], "", catalog), { total: 0, minutes: 30 });
-  assert.deepEqual(itemTotals([{ key: `service:${A}`, quantity: "1", price: "" }], "", catalog), { total: 50, minutes: 30 });
+  assert.deepEqual(itemTotals([{ key: `service:${A}`, quantity: "1", price: "", credit: CREDIT }], "", catalog), { total: 0, minutes: 30, invalid: false });
+  assert.deepEqual(itemTotals([{ key: `service:${A}`, quantity: "1", price: "" }], "", catalog), { total: 50, minutes: 30, invalid: false });
 });
 
 test("editar um atendimento mantém a sessão do pacote; só sessão = nada a cobrar", () => {

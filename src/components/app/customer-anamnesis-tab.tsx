@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { toastOnSuccess } from "@/lib/toast-on-success";
 
 const field = "w-full min-w-0 rounded-md border bg-background px-3 py-2 text-sm text-foreground";
 const when = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
@@ -53,7 +54,7 @@ function Record({ record }: { record: AnamnesisSummary }) {
 }
 
 function NewRecordForm({ customerId, questions, stamp, minorByBirth }: { customerId: string; questions: Question[]; stamp: string; minorByBirth: boolean }) {
-  const [state, formAction] = useFormState(createAnamnesisAction.bind(null, customerId), {} as ActionResult);
+  const [state, formAction] = useFormState(toastOnSuccess(createAnamnesisAction.bind(null, customerId)), {} as ActionResult);
   const keepInput = useKeepInputOnError(state);
   const [minor, setMinor] = useState(false);
   const needsGuardian = minorByBirth || minor;

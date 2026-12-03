@@ -219,7 +219,7 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
         <p className="col-span-2 -mt-2 text-xs text-muted-foreground">Em branco, vale o cadastrado.</p>
         {extras.length || usingPackage ? (
           <p role="status" className="col-span-2 text-sm">
-            Total do atendimento: <strong>{totals.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
+            Total do atendimento: <strong>{totals.invalid ? "confira preços e quantidades" : totals.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
           </p>
         ) : null}
       </div>
@@ -247,6 +247,9 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
             Quantas vezes
             <input name="times" type="number" min="2" max="12" value={times} onChange={(event) => setTimes(event.target.value)} className={field} required />
           </label>
+        ) : null}
+        {repeat === "monthly" && Number(startsAt.slice(8, 10)) > 28 ? (
+          <p className="col-span-2 text-xs text-muted-foreground">Nos meses que não têm o dia {Number(startsAt.slice(8, 10))}, o horário fica no último dia do mês.</p>
         ) : null}
         {repeat === "dates" ? (
           <div className="col-span-2 grid grid-cols-1 gap-3">
