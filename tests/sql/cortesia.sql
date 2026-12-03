@@ -117,8 +117,8 @@ select '20 normal: concluída, paga e com pontos', concat_ws('|', s.status, s.to
   from public.appointments a join public.sales s on s.id = a.sale_id where a.id = 'ffffffff-7000-0000-0000-0000000000c2';
 
 insert into r(caso, resultado, ok)
-select '21 anon não executa', concat_ws('/', has_function_privilege('anon', 'public.complete_sale_as_courtesy(uuid,text)', 'execute'), has_function_privilege('anon', 'public.complete_appointment(uuid,public.sale_payment_method,numeric,text)', 'execute')),
-  not has_function_privilege('anon', 'public.complete_sale_as_courtesy(uuid,text)', 'execute') and not has_function_privilege('anon', 'public.complete_appointment(uuid,public.sale_payment_method,numeric,text)', 'execute');
+select '21 anon não executa', concat_ws('/', has_function_privilege('anon', 'public.complete_sale_as_courtesy(uuid,text)', 'execute'), has_function_privilege('anon', 'public.complete_appointment(uuid,public.sale_payment_method,numeric,text,boolean,boolean)', 'execute')),
+  not has_function_privilege('anon', 'public.complete_sale_as_courtesy(uuid,text)', 'execute') and not has_function_privilege('anon', 'public.complete_appointment(uuid,public.sale_payment_method,numeric,text,boolean,boolean)', 'execute');
 
 do $result$
 declare v jsonb;
