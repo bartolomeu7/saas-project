@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { daysBefore, MAX_BACKDATE_DAYS, shortDay } from "@/lib/agenda/late";
+import { todayDateSaoPaulo } from "@/lib/timezone";
 
 const initialState: ActionResult = {};
 
@@ -104,6 +106,14 @@ export function CompleteAppointmentForm({ appointment, registerOpen, canCourtesy
   const [amount, setAmount] = useState(String(appointment.price ?? 0));
   const price = Number(appointment.price ?? 0);
   const courtesy = method === "courtesy";
+  // Atendimento de um dia anterior: dono e gerente podem registrar na data dele (até 60 dias).
+  const day = todayDateSaoPaulo(new Date(appointment.starts_at));
+  const late = daysBefore(day, todayDateSaoPaulo());
+  const canBackdate = canCourtesy && late >= 1 && late <= MAX_BACKDATE_DAYS;
+  const [atDate, setAtDate] = useState(true);
+  const [paidWhen, setPaidWhen] = useState("service");
+  const backdating = canBackdate && atDate;
+  const paysThen = backdating && paidWhen === "service";
 
   useEffect(() => {
     try {
@@ -158,6 +168,25 @@ export function CompleteAppointmentForm({ appointment, registerOpen, canCourtesy
           />
         </label>
       </div>
+      {canBackdate ? (
+        <div className="grid gap-2 rounded-md border p-2 text-xs">
+          <label className="flex items-start gap-2">
+            <input type="checkbox" name="atServiceDate" checked={atDate} onChange={(event) => setAtDate(event.target.checked)} className="mt-0.5" />
+            <span>Registrar na data do atendimento ({shortDay(day)}): venda, relatórios, comissão e pontos ficam nesse dia.</span>
+          </label>
+          {backdating && method && !courtesy ? (
+            <label className="grid gap-1 text-muted-foreground">
+              Quando você recebeu
+              <NativeSelect name="paidWhen" value={paidWhen} onChange={(event) => setPaidWhen(event.target.value)} className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm text-foreground">
+                <option value="service">No dia do atendimento ({shortDay(day)})</option>
+                <option value="today">Hoje</option>
+              </NativeSelect>
+            </label>
+          ) : null}
+        </div>
+      ) : late >= 1 ? (
+        <p className="text-xs text-muted-foreground">Este atendimento é de {shortDay(day)}, mas será registrado com a data de hoje.</p>
+      ) : null}
       {courtesy ? (
         <label className="grid gap-1 text-xs text-muted-foreground">
           Motivo da cortesia
@@ -167,9 +196,15 @@ export function CompleteAppointmentForm({ appointment, registerOpen, canCourtesy
       <p className="text-xs text-muted-foreground">
         {courtesy
           ? `Nada é cobrado: ${formatMoney(price)} fica registrado como cortesia, fora do faturamento e da comissão, sem pontos.`
-          : `Gera a venda de ${formatMoney(price)}${method ? " e registra o recebimento (entra no caixa aberto e no financeiro)." : " e deixa a receber (aparece em Contas a receber)."}`}
+          : `Gera a venda de ${formatMoney(price)}${backdating ? ` com data de ${shortDay(day)}` : ""}${
+              !method
+                ? ` e deixa a receber (aparece em Contas a receber${backdating ? ", podendo já constar como vencida" : ""}).`
+                : paysThen
+                  ? ` e registra o recebimento no financeiro em ${shortDay(day)}, sem entrar no caixa de hoje.`
+                  : " e registra o recebimento (entra no caixa aberto e no financeiro)."
+            }`}
       </p>
-      {method === "cash" && !registerOpen ? (
+      {method === "cash" && !registerOpen && !paysThen ? (
         <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
           ⚠ Não há caixa aberto: esse dinheiro não vai entrar no caixa.
         </p>

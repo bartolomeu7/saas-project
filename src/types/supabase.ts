@@ -4400,7 +4400,9 @@ export type Database = {
         Args: {
           p_amount?: number
           p_appointment_id: string
+          p_at_service_date?: boolean
           p_courtesy_reason?: string
+          p_paid_today?: boolean
           p_method?: Database["public"]["Enums"]["sale_payment_method"]
         }
         Returns: {
