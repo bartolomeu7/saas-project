@@ -31,6 +31,10 @@ describe("cortesia nas telas", () => {
     assert.match(page, /\(isCompleted \|\| isCourtesy\) && canManage/);
   });
 
+  it("o abatimento da cortesia não aparece como desconto manual", () => {
+    assert.match(src("components/app/sale-summary-card.tsx"), /sale\.courtesy_reason \? "Cortesia" : "Desconto manual"/);
+  });
+
   it("os relatórios mostram a cortesia à parte do faturamento", () => {
     assert.match(src("lib/reports/summary.ts"), /courtesyValue: number\(raw\.courtesy_value\)/);
     assert.match(src("app/(app)/app/relatorios/page.tsx"), /fora do faturamento/);
