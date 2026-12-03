@@ -97,12 +97,13 @@ function formatMoney(value: number): string {
  * Concluir o atendimento já gera a venda (e o pagamento, se você marcar que recebeu), tudo de uma vez.
  * Sem forma de pagamento a venda fica "a receber". A última forma escolhida é lembrada neste aparelho.
  */
-export function CompleteAppointmentForm({ appointment, registerOpen }: { appointment: Appointment; registerOpen: boolean }) {
+export function CompleteAppointmentForm({ appointment, registerOpen, canCourtesy = false }: { appointment: Appointment; registerOpen: boolean; canCourtesy?: boolean }) {
   const [state, formAction] = useFormState(completeAppointmentAction, initialState);
   const keepInput = useKeepInputOnError(state);
   const [method, setMethod] = useState("");
   const [amount, setAmount] = useState(String(appointment.price ?? 0));
   const price = Number(appointment.price ?? 0);
+  const courtesy = method === "courtesy";
 
   useEffect(() => {
     try {
@@ -115,6 +116,7 @@ export function CompleteAppointmentForm({ appointment, registerOpen }: { appoint
 
   function chooseMethod(value: string) {
     setMethod(value);
+    if (value === "courtesy") return;
     try {
       window.localStorage.setItem(COMPLETE_METHOD_KEY, value);
     } catch {
@@ -137,6 +139,7 @@ export function CompleteAppointmentForm({ appointment, registerOpen }: { appoint
             {COMPLETE_METHOD_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
+            {canCourtesy ? <option value="courtesy">Cortesia (sem cobrança)</option> : null}
           </NativeSelect>
         </label>
         <label className="grid gap-1 text-xs text-muted-foreground">
@@ -147,17 +150,24 @@ export function CompleteAppointmentForm({ appointment, registerOpen }: { appoint
             step="0.01"
             min="0"
             inputMode="decimal"
-            value={method ? amount : ""}
-            disabled={!method}
+            value={method && !courtesy ? amount : ""}
+            disabled={!method || courtesy}
             onChange={(event) => setAmount(event.target.value)}
-            placeholder={method ? "" : "—"}
+            placeholder={method && !courtesy ? "" : "—"}
             className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm text-foreground disabled:opacity-50"
           />
         </label>
       </div>
+      {courtesy ? (
+        <label className="grid gap-1 text-xs text-muted-foreground">
+          Motivo da cortesia
+          <input name="courtesyReason" required minLength={3} maxLength={200} className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm text-foreground" />
+        </label>
+      ) : null}
       <p className="text-xs text-muted-foreground">
-        Gera a venda de {formatMoney(price)}
-        {method ? " e registra o recebimento (entra no caixa aberto e no financeiro)." : " e deixa a receber (aparece em Contas a receber)."}
+        {courtesy
+          ? `Nada é cobrado: ${formatMoney(price)} fica registrado como cortesia, fora do faturamento e da comissão, sem pontos.`
+          : `Gera a venda de ${formatMoney(price)}${method ? " e registra o recebimento (entra no caixa aberto e no financeiro)." : " e deixa a receber (aparece em Contas a receber)."}`}
       </p>
       {method === "cash" && !registerOpen ? (
         <p role="status" className="text-xs text-amber-700 dark:text-amber-400">

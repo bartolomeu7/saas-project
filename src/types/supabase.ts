@@ -3016,6 +3016,7 @@ export type Database = {
           cancelled_reason: string | null
           company_id: string
           completed_at: string | null
+          courtesy_reason: string | null
           created_at: string
           customer_id: string | null
           discount_amount: number
@@ -3039,6 +3040,7 @@ export type Database = {
           cancelled_reason?: string | null
           company_id: string
           completed_at?: string | null
+          courtesy_reason?: string | null
           created_at?: string
           customer_id?: string | null
           discount_amount?: number
@@ -3062,6 +3064,7 @@ export type Database = {
           cancelled_reason?: string | null
           company_id?: string
           completed_at?: string | null
+          courtesy_reason?: string | null
           created_at?: string
           customer_id?: string | null
           discount_amount?: number
@@ -4326,10 +4329,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      complete_sale_as_courtesy: {
+        Args: { p_reason: string; p_sale_id: string }
+        Returns: Database["public"]["Tables"]["sales"]["Row"]
+      }
       complete_appointment: {
         Args: {
           p_amount?: number
           p_appointment_id: string
+          p_courtesy_reason?: string
           p_method?: Database["public"]["Enums"]["sale_payment_method"]
         }
         Returns: {
@@ -5870,7 +5878,7 @@ export type Database = {
       sale_item_type: "product" | "service"
       sale_payment_method: "cash" | "pix" | "debit" | "credit" | "other"
       sale_payment_status: "pending" | "paid" | "cancelled" | "refunded"
-      sale_status: "draft" | "completed" | "cancelled"
+      sale_status: "draft" | "completed" | "cancelled" | "courtesy"
       service_status: "active" | "inactive"
       stock_movement_direction: "in" | "out" | "adjustment"
       stock_movement_source:
@@ -6086,7 +6094,7 @@ export const Constants = {
       sale_item_type: ["product", "service"],
       sale_payment_method: ["cash", "pix", "debit", "credit", "other"],
       sale_payment_status: ["pending", "paid", "cancelled", "refunded"],
-      sale_status: ["draft", "completed", "cancelled"],
+      sale_status: ["draft", "completed", "cancelled", "courtesy"],
       service_status: ["active", "inactive"],
       stock_movement_direction: ["in", "out", "adjustment"],
       stock_movement_source: [

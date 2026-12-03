@@ -4,7 +4,7 @@
  */
 
 /** Espelha o enum public.sale_status. */
-export type SaleStatus = "draft" | "completed" | "cancelled";
+export type SaleStatus = "draft" | "completed" | "cancelled" | "courtesy";
 
 /** Espelha o enum public.sale_payment_status (usado em sales e sale_payments). */
 export type SalePaymentStatus = "pending" | "paid" | "cancelled" | "refunded";
@@ -19,6 +19,7 @@ export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
   draft: "Rascunho",
   completed: "Concluída",
   cancelled: "Cancelada",
+  courtesy: "Cortesia",
 };
 
 export const SALE_PAYMENT_STATUS_LABELS: Record<SalePaymentStatus, string> = {
@@ -43,6 +44,8 @@ export interface Sale {
   customer_id: string | null;
   user_id: string;
   status: SaleStatus;
+  /** Motivo, quando a venda é uma cortesia (total zero; o valor de tabela fica no subtotal). */
+  courtesy_reason?: string | null;
   payment_status: SalePaymentStatus;
   subtotal: number;
   discount_amount: number;

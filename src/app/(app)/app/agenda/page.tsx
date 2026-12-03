@@ -154,6 +154,7 @@ export default async function AgendaPage({
     products,
     canBlock: current.role === "owner" || current.role === "admin",
     canManagePackages: current.role === "owner" || current.role === "admin",
+    canCourtesy: current.role === "owner" || current.role === "admin",
   };
   const registerOpen = Boolean(openRegister);
   // Os cartões contam a mesma lista da tela, já filtrada pelo profissional.
@@ -360,7 +361,7 @@ export default async function AgendaPage({
                       <details className="w-full lg:w-auto">
                         <summary className="cursor-pointer rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Concluir</summary>
                         <div className="mt-2 min-w-[280px] rounded-lg border bg-card p-3">
-                          {isPackageOnly(appointment.items) ? <CompletePackageForm appointment={appointment} /> : <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} />}
+                          {isPackageOnly(appointment.items) ? <CompletePackageForm appointment={appointment} /> : <CompleteAppointmentForm appointment={appointment} registerOpen={registerOpen} canCourtesy={formData.canCourtesy} />}
                         </div>
                       </details>
                     ) : null}

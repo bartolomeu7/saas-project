@@ -111,6 +111,9 @@ export function overviewDocument(report: ReportsWorkspace, goal: number | null =
     subtitle: period(range),
     sections: [
       main,
+      ...(summary.courtesyCount > 0
+        ? [indicators("Cortesias (fora do faturamento)", [["Quantidade", summary.courtesyCount], ["Valor de tabela", money(summary.courtesyValue)]])]
+        : []),
       ...(goal === null ? [] : [goalSection(goal, summary.revenue, range.toDate)]),
       indicators("Como se chega no resultado", [
         ["Faturamento", money(summary.revenue)],

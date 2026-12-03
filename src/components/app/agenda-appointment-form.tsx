@@ -33,6 +33,8 @@ export interface AgendaFormData {
   canBlock: boolean;
   /** só dono e administrador estornam sessão de pacote (regra do banco) */
   canManagePackages: boolean;
+  /** só dono e administrador dão cortesia (regra do banco) */
+  canCourtesy?: boolean;
 }
 
 interface AppointmentFormProps {

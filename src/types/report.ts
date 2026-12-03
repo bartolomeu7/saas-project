@@ -27,6 +27,9 @@ export interface ReportSummary {
   revenue: number;
   costOfGoods: number;
   completedSales: number;
+  /** cortesias do período: fora do faturamento; valor de tabela */
+  courtesyCount: number;
+  courtesyValue: number;
   averageTicket: number | null;
   /** Receitas lançadas à mão no Financeiro (fora o recebimento de vendas). */
   otherIncome: number;

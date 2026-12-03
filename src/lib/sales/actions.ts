@@ -663,6 +663,32 @@ export async function completeSaleAction(
   return { success: "Venda concluída com sucesso." };
 }
 
+/** Conclui a venda em rascunho como cortesia: baixa o estoque e não cobra nada. O banco repete a regra de papel. */
+export async function completeSaleAsCourtesyAction(
+  saleId: string,
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const reason = String(formData.get("courtesyReason") ?? "").trim();
+  if (reason.length < 3 || reason.length > 200) return { error: "Informe o motivo da cortesia (de 3 a 200 letras)." };
+
+  const current = await getCurrentCompany();
+  if (!current) {
+    return { error: "Nenhuma empresa encontrada para o usuário atual." };
+  }
+
+  const supabase = await createSessionClient();
+  const { error } = await supabase.rpc("complete_sale_as_courtesy", { p_sale_id: saleId, p_reason: reason });
+  if (error) return { error: error.message || "Não foi possível registrar a cortesia." };
+
+  revalidatePath("/app");
+  revalidatePath("/app/vendas");
+  revalidatePath(`/app/vendas/${saleId}`);
+  revalidatePath("/app/produtos");
+  revalidatePath("/app/estoque");
+  return { success: "Venda concluída como cortesia." };
+}
+
 /**
  * Cancela a venda chamando a função transacional cancel_sale no banco —
  * validação de permissão (owner/admin sempre; employee só a própria) e
