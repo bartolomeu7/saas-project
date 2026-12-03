@@ -9,6 +9,7 @@ import { listAuditLogsForEntity } from "@/lib/audit/queries";
 import { getLoyaltySettings, getLoyaltyAccount } from "@/lib/loyalty/queries";
 import { calculateMarginPercentage } from "@/types/sale";
 import { SaleStatusBadge } from "@/components/app/sale-status-badge";
+import { todayDateSaoPaulo } from "@/lib/timezone";
 import { CustomerPicker } from "@/components/app/customer-picker";
 import { ProductPicker } from "@/components/app/product-picker";
 import { ServicePicker } from "@/components/app/service-picker";
@@ -95,6 +96,10 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
           {formatDate(sale.sold_at)} · Responsável: {sale.user_name ?? "—"}
           {sale.customer_name ? ` · Cliente: ${sale.customer_name}` : " · Sem cliente"}
         </p>
+        {/* lançada depois, com a data do atendimento */}
+        {todayDateSaoPaulo(new Date(sale.created_at)) > todayDateSaoPaulo(new Date(sale.sold_at)) && (
+          <p className="mt-1 text-sm text-muted-foreground">Lançada em {formatDate(sale.created_at)} com a data do atendimento.</p>
+        )}
         {isCourtesy && (
           <p className="mt-1 text-sm text-muted-foreground">Cortesia, sem cobrança · Motivo: {sale.courtesy_reason}</p>
         )}

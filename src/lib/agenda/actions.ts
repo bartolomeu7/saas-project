@@ -189,6 +189,9 @@ export async function completeAppointmentAction(
   const packageOnly = textValue(formData.get("packageOnly")) === "1";
   const courtesy = rawMethod === "courtesy";
   const reason = textValue(formData.get("courtesyReason"))?.trim() ?? "";
+  // data do atendimento (só vem marcada na tela de dono e gerente, para dias anteriores)
+  const atServiceDate = textValue(formData.get("atServiceDate")) === "on";
+  const paidToday = atServiceDate && textValue(formData.get("paidWhen")) === "today";
 
   if (!appointmentId) return { error: "Agendamento inválido." };
   if (courtesy && (reason.length < 3 || reason.length > 200)) return { error: "Informe o motivo da cortesia (de 3 a 200 letras)." };
@@ -216,6 +219,8 @@ export async function completeAppointmentAction(
     p_method: method,
     p_amount: method ? amount : undefined,
     p_courtesy_reason: courtesy ? reason : undefined,
+    p_at_service_date: atServiceDate || undefined,
+    p_paid_today: paidToday || undefined,
   });
 
   if (error) return { error: error.message || "Não foi possível concluir o atendimento." };
@@ -227,14 +232,15 @@ export async function completeAppointmentAction(
   revalidatePath("/app/produtos");
   revalidatePath("/app/estoque");
   revalidatePath("/app");
+  const dated = atServiceDate ? " Registrado na data do atendimento." : "";
   return {
     success: packageOnly
       ? "Sessão concluída (nada a cobrar)."
       : courtesy
       ? "Atendimento concluído como cortesia (sem cobrança)."
       : method
-      ? "Atendimento concluído e pagamento registrado."
-      : "Atendimento concluído. A venda ficou a receber.",
+      ? `Atendimento concluído e pagamento registrado.${dated}`
+      : `Atendimento concluído. A venda ficou a receber.${dated}`,
   };
 }
 
