@@ -19,7 +19,8 @@ export default async function AnamnesisSettingsPage() {
       description="As perguntas da ficha de saúde do cliente. Pergunte só o necessário para o atendimento. Quem pode ver as respostas é definido em Equipe."
       nav={appSettingsNav(role)}
     >
-      <AnamnesisTemplateEditor key={template.stamp} questions={template.questions} />
+      {/* sem key: recriar o editor depois de salvar apagaria o aviso "Perguntas salvas." */}
+      <AnamnesisTemplateEditor questions={template.questions} />
     </SettingsPageShell>
   );
 }

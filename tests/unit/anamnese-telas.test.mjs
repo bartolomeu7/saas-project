@@ -47,6 +47,10 @@ describe("anamnese — telas", () => {
     for (const file of ["lib/reports/csv.ts", "lib/reports/document.ts", "lib/chat/server/agenda-data.ts"]) assert.doesNotMatch(src(file), /anamnes/i);
   });
 
+  it("o editor não é recriado ao salvar (o aviso de salvo continua na tela)", () => {
+    assert.match(src("app/(app)/app/configuracoes/anamnese/page.tsx"), /<AnamnesisTemplateEditor questions=\{template\.questions\} \/>/);
+  });
+
   it("as perguntas usadas são as do servidor, não as que o navegador mandar", () => {
     const actions = src("lib/anamnesis/actions.ts");
     assert.match(actions, /const template = await getAnamnesisTemplate\(current\.company\.id\)/);
