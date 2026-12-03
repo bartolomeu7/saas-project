@@ -5,6 +5,8 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo, todayDateSaoPaulo } from "@/lib/timezone";
 import { createAppointmentCore, offDayError } from "@/lib/agenda/create-core";
 import { pickedStarts, repeatStarts } from "@/lib/agenda/repeat";
+import { describeRepeated, findRepeated, type BookedAppointment, type Who } from "@/lib/agenda/repeated";
+import { agendaPeriodMessage, outOfAgendaPeriod } from "@/lib/agenda/period";
 import { MAX_ITEMS, parseItemRows, type ItemPayload } from "@/lib/agenda/items";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { buildSearchOr } from "@/lib/search/pattern";
@@ -24,9 +26,50 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Datas absurdas (ano 1999, daqui a 20 anos) quase sempre são erro de digitação: só de 2 anos atrás a 3 anos à frente. */
 function startsAtOutOfRange(startsAtLocal: string): boolean {
-  const year = Number(startsAtLocal.slice(0, 4));
-  const current = new Date().getFullYear();
-  return !Number.isFinite(year) || year < current - 2 || year > current + 3;
+  return outOfAgendaPeriod(Number(startsAtLocal.slice(0, 4)), new Date().getFullYear());
+}
+
+const periodError = () => agendaPeriodMessage(new Date().getFullYear());
+
+/** R1: o que já existe nos horários que serão criados. Falha na consulta não impede criar: é só um aviso. */
+async function repeatedWarning(
+  supabase: Awaited<ReturnType<typeof createSessionClient>>,
+  starts: string[],
+  who: Who,
+  typedMinutes: number | undefined
+): Promise<string | null> {
+  const current = await getCurrentCompany();
+  if (!current || !UUID.test(who.serviceId)) return null;
+  const professionalId = who.professionalId && UUID.test(who.professionalId) ? who.professionalId : undefined;
+  const customerId = who.customerId && UUID.test(who.customerId) ? who.customerId : undefined;
+  let minutes = typedMinutes;
+  if (!minutes && professionalId) {
+    const { data } = await supabase.from("professional_services").select("duration_override_minutes").eq("professional_id", professionalId).eq("service_id", who.serviceId).maybeSingle();
+    minutes = data?.duration_override_minutes ?? undefined;
+  }
+  if (!minutes) {
+    const { data } = await supabase.from("services").select("duration_minutes").eq("id", who.serviceId).maybeSingle();
+    minutes = data?.duration_minutes ?? undefined;
+  }
+  // shortcut: a duração dos itens extras da comanda não entra; o começo do horário é o que importa para achar repetido.
+  const slots = starts.flatMap((local) => {
+    const start = parseLocalDateTimeSaoPaulo(local)?.getTime();
+    return start === undefined ? [] : [{ start, end: start + (minutes ?? 30) * 60_000 }];
+  });
+  if (!slots.length) return null;
+  let query = supabase
+    .from("appointments")
+    .select("starts_at,ends_at,status,service_id,professional_id,customer_id,services(name),customers(name)")
+    .eq("company_id", current.company.id)
+    .neq("status", "cancelled")
+    .lt("starts_at", new Date(Math.max(...slots.map((s) => s.end))).toISOString())
+    .gt("ends_at", new Date(Math.min(...slots.map((s) => s.start))).toISOString());
+  const mine = [professionalId ? `professional_id.eq.${professionalId}` : "", customerId ? `customer_id.eq.${customerId}` : ""].filter(Boolean);
+  query = mine.length ? query.or(mine.join(",")) : query.eq("service_id", who.serviceId);
+  const { data, error } = await query.order("starts_at").limit(500);
+  if (error) return null;
+  const found = findRepeated(slots, { serviceId: who.serviceId, professionalId, customerId }, (data ?? []) as unknown as BookedAppointment[]);
+  return found.length ? describeRepeated(found) : null;
 }
 
 function parsePositiveInt(value: FormDataEntryValue | null): number | undefined {
@@ -56,7 +99,7 @@ export async function createAppointmentAction(
   if (!serviceId || !startsAt) {
     return { error: "Informe serviço e horário." };
   }
-  if (startsAtOutOfRange(startsAt)) return { error: "Data fora do período permitido (de 2 anos atrás a 3 anos à frente)." };
+  if (startsAtOutOfRange(startsAt)) return { error: periodError() };
   if (isMoneyTooLarge(textValue(formData.get("price")))) return { error: MONEY_TOO_LARGE_MESSAGE };
   // Em branco vale o cadastrado; algo digitado e ilegível não pode virar o padrão em silêncio.
   if (textValue(formData.get("price")) && price === undefined) return { error: "Preço inválido." };
@@ -79,9 +122,15 @@ export async function createAppointmentAction(
     ? pickedStarts(startsAt, formData.getAll("extraStarts").map(textValue))
     : repeatStarts(startsAt, repeat, Number(textValue(formData.get("times"))));
   if (!starts) return { error: picking ? "Escolha de 2 a 12 datas, sem horário repetido." : "Para repetir, escolha de 2 a 12 vezes." };
-  if (starts.some(startsAtOutOfRange)) return { error: picking ? "Há uma data fora do período permitido (de 2 anos atrás a 3 anos à frente)." : "A repetição passa do período permitido (até 3 anos à frente)." };
+  if (starts.some(startsAtOutOfRange)) return { error: periodError() };
 
   const supabase = await createSessionClient();
+  // R2: "Criar mesmo assim" vale para exatamente o que foi avisado; mudou horário, cliente ou profissional, avisa de novo.
+  const signature = [starts.join(","), professionalId ?? "", customerId ?? "", serviceId].join("|");
+  if (textValue(formData.get("confirmRepeated")) !== signature) {
+    const warning = await repeatedWarning(supabase, starts, { serviceId, professionalId, customerId }, duration);
+    if (warning) return { error: warning, code: `repeated:${signature}` };
+  }
   const failed: { day: string; error: string }[] = [];
   // Um por vez: cada horário passa pelas mesmas conferências (conflito, expediente, bloqueio).
   for (const startsAtLocal of starts) {
@@ -127,7 +176,7 @@ export async function rescheduleAppointmentAction(
 
   if (!appointmentId) return { error: "Agendamento inválido." };
   if (!startsAt) return { error: "Informe o novo dia e horário." };
-  if (startsAtOutOfRange(startsAt)) return { error: "Data fora do período permitido (de 2 anos atrás a 3 anos à frente)." };
+  if (startsAtOutOfRange(startsAt)) return { error: periodError() };
   const startsAtDate = parseLocalDateTimeSaoPaulo(startsAt);
   if (!startsAtDate) return { error: "Horário inválido." };
 

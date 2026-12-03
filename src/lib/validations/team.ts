@@ -1,3 +1,4 @@
+import { agendaPeriodMessage, outOfAgendaPeriod } from "../agenda/period.ts";
 import { z } from "zod";
 import { phoneError } from "./document.ts";
 import { cleanText, collapseSpaces, MAX_MONEY, requiredText } from "./common.ts";
@@ -93,8 +94,8 @@ export function blockWindowError(startsLocal: string, endsLocal: string, startsA
   const startYear = Number(startsLocal.slice(0, 4));
   const endYear = Number(endsLocal.slice(0, 4));
   for (const year of [startYear, endYear]) {
-    if (!Number.isFinite(year) || year < currentYear - 2 || year > currentYear + 3) {
-      return "Data fora do período permitido (de 2 anos atrás a 3 anos à frente).";
+    if (outOfAgendaPeriod(year, currentYear)) {
+      return agendaPeriodMessage(currentYear);
     }
   }
   if (endsAt.getTime() <= startsAt.getTime()) return "O fim do bloqueio deve ser depois do início.";
