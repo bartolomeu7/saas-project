@@ -15,6 +15,8 @@ import {
   ProfessionalServicesForm,
 } from "@/components/app/team-action-forms";
 
+import { AnamnesisAccessForm } from "@/components/app/anamnesis-settings";
+
 export const metadata: Metadata = { title: "Configurar profissional" };
 
 export default async function ProfessionalPage({
@@ -63,6 +65,17 @@ export default async function ProfessionalPage({
       {canManage ? (
         <>
           <ProfessionalForm member={member} />
+
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="font-semibold">Fichas de anamnese</h2>
+            {member.role === "employee" ? (
+              <div className="mt-3">
+                <AnamnesisAccessForm professionalId={professional.id} allowed={professional.health_access === true} />
+              </div>
+            ) : (
+              <p className="mt-1 text-sm text-muted-foreground">Dono e gerente sempre têm acesso.</p>
+            )}
+          </section>
 
           <section className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-xl border bg-card p-5">

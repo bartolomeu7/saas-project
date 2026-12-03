@@ -19,7 +19,7 @@ export const termsOfUse: LegalDocument = {
   type: "TERMS_OF_USE",
   slug: "termos-de-uso",
   title: "Termos de Uso",
-  version: "1.0.0-rc.5",
+  version: "1.0.0-rc.6",
   effectiveAt: "2026-12-02",
   summary:
     "Regras para usar o Prime Ges: conta, planos e pagamento, cancelamento e reembolso, uso permitido, responsabilidades e encerramento.",
@@ -135,7 +135,7 @@ export const termsOfUse: LegalDocument = {
         "as relações com os seus clientes, fornecedores e funcionários, inclusive preços, orçamentos, entregas, garantias, cobranças e atendimento, das quais a Prime Ges não é parte;",
         "escolher quem acessa o ambiente e com qual função, retirar o acesso de quem sai e responder pelos atos dessas pessoas na plataforma;",
         "proteger os próprios aparelhos, e-mails e senhas usados para entrar;",
-        "não registrar na plataforma números completos de cartão, senhas, dados de saúde, biometria ou outros dados pessoais sensíveis, inclusive em campos de anotação, anexos e no assistente.",
+        "não registrar na plataforma números completos de cartão, senhas, biometria ou outros dados pessoais sensíveis, inclusive em campos de anotação, anexos e no assistente. A única exceção são os dados de saúde na ficha de anamnese, nas condições da seção própria.",
       ],
     },
     {
@@ -161,6 +161,17 @@ export const termsOfUse: LegalDocument = {
         "A Empresa decide se liga o link e o que aparece nele (serviços, profissionais, intervalos e prazos), mantém corretos os serviços, os preços e os expedientes, responde os pedidos e avisa o seu cliente. O Prime Ges não envia mensagens sozinho por esse recurso.",
         "A Empresa é a controladora dos dados que o seu cliente informa no pedido e deve ter base legal para tratá-los, informar o seu cliente sobre o uso desses dados e atender os pedidos dele, conforme a Política de Privacidade.",
         "Para proteger o serviço, o Prime Ges limita a quantidade de pedidos por conexão, por telefone e por empresa e descarta pedidos automatizados. Pedido sem resposta vence em 48 horas.",
+      ],
+    },
+    {
+      id: "anamnese",
+      title: "Ficha de anamnese (recurso opcional)",
+      paragraphs: [
+        "A Empresa decide se usa a ficha e quais perguntas faz, e deve perguntar somente o necessário para o atendimento.",
+        "Antes de registrar, a Empresa deve informar o cliente sobre o uso dos dados e obter o consentimento específico e destacado dele (ou do responsável, no caso de criança ou adolescente), guardando a prova quando for o caso. Marcar na ficha que houve autorização é declaração da Empresa.",
+        "A Empresa é a controladora desses dados, responde os pedidos do cliente e não pode usá-los para discriminar, fazer publicidade ou obter vantagem econômica com o compartilhamento.",
+        "A Empresa deve liberar o acesso somente a quem precisa e retirar o acesso de quem sai.",
+        "A plataforma apenas guarda e mostra o que foi respondido. Ela não avalia as respostas, não alerta sobre contraindicações e não substitui a avaliação de um profissional habilitado.",
       ],
     },
     {

@@ -18,7 +18,7 @@ export const privacyPolicy: LegalDocument = {
   type: "PRIVACY_POLICY",
   slug: "politica-de-privacidade",
   title: "Política de Privacidade",
-  version: "1.0.0-rc.5",
+  version: "1.0.0-rc.6",
   effectiveAt: "2026-12-02",
   summary:
     "Quais dados o Prime Ges trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos.",
@@ -38,13 +38,13 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: [
         "Esta Política vale para o site público, para o cadastro e para o uso da plataforma Prime Ges. Há dois tipos de dados e, por isso, dois papéis:",
         "1) Dados da conta de quem usa a plataforma (nome, e-mail, acesso, pagamento da assinatura). Aqui a Prime Ges decide as finalidades e atua como controladora.",
-        "2) Dados que a empresa usuária cadastra sobre os seus próprios clientes, fornecedores, colaboradores, produtos e vendas, inclusive os que um cliente da empresa informa ao pedir um horário pelo link público de agendamento dela. Nesse caso a empresa usuária é a controladora e a Prime Ges trata os dados em nome dela, conforme as suas instruções, como operadora, apenas para prestar o serviço. A empresa deve ter base legal para esses dados e atender os pedidos dos seus clientes. Se um pedido chegar até nós, repassamos à empresa ou orientamos o titular a procurá-la.",
+        "2) Dados que a empresa usuária cadastra sobre os seus próprios clientes, fornecedores, colaboradores, produtos e vendas, inclusive os que um cliente da empresa informa ao pedir um horário pelo link público de agendamento dela e a ficha de anamnese que a empresa preencher sobre um cliente. Nesse caso a empresa usuária é a controladora e a Prime Ges trata os dados em nome dela, conforme as suas instruções, como operadora, apenas para prestar o serviço. A empresa deve ter base legal para esses dados e atender os pedidos dos seus clientes. Se um pedido chegar até nós, repassamos à empresa ou orientamos o titular a procurá-la.",
       ],
     },
     {
       id: "dados",
       title: "Quais dados tratamos",
-      paragraphs: ["Tratamos as categorias abaixo, conforme o uso que você faz da plataforma. Não tratamos dados pessoais sensíveis (art. 5º, II, da LGPD) para as nossas próprias finalidades."],
+      paragraphs: ["Tratamos as categorias abaixo, conforme o uso que você faz da plataforma. Não tratamos dados pessoais sensíveis (art. 5º, II, da LGPD) para as nossas próprias finalidades. O único recurso feito para dado sensível é a ficha de anamnese, tratada em nome da empresa."],
       items: [
         "Cadastro e identificação: nome, e-mail, foto de perfil quando você usa login social, e identificadores técnicos da conta.",
         "Autenticação: a verificação de login e senha é feita pelo provedor Clerk. A Prime Ges não armazena a sua senha.",
@@ -57,6 +57,7 @@ export const privacyPolicy: LegalDocument = {
         "Comunicação com o suporte: o que você nos enviar ao pedir ajuda (mensagem, e-mail e anexos), inclusive os chamados abertos sobre uma ordem de pagamento.",
         "Assistente de agenda (chat): as mensagens que você digita ou dita, em texto, os rascunhos e o resultado de cada pedido. O ditado usa o reconhecimento de voz do seu navegador, que pode enviar o áudio ao serviço dele (no Chrome, ao Google); a Prime Ges não recebe nem guarda o áudio.",
         "Agendamento online (link público de uma empresa): quando você pede um horário pelo link de agendamento de uma empresa usuária, tratamos o nome e o WhatsApp que você informa, a observação opcional, o serviço e o horário pedidos, o seu aceite e um identificador irreversível da sua conexão (resultado de uma função de embaralhamento com chave secreta do servidor aplicada ao endereço IP; o endereço IP em si não é gravado). Esses dados são tratados em nome da empresa, que é a controladora.",
+        "Ficha de anamnese (recurso opcional da empresa): respostas sobre a saúde de um cliente da empresa, como alergias, medicamentos em uso, gestação, condições de pele e observações, conforme as perguntas que a empresa definir; a data, quem preencheu e o registro de que a autorização foi obtida. São dados pessoais sensíveis, e a empresa é a controladora.",
         "Dados que a empresa cadastra sobre os seus clientes e fornecedores (como nome, documento, contatos, endereço, data de nascimento, anotações, anexos, agendamentos, orçamentos, vendas e pontos de fidelidade): tratados em nome da empresa, conforme a seção de papéis.",
         "Dados que a empresa cadastra sobre a sua equipe (módulos Equipe e RH, como nome, telefone, data de nascimento, função, chave Pix, remuneração, presença, vales, pagamentos, férias, número de dependentes e vale-transporte): tratados em nome da empresa, conforme a seção de papéis.",
       ],
@@ -71,6 +72,7 @@ export const privacyPolicy: LegalDocument = {
         "Obrigatórios para ter conta: nome, e-mail e aceite dos documentos. Sem eles não é possível criar o acesso.",
         "Obrigatórios para contratar plano pago: CPF ou CNPJ do pagador e os dados que o prestador de pagamentos exigir. Sem eles a cobrança não é gerada.",
         "Obrigatórios para pedir um horário pelo link de agendamento de uma empresa: nome, WhatsApp e o aceite. A observação é opcional.",
+        "Ficha de anamnese: as perguntas são definidas pela empresa e as respostas são registradas por ela. O preenchimento é opcional e a ficha só é salva com a marcação de que o cliente (ou o responsável) autorizou.",
         "Os demais campos são opcionais ou escolhidos pela empresa usuária; deixar de informar apenas limita o recurso correspondente.",
       ],
     },
@@ -88,6 +90,7 @@ export const privacyPolicy: LegalDocument = {
         "Guardar o registro de aceite dos documentos legais para poder comprová-lo. Base: exercício regular de direitos (art. 7º, VI) e cumprimento de obrigação legal (art. 7º, II).",
         "Receber e responder ao pedido de horário que você faz pelo link de agendamento de uma empresa. Base: procedimentos preliminares relacionados a contrato, a pedido do titular (art. 7º, V), pela empresa controladora.",
         "Limitar pedidos repetidos ou automatizados no agendamento online, com o identificador irreversível da conexão. Base: legítimo interesse (art. 7º, IX), limitado ao mínimo necessário.",
+        "Guardar e mostrar a ficha de anamnese, para que a empresa atenda o cliente com segurança. A base legal é de responsabilidade da empresa controladora: consentimento específico e destacado do titular ou do responsável (art. 11, I) ou outra hipótese do art. 11 que ela possa comprovar.",
         "Medir o acesso e o desempenho do site, em estatísticas agregadas. Base: legítimo interesse (art. 7º, IX).",
         "Atender solicitações de titulares e de autoridades e responder a processos. Base: cumprimento de obrigação legal (art. 7º, II) e exercício regular de direitos (art. 7º, VI).",
         "Comunicações de marketing: hoje não enviamos. Se passarmos a enviar, dependerão de consentimento específico, opcional e revogável (art. 7º, I), separado deste aceite e sem efeito sobre o uso do serviço.",
@@ -99,6 +102,7 @@ export const privacyPolicy: LegalDocument = {
       title: "Com quem compartilhamos",
       paragraphs: [
         "O banco de dados e a aplicação ficam em servidor operado pelo responsável, no Brasil.",
+        "As respostas da ficha de anamnese não são enviadas ao assistente, a mensagens, a relatórios, a exportações nem à impressão da agenda, e não são compartilhadas com outros prestadores além dos que hospedam e protegem o serviço.",
         "Não vendemos dados pessoais. Compartilhamos o necessário com prestadores que nos ajudam a operar o serviço, que atuam como operadores ou suboperadores:",
       ],
       items: [
@@ -117,6 +121,7 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: [
         "Dentro de uma empresa, cada pessoa vê o que a sua função permite (proprietário, administrador ou funcionário).",
         "Quem opera o Prime Ges pode consultar e ajustar dados de conta, empresa, assinatura, pagamento e chamados. O acesso a dados do ambiente de uma empresa se limita ao necessário para suporte, segurança, correção de falhas ou cumprimento de ordem legal, sob sigilo. Ações administrativas relevantes ficam registradas em auditoria.",
+        "Na ficha de anamnese, só o proprietário, o administrador e quem um deles autorizar expressamente na equipe veem e preenchem as respostas; os demais veem apenas que existe ficha. A abertura de uma ficha fica registrada. A operação do Prime Ges só acessa esse conteúdo quando for indispensável para corrigir uma falha, atender um pedido da empresa ou cumprir ordem legal, sob sigilo.",
         "Se a operação do Prime Ges passar a uma pessoa jurídica constituída para isso, ou a quem a suceder, os dados seguem junto, protegidos por esta Política, e os usuários serão avisados.",
       ],
     },
@@ -145,7 +150,7 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: [
         "Adotamos medidas técnicas e organizacionais para proteger os dados, incluindo separação dos dados de cada empresa com regras de acesso no banco de dados, controle de acesso por funções, autenticação por provedor especializado, conexão criptografada (HTTPS), cabeçalhos de segurança no site e cópias de segurança diárias, com uma cópia criptografada.",
         "Nenhuma medida elimina todo o risco. Em caso de incidente de segurança que possa causar risco ou dano relevante, comunicaremos a Autoridade Nacional de Proteção de Dados (ANPD) e os titulares afetados, nos termos do art. 48 da LGPD e da regulamentação da ANPD, descrevendo o que aconteceu, os dados envolvidos e as medidas adotadas.",
-        "Você também protege os dados: use um e-mail seguro, não compartilhe o acesso, retire quem saiu da equipe e não registre em campos de anotação ou no assistente números de cartão, senhas ou dados sensíveis, como os de saúde.",
+        "Você também protege os dados: use um e-mail seguro, não compartilhe o acesso, retire quem saiu da equipe e não registre em campos de anotação, anexos ou no assistente números de cartão, senhas ou dados sensíveis; dados de saúde só na ficha de anamnese.",
         "Se você encontrar uma falha de segurança, fale conosco pelo canal de contato de privacidade e não explore a falha além do necessário para demonstrá-la.",
       ],
     },
@@ -163,6 +168,7 @@ export const privacyPolicy: LegalDocument = {
         "Conversas e rascunhos do assistente de agenda: apagados automaticamente depois de 90 dias (prazo padrão).",
         "Registros de auditoria: enquanto existir o ambiente da empresa a que pertencem.",
         "Pedidos de horário feitos pelo link de agendamento: o pedido sem resposta vence em 48 horas; os recusados ou vencidos são apagados em 30 dias; o aprovado vira agendamento e cadastro de cliente da empresa, que ficam enquanto a empresa mantiver o ambiente ou até apagá-los. O identificador da conexão guardado no pedido segue o prazo do pedido.",
+        "Fichas de anamnese: enquanto o ambiente da empresa existir ou até a empresa apagá-las. O proprietário ou o administrador pode apagar as fichas de um cliente a qualquer momento. Cópias de segurança seguem o prazo próprio.",
         "Identificador antifraude do teste grátis: 30 dias (prazo padrão).",
         "Histórico de entregas de notificações de pagamento: 60 dias.",
         "Registros técnicos de acesso do servidor e dos prestadores de infraestrutura: pelo prazo de cada um e, quando a lei exigir guarda de registros de acesso a aplicações, pelo prazo legal (Marco Civil da Internet, art. 15).",
@@ -229,6 +235,7 @@ export const privacyPolicy: LegalDocument = {
       title: "Crianças e adolescentes",
       paragraphs: [
         "O Prime Ges é destinado a empresas e a pessoas maiores de 18 anos. Não coletamos intencionalmente dados de crianças e adolescentes. Se tomarmos conhecimento de que uma conta foi criada por menor de idade, vamos suspendê-la e eliminar os dados, ressalvadas as obrigações legais. Se for responsável por uma criança ou adolescente e acreditar que há dados dela no sistema, fale conosco pelo canal de privacidade.",
+        "A empresa que registrar ficha de anamnese de criança ou adolescente precisa da autorização específica de um dos pais ou do responsável legal (art. 14) e deve registrá-la na ficha.",
       ],
     },
     {

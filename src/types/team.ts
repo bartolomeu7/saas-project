@@ -28,6 +28,8 @@ export interface ProfessionalProfile {
   color: string;
   notes: string | null;
   active: boolean;
+  /** liberado pelo dono ou gerente para ver fichas de anamnese */
+  health_access?: boolean;
   created_at: string;
   updated_at: string;
 }
