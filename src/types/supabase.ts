@@ -503,6 +503,27 @@ export type Database = {
         Relationships: [
         ]
       }
+      anamnesis_templates: {
+        Row: {
+          company_id: string
+          questions: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          company_id: string
+          questions: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          questions?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           cancellation_reason: string | null
@@ -2440,6 +2461,7 @@ export type Database = {
           company_member_id: string
           created_at: string
           display_name: string
+          health_access: boolean
           id: string
           notes: string | null
           phone: string | null
@@ -2454,6 +2476,7 @@ export type Database = {
           company_member_id: string
           created_at?: string
           display_name: string
+          health_access?: boolean
           id?: string
           notes?: string | null
           phone?: string | null
@@ -2468,6 +2491,7 @@ export type Database = {
           company_member_id?: string
           created_at?: string
           display_name?: string
+          health_access?: boolean
           id?: string
           notes?: string | null
           phone?: string | null
@@ -4328,6 +4352,45 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      anamnesis_access: {
+        Args: { p_company_id: string }
+        Returns: string
+      }
+      create_anamnesis: {
+        Args: {
+          p_answers: Json
+          p_authorized: boolean
+          p_customer_id: string
+          p_guardian_name?: string
+          p_minor?: boolean
+        }
+        Returns: string
+      }
+      delete_customer_anamnesis: {
+        Args: { p_customer_id: string }
+        Returns: number
+      }
+      get_anamnesis: {
+        Args: { p_record_id: string }
+        Returns: Json
+      }
+      list_anamnesis: {
+        Args: { p_customer_id: string }
+        Returns: {
+          can_open: boolean
+          created_at: string
+          filled_by_name: string
+          id: string
+        }[]
+      }
+      save_anamnesis_template: {
+        Args: { p_company_id: string; p_questions: Json }
+        Returns: undefined
+      }
+      set_anamnesis_access: {
+        Args: { p_allowed: boolean; p_professional_id: string }
+        Returns: undefined
       }
       complete_sale_as_courtesy: {
         Args: { p_reason: string; p_sale_id: string }

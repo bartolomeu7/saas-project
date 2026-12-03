@@ -26,6 +26,10 @@ import { CustomerSummaryTab } from "@/components/app/customer-summary-tab";
 import { CustomerHistoryTab } from "@/components/app/customer-history-tab";
 import { CustomerDocumentsTab } from "@/components/app/customer-documents-tab";
 import { CustomerPackagesTab } from "@/components/app/customer-packages-tab";
+import { CustomerAnamnesisTab } from "@/components/app/customer-anamnesis-tab";
+import { getAnamnesisAccess, getAnamnesisTemplate, listAnamnesis } from "@/lib/anamnesis/queries";
+import { isMinor } from "@/lib/anamnesis/model";
+import { todayDateSaoPaulo } from "@/lib/timezone";
 import { listCustomerPackages, listServicePackages } from "@/lib/packages/queries";
 import { CustomerLoyaltyTab, CustomerLoyaltyTabSkeleton } from "@/components/app/customer-loyalty-tab";
 import { EmptyState } from "@/components/app/empty-state";
@@ -43,6 +47,7 @@ const VALID_TABS = [
   "servicos",
   "financeiro",
   "documentos",
+  "anamnese",
   "fidelidade",
   "observacoes",
 ] as const;
@@ -121,6 +126,11 @@ export default async function CustomerDetailPage({
       ? await Promise.all([listServicePackages(current.company.id, true), listCustomerPackages(current.company.id, customer.id)])
       : [[], []];
 
+  const anamnesis =
+    tab === "anamnese"
+      ? await Promise.all([getAnamnesisAccess(current.company.id), listAnamnesis(customer.id), getAnamnesisTemplate(current.company.id)])
+      : null;
+
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
       <div>
@@ -191,6 +201,17 @@ export default async function CustomerDetailPage({
                 currentUserId={currentUser?.id ?? null}
               />
             ))}
+
+          {anamnesis?.[0] && (
+            <CustomerAnamnesisTab
+              customerId={customer.id}
+              access={anamnesis[0]}
+              records={anamnesis[1]}
+              questions={anamnesis[2].questions}
+              stamp={anamnesis[2].stamp}
+              minorByBirth={isMinor(customer.birth_date, todayDateSaoPaulo())}
+            />
+          )}
 
           {tab === "pacotes" && (
             <CustomerPackagesTab
