@@ -41,7 +41,7 @@ export function SaleSummaryCard({ sale, editable }: { sale: Sale; editable: bool
         </div>
 
         <div className="flex items-center justify-between">
-          <dt className="text-muted-foreground">Desconto manual</dt>
+          <dt className="text-muted-foreground">{sale.courtesy_reason ? "Cortesia" : "Desconto manual"}</dt>
           {editable ? (
             <div className="flex items-center gap-2">
               <Input
