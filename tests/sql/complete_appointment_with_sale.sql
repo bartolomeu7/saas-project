@@ -177,9 +177,9 @@ select pg_temp.chk('seguranca', 'sem usuário autenticado é recusado',
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select pg_temp.chk('seguranca', 'anon não pode executar a função',
-  $q$select has_function_privilege('anon', 'public.complete_appointment(uuid, public.sale_payment_method, numeric)', 'execute')::text$q$, 'OK=false');
+  $q$select has_function_privilege('anon', 'public.complete_appointment(uuid, public.sale_payment_method, numeric, text)', 'execute')::text$q$, 'OK=false');
 select pg_temp.chk('seguranca', 'authenticated pode executar a função',
-  $q$select has_function_privilege('authenticated', 'public.complete_appointment(uuid, public.sale_payment_method, numeric)', 'execute')::text$q$, 'OK=true');
+  $q$select has_function_privilege('authenticated', 'public.complete_appointment(uuid, public.sale_payment_method, numeric, text)', 'execute')::text$q$, 'OK=true');
 
 do $result$
 declare v jsonb;
