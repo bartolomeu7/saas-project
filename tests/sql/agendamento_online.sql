@@ -124,6 +124,16 @@ select pg_temp.chk('página pública: empresa, 2 serviços e 2 profissionais',
        from (select public.public_booking_info(pg_temp.slug()) as i) t$q$, 'OK=[BKTEST] Salão Ação 2 2 Traga um documento');
 select pg_temp.chk('não mostra serviço inativo, fora do link, nem identificadores internos',
   $q$select ((i::text !~ 'BK Inativo') and (i::text !~ 'BK Fora do link') and (i::text !~ 'company_id') and (i::text !~ 'cost'))::text from (select public.public_booking_info(pg_temp.slug()) as i) t$q$, 'OK=true');
+-- cada profissional leva o preço e a duração que o agendamento vai usar com ele
+select pg_temp.chk('página traz preço e duração por profissional, pela regra do agendamento',
+  $q$select (exists (select 1 from jsonb_array_elements(public.public_booking_info(pg_temp.slug()) -> 'professionals') p where p -> 'terms' <> '{}'::jsonb)
+    and not exists (
+      select 1 from jsonb_array_elements(public.public_booking_info(pg_temp.slug()) -> 'professionals') p
+       cross join lateral jsonb_array_elements_text(p -> 'service_ids') s(id)
+        join public.services sv on sv.id = s.id::uuid
+        join public.professional_services ps on ps.professional_id = (p ->> 'id')::uuid and ps.service_id = sv.id
+       where (p -> 'terms' -> s.id ->> 'price')::numeric is distinct from coalesce(ps.price_override, sv.sale_price)
+          or (p -> 'terms' -> s.id ->> 'duration_minutes')::int is distinct from coalesce(ps.duration_override_minutes, sv.duration_minutes)))::text$q$, 'OK=true');
 select pg_temp.chk('endereço que não existe', $q$select coalesce(public.public_booking_info('nao-existe-123456')::text, 'nulo')$q$, 'OK=nulo');
 select pg_temp.chk('endereço vazio ou nulo', $q$select coalesce(public.public_booking_info(null)::text, 'nulo') || coalesce(public.public_booking_info('')::text, 'nulo')$q$, 'OK=nulonulo');
 select pg_temp.chk('endereço em maiúsculas vale o mesmo', $q$select (public.public_booking_info(upper(pg_temp.slug())) is not null)::text$q$, 'OK=true');

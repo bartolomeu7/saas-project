@@ -5,7 +5,7 @@ import { useFormState } from "react-dom";
 import type { ActionResult } from "@/lib/auth/actions";
 import { loadBookingSlotsAction, submitBookingRequestAction } from "@/lib/booking/actions";
 import type { PublicBookingInfo, PublicSlot } from "@/lib/booking/public";
-import { addDaysIso, maskPhone, normalizeBookingPhone } from "@/lib/booking/validate";
+import { addDaysIso, maskPhone, normalizeBookingPhone, offeredTerms } from "@/lib/booking/validate";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
@@ -17,6 +17,8 @@ const field = "h-11 w-full min-w-0 rounded-md border bg-background px-3 text-bas
 const label = "grid gap-1 text-sm";
 const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dayLabel = (day: string) => day.split("-").reverse().join("/");
+const priceLabel = (t: { price: number; variesPrice: boolean }) => `${t.variesPrice ? "a partir de " : ""}${money(t.price)}`;
+const durationLabel = (t: { duration_minutes: number; variesDuration: boolean }) => `${t.variesDuration ? "a partir de " : ""}${t.duration_minutes} min`;
 
 /** O caminho do cliente: serviço, profissional, dia, horário livre e os dados. Só envia um PEDIDO; a empresa confirma. */
 export function BookingFlow({ slug, info, todayIso, openedAt }: { slug: string; info: PublicBookingInfo; todayIso: string; openedAt: number }) {
@@ -38,6 +40,9 @@ export function BookingFlow({ slug, info, todayIso, openedAt }: { slug: string; 
   const professionals = info.professionals.filter((row) => row.service_ids.includes(serviceId));
   const lastDay = addDaysIso(todayIso, info.settings.max_days_ahead);
   const phoneOk = normalizeBookingPhone(phone) !== null;
+  // Com horário escolhido o profissional é conhecido: o valor mostrado é o que o agendamento vai usar.
+  const who = chosen?.professional_id ?? professionalId;
+  const terms = service ? offeredTerms(service.id, service, who ? professionals.filter((row) => row.id === who) : professionals) : null;
 
   // Cada mudança de serviço, profissional ou dia busca de novo os horários livres (a resposta mais antiga é descartada).
   async function refresh(next: { serviceId: string; professionalId: string; day: string }) {
@@ -59,7 +64,7 @@ export function BookingFlow({ slug, info, todayIso, openedAt }: { slug: string; 
       <section role="status" className="grid gap-3 rounded-xl border bg-card p-5">
         <h2 className="text-lg font-semibold">Pedido enviado!</h2>
         <p className="text-sm">
-          {service.name} em {dayLabel(day)} às {chosen.time}.
+          {service.name} em {dayLabel(day)} às {chosen.time}{terms ? ` · ${priceLabel(terms)} · ${durationLabel(terms)}` : ""}.
         </p>
         <p className="text-sm text-muted-foreground">
           {info.company.name} vai confirmar pelo WhatsApp {maskPhone(normalizeBookingPhone(phone) ?? "")}. O horário só fica reservado depois da confirmação.
@@ -73,7 +78,9 @@ export function BookingFlow({ slug, info, todayIso, openedAt }: { slug: string; 
       <section aria-labelledby="passo-servico" className="grid gap-2">
         <h2 id="passo-servico" className="font-semibold">1. Serviço</h2>
         <div className="grid gap-2">
-          {info.services.map((row) => (
+          {info.services.map((row) => {
+            const offered = offeredTerms(row.id, row, info.professionals);
+            return (
             <button
               key={row.id}
               type="button"
@@ -88,11 +95,12 @@ export function BookingFlow({ slug, info, todayIso, openedAt }: { slug: string; 
             >
               <span className="min-w-0">
                 <span className="block font-medium">{row.name}</span>
-                <span className="block text-xs text-muted-foreground">{row.duration_minutes} min</span>
+                <span className="block text-xs text-muted-foreground">{durationLabel(offered)}</span>
               </span>
-              <span className="shrink-0 text-sm">{money(Number(row.price))}</span>
+              <span className="shrink-0 text-sm">{priceLabel(offered)}</span>
             </button>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -161,6 +169,12 @@ export function BookingFlow({ slug, info, todayIso, openedAt }: { slug: string; 
       {service && chosen ? (
         <form action={formAction} onReset={keepInput} className="grid gap-3" aria-labelledby="passo-dados">
           <h2 id="passo-dados" className="font-semibold">3. Seus dados</h2>
+          {terms ? (
+            <p className="rounded-lg border bg-muted/30 px-4 py-3 text-sm" aria-live="polite">
+              {service.name} em {dayLabel(day)} às {chosen.time}: <strong>{priceLabel(terms)}</strong> · {durationLabel(terms)}
+              {professionals.length > 1 ? ` · com ${professionals.find((row) => row.id === chosen.professional_id)?.name ?? "a equipe"}` : ""}
+            </p>
+          ) : null}
           <input type="hidden" name="slug" value={slug} />
           <input type="hidden" name="serviceId" value={serviceId} />
           <input type="hidden" name="professionalId" value={professionalId} />

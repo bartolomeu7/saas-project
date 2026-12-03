@@ -1,4 +1,4 @@
-import { expandRecurrence, MAX_OCCURRENCES, type Recurrence } from "../chat/recurrence-pt.ts";
+import { addMonthsYmd, expandRecurrence, MAX_OCCURRENCES, type Recurrence } from "../chat/recurrence-pt.ts";
 
 /** Repetição escolhida no formulário da Agenda; as datas são calculadas pela mesma regra do Chat AI. */
 const FREQUENCIES: Record<string, Pick<Recurrence, "freq" | "interval">> = {
@@ -31,5 +31,10 @@ export function repeatStarts(startsAtLocal: string, repeat: string, times: numbe
   const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(startsAtLocal);
   if (!match) return null;
   const [, date, time] = match as unknown as [string, string, string];
-  return expandRecurrence(date, { ...rule, limit: { n: times, unit: "vezes" } }).dates.map((day) => `${day}T${time}`);
+  // Mensal: mês sem o dia (31, 30 ou 29) usa o último dia dele, em vez de pular o mês sem avisar.
+  const days =
+    rule.freq === "monthly"
+      ? Array.from({ length: times }, (_, i) => addMonthsYmd(date, i))
+      : expandRecurrence(date, { ...rule, limit: { n: times, unit: "vezes" } }).dates;
+  return days.map((day) => `${day}T${time}`);
 }

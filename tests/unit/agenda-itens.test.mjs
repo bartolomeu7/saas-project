@@ -26,10 +26,10 @@ test("padrões: do profissional para o serviço, senão do cadastro; produto nã
 
 test("prévia bate com a regra do banco (mesmos números da bateria SQL)", () => {
   const rows = [row(`service:${S1}`), row(`service:${S2}`, "2"), row(`product:${P1}`, "3"), row("")];
-  assert.deepEqual(itemTotals(rows, "pro", catalog), { total: 297.25, minutes: 165 });
+  assert.deepEqual(itemTotals(rows, "pro", catalog), { total: 297.25, minutes: 165, invalid: false });
   // cada linha arredondada em centavos
-  assert.deepEqual(itemTotals([row(`service:${S1}`, "1", "0,10"), row(`product:${P1}`, "0,333", "10")], "", catalog), { total: 3.43, minutes: 30 });
-  assert.deepEqual(itemTotals([row(`product:${P1}`, "abc")], "", catalog), { total: 0, minutes: 0 });
+  assert.deepEqual(itemTotals([row(`service:${S1}`, "1", "0,10"), row(`product:${P1}`, "0,333", "10")], "", catalog), { total: 3.43, minutes: 30, invalid: false });
+  assert.deepEqual(itemTotals([row(`product:${P1}`, "abc")], "", catalog), { total: 0, minutes: 0, invalid: true });
 });
 
 test("o que foi digitado vira o formato do banco; linha sem item é ignorada", () => {

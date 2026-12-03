@@ -57,6 +57,31 @@ export const BOOKING_ERROR_MESSAGES: Record<string, string> = {
 export const bookingErrorMessage = (code: unknown): string =>
   BOOKING_ERROR_MESSAGES[String(code)] ?? "Não foi possível enviar o pedido. Tente de novo em instantes.";
 
+export interface BookingTerms {
+  price: number;
+  duration_minutes: number;
+}
+
+/**
+ * Preço e duração a mostrar para um serviço: os dos profissionais que podem atender (cada um pode ter valor próprio).
+ * `varies*` = há valores diferentes, e o mostrado é o menor ("a partir de").
+ */
+export function offeredTerms(
+  serviceId: string,
+  base: BookingTerms,
+  professionals: readonly { service_ids: string[]; terms?: Record<string, BookingTerms> }[]
+): BookingTerms & { variesPrice: boolean; variesDuration: boolean } {
+  const list = professionals.filter((pro) => pro.service_ids.includes(serviceId)).map((pro) => pro.terms?.[serviceId] ?? base);
+  const prices = (list.length ? list : [base]).map((t) => Number(t.price));
+  const durations = (list.length ? list : [base]).map((t) => Number(t.duration_minutes));
+  return {
+    price: Math.min(...prices),
+    duration_minutes: Math.min(...durations),
+    variesPrice: new Set(prices).size > 1,
+    variesDuration: new Set(durations).size > 1,
+  };
+}
+
 /** "(11) 9****-4321": mostra só o fim do número na confirmação. */
 export function maskPhone(digits: string): string {
   const local = digits.replace(/^55/, "");

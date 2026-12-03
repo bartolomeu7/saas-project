@@ -101,7 +101,7 @@ export function SaleTable({
                 </TableCell>
                 <TableCell className="px-4 py-3 font-medium text-foreground">{formatMoney(sale.total_amount)}</TableCell>
                 <TableCell className="hidden px-4 py-3 lg:table-cell">
-                  <SalePaymentStatusBadge status={sale.payment_status} />
+                  {sale.courtesy_reason ? <span className="text-muted-foreground">—</span> : <SalePaymentStatusBadge status={sale.payment_status} />}
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <SaleStatusBadge status={sale.status} />

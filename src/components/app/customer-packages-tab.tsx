@@ -65,7 +65,7 @@ export function CustomerPackagesTab({
                   ))}
                 </ul>
                 {pack.closed_reason ? <p className="mt-2 text-xs text-muted-foreground">Motivo: {pack.closed_reason}</p> : null}
-                {canManage && pack.status === "active" ? <PackageAdminForms packageId={pack.id} minDate={today} /> : null}
+                {canManage && pack.status === "active" ? <PackageAdminForms packageId={pack.id} minDate={today} unpaid={pack.unpaid} /> : null}
               </article>
             );
           })

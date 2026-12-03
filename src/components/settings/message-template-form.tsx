@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useFormState } from "react-dom";
 import type { ActionResult } from "@/lib/auth/actions";
 import { saveMessageTemplateAction } from "@/lib/messages/actions";
-import { MAX_TEMPLATE_LENGTH, messageKind, PLACEHOLDER_HELP, renderTemplate, unknownPlaceholders, type MessageKind } from "@/lib/messages/templates";
+import { hasStrayBraces, MAX_TEMPLATE_LENGTH, messageKind, PLACEHOLDER_HELP, renderTemplate, STRAY_BRACES_MESSAGE, unknownPlaceholders, type MessageKind } from "@/lib/messages/templates";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ export function MessageTemplateForm({ kind, saved, companyName }: { kind: Messag
   }
 
   const unknown = unknownPlaceholders(kind, body);
+  const warning = unknown.length ? `Esta mensagem não preenche: ${unknown.map((name) => `{${name}}`).join(", ")}.` : hasStrayBraces(body) ? STRAY_BRACES_MESSAGE : "";
 
   function insert(name: string) {
     const element = field.current;
@@ -66,9 +67,7 @@ export function MessageTemplateForm({ kind, saved, companyName }: { kind: Messag
             </button>
           ))}
         </div>
-        {unknown.length ? (
-          <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">⚠ Esta mensagem não preenche: {unknown.map((name) => `{${name}}`).join(", ")}.</p>
-        ) : null}
+        {warning ? <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">⚠ {warning}</p> : null}
         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
           <p className="mb-1 text-xs text-muted-foreground">Como o cliente vai ler (exemplo)</p>
           <p className="whitespace-pre-wrap break-words text-sm">{renderTemplate(body, { ...info.sample, empresa: companyName })}</p>
@@ -79,7 +78,7 @@ export function MessageTemplateForm({ kind, saved, companyName }: { kind: Messag
             <Button type="submit" name="restore" value="1" variant="outline">Voltar ao padrão</Button>
           ) : null}
         </div>
-        <FormMessage state={state} />
+        {state.error === warning ? null : <FormMessage state={state} />}
       </form>
     </section>
   );

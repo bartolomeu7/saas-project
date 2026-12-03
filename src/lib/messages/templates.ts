@@ -79,6 +79,13 @@ export function unknownPlaceholders(kind: MessageKind, body: string): string[] {
   return [...new Set([...body.matchAll(PLACEHOLDER)].map((match) => match[1]!).filter((name) => !allowed.includes(name)))];
 }
 
+/** Chaves que sobram fora dos marcadores: "{ nome }", "{{nome}}" ou "{nome" chegariam assim ao cliente. */
+export function hasStrayBraces(body: string): boolean {
+  return /[{}]/.test(body.replace(PLACEHOLDER, ""));
+}
+
+export const STRAY_BRACES_MESSAGE = "Confira as chaves: escreva o marcador sem espaços e com uma chave de cada lado, como {nome}.";
+
 /** Usado quando o atendimento não tem o dado: a frase continua fazendo sentido. */
 const FALLBACK: Record<string, string> = { servico: "atendimento", profissional: "nossa equipe" };
 

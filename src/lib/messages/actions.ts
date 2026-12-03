@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/auth/actions";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { MAX_TEMPLATE_LENGTH, messageKind, unknownPlaceholders } from "@/lib/messages/templates";
+import { hasStrayBraces, MAX_TEMPLATE_LENGTH, messageKind, STRAY_BRACES_MESSAGE, unknownPlaceholders } from "@/lib/messages/templates";
 import { canEditCompany } from "@/lib/settings/nav";
 import { createSessionClient } from "@/lib/supabase/server";
 import { cleanText } from "@/lib/validations/common";
@@ -20,6 +20,8 @@ export async function saveMessageTemplateAction(_prevState: ActionResult, formDa
   if (typed.length > MAX_TEMPLATE_LENGTH && !restore) return { error: `A mensagem pode ter no máximo ${MAX_TEMPLATE_LENGTH} caracteres.` };
   const unknown = restore ? [] : unknownPlaceholders(kind.kind, typed);
   if (unknown.length) return { error: `Esta mensagem não preenche: ${unknown.map((name) => `{${name}}`).join(", ")}.` };
+
+  if (!restore && hasStrayBraces(typed)) return { error: STRAY_BRACES_MESSAGE };
 
   const current = await getCurrentCompany();
   if (!current) return { error: "Nenhuma empresa encontrada." };

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { importCustomersAction, type ImportResult } from "@/lib/customers/actions";
-import { MAX_IMPORT, rowsFromCsv, type ImportRow } from "@/lib/customers/import";
+import { decodeCsv, MAX_IMPORT, rowsFromCsv, type ImportRow } from "@/lib/customers/import";
 import { Button } from "@/components/ui/button";
 
 interface PickedContact {
@@ -52,7 +52,7 @@ export function CustomerImport() {
   async function pickFile(file: File | undefined) {
     if (!file) return;
     if (file.size > 1_000_000) return setMessage("Arquivo grande demais (máximo 1 MB).");
-    load(rowsFromCsv(await file.text()));
+    load(rowsFromCsv(decodeCsv(await file.arrayBuffer())));
   }
 
   function save() {
@@ -100,7 +100,7 @@ export function CustomerImport() {
         <div className="grid gap-3 rounded-lg border p-4 text-sm" aria-live="polite">
           <p className="font-medium">
             {done ? `${ok.created} cliente(s) importado(s).` : `${ok.ready.length} para importar`}
-            {ok.duplicates ? ` · ${ok.duplicates} já cadastrado(s)` : ""}
+            {ok.duplicates ? ` · ${ok.duplicates} já cadastrado(s) ou repetido(s)` : ""}
             {ok.invalid.length ? ` · ${ok.invalid.length} com problema` : ""}
             {ok.overLimit ? ` · ${ok.overLimit} além do limite de ${MAX_IMPORT} (ignorados)` : ""}
           </p>

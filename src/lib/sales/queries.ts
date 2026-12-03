@@ -36,6 +36,15 @@ function mapRow(row: SaleRow): SaleWithCustomer {
   return { ...rest, customer_name: customers?.name ?? null, user_name: null };
 }
 
+/** Preenche item_count (linhas de cada venda) para um lote. */
+async function attachItemCounts(supabase: Awaited<ReturnType<typeof createSessionClient>>, sales: SaleWithCustomer[]): Promise<void> {
+  if (!sales.length) return;
+  const { data } = await supabase.from("sale_items").select("sale_id").in("sale_id", sales.map((sale) => sale.id));
+  const counts: Record<string, number> = {};
+  for (const row of data ?? []) counts[row.sale_id] = (counts[row.sale_id] ?? 0) + 1;
+  for (const sale of sales) sale.item_count = counts[sale.id] ?? 0;
+}
+
 /** Preenche user_name (profiles.full_name) para um lote de vendas — sales.user_id não tem FK para profiles, então é um segundo lote de busca, igual ao item_count. */
 async function attachResponsibleNames(
   supabase: Awaited<ReturnType<typeof createSessionClient>>,
@@ -219,24 +228,7 @@ export async function listSales(params: ListSalesParams): Promise<ListSalesResul
   }
 
   const sales = ((data ?? []) as SaleRow[]).map(mapRow);
-
-  if (sales.length > 0) {
-    const { data: itemRows } = await supabase
-      .from("sale_items")
-      .select("sale_id")
-      .in(
-        "sale_id",
-        sales.map((s) => s.id)
-      );
-    const counts: Record<string, number> = {};
-    for (const row of itemRows ?? []) {
-      counts[row.sale_id] = (counts[row.sale_id] ?? 0) + 1;
-    }
-    for (const sale of sales) {
-      sale.item_count = counts[sale.id] ?? 0;
-    }
-  }
-
+  await attachItemCounts(supabase, sales);
   await attachResponsibleNames(supabase, sales);
 
   return { sales, total: count ?? 0, page, pageSize };
@@ -366,6 +358,7 @@ export async function listSalesByCustomer(
   if (error) return [];
 
   const sales = ((data ?? []) as SaleRow[]).map(mapRow);
+  await attachItemCounts(supabase, sales);
   await attachResponsibleNames(supabase, sales);
   return sales;
 }

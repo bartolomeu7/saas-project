@@ -7,8 +7,10 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { toastOnSuccess } from "@/lib/toast-on-success";
 
 const initialState: ActionResult = {};
+const save = toastOnSuccess(saveBookingSettingsAction);
 const field = "h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm";
 const label = "grid gap-1 text-xs text-muted-foreground";
 
@@ -33,7 +35,7 @@ export function BookingSettingsForm({
   services: { id: string; name: string; online: boolean }[];
   professionals: { id: string; name: string; online: boolean }[];
 }) {
-  const [state, formAction] = useFormState(saveBookingSettingsAction, initialState);
+  const [state, formAction] = useFormState(save, initialState);
   const keepInput = useKeepInputOnError(state);
   const hours = NOTICE_HOURS.includes(values.min_notice_hours) ? NOTICE_HOURS : [...NOTICE_HOURS, values.min_notice_hours].sort((a, b) => a - b);
   const days = DAYS_AHEAD.includes(values.max_days_ahead) ? DAYS_AHEAD : [...DAYS_AHEAD, values.max_days_ahead].sort((a, b) => a - b);

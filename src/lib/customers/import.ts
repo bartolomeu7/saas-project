@@ -40,6 +40,15 @@ export function normalizeBirthDate(raw: string | undefined, today = new Date().t
   return iso >= "1900-01-01" && iso <= today ? iso : null;
 }
 
+/** O Excel em português salva CSV em ANSI (Windows-1252): se não for UTF-8 válido, lê como ANSI para não perder os acentos. */
+export function decodeCsv(bytes: ArrayBuffer | Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 /** CSV simples (aspas duplas, separador `;` `,` ou tab detectado na primeira linha, BOM e quebras CRLF). */
 export function parseCsv(text: string): string[][] {
   const source = text.replace(/^﻿/, "");
@@ -103,7 +112,18 @@ export function rowsFromCsv(text: string): ImportRow[] {
 /** Separa o que entra, o que já existe (ou se repete na própria lista) e o que está inválido. */
 export function planImport(rows: readonly ImportRow[], existingKeys: ReadonlySet<string>, today?: string): ImportPlan {
   const plan: ImportPlan = { ready: [], duplicates: [], invalid: [], overLimit: Math.max(0, rows.length - MAX_IMPORT) };
-  const seen = new Set(existingKeys);
+  // O mesmo número com e sem DDD conta como repetido: o curto (8 ou 9 dígitos) é o fim do completo.
+  const local = (key: string) => (key.length >= 10 ? key.slice(2) : key);
+  const seen = new Set<string>();
+  const locals = new Set<string>();
+  const short = new Set<string>();
+  const remember = (key: string) => {
+    seen.add(key);
+    locals.add(local(key));
+    if (key.length < 10) short.add(key);
+  };
+  const known = (key: string) => seen.has(key) || (key.length < 10 ? locals.has(key) : short.has(local(key)));
+  existingKeys.forEach(remember);
   for (const raw of rows.slice(0, MAX_IMPORT)) {
     const row: ImportRow = {
       name: String(raw.name ?? "").replace(/\s+/g, " ").trim(),
@@ -128,9 +148,9 @@ export function planImport(rows: readonly ImportRow[], existingKeys: ReadonlySet
       continue;
     }
     const key = phoneKey(row.phone);
-    if (seen.has(key)) plan.duplicates.push(row);
+    if (known(key)) plan.duplicates.push(row);
     else {
-      seen.add(key);
+      remember(key);
       plan.ready.push({ ...row, birthDate: birth ?? "" });
     }
   }
