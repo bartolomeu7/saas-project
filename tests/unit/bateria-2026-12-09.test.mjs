@@ -71,3 +71,21 @@ test("item 3: cadastro do RH e formulário da Agenda orientam sobre o vínculo d
   assert.match(read("src/app/(app)/app/rh/novo/page.tsx"), /Equipe/);
   assert.match(read("src/components/app/agenda-appointment-form.tsx"), /Equipe/);
 });
+
+test("item 7 (orçamento): erro no desconto geral não apaga os totais dos itens e a mudança de situação mostra andamento", () => {
+  const form = read("src/components/app/quote-form.tsx");
+  assert.match(form, /\{ error: totals\.error, lines: parsed\.lines \}/);
+  assert.match(form, /preview\.lines\?\.\[index\]/);
+  assert.match(read("src/components/app/quote-actions.tsx"), /Atualizando…/);
+});
+
+test("item 8 (busca): abrir a lista não dispara recarga nem perde a página", () => {
+  for (const name of ["customer", "product", "sale", "service"]) {
+    assert.match(read(`src/components/app/${name}-search.tsx`), /if \(value === \(searchParams\.get\("q"\) \?\? ""\)\) return;/);
+  }
+});
+
+test("item 9 (nomes): o menu usa o mesmo nome do site e o botão salvo se lê como situação", () => {
+  assert.match(read("src/components/app/nav-items.ts"), /label: "Assistente de agenda"/);
+  assert.match(read("src/components/shared/auth/submit-button.tsx"), /successLabel = "Salvo com sucesso"/);
+});

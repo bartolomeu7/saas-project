@@ -17,6 +17,8 @@ export function ServiceSearch() {
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
+    // nada digitado de novo: não recarrega a lista ao abrir a página (e não perde a página atual)
+    if (value === (searchParams.get("q") ?? "")) return;
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString());
 
@@ -30,7 +32,7 @@ export function ServiceSearch() {
       startTransition(() => {
         router.push(`${pathname}?${params.toString()}`);
       });
-    }, 350);
+    }, 250);
 
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps

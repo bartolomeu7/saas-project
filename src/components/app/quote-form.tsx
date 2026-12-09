@@ -102,7 +102,8 @@ export function QuoteForm({
     const parsed = parseQuoteItems(JSON.parse(payload));
     if (!parsed.ok) return { error: parsed.error };
     const totals = computeTotals(parsed.lines, discount);
-    return totals.ok ? { totals: totals.totals } : { error: totals.error };
+    // os totais por item não dependem do desconto geral: um erro nele não pode apagar todos com "—"
+    return totals.ok ? { totals: totals.totals, lines: parsed.lines } : { error: totals.error, lines: parsed.lines };
   }, [payload, discount]);
 
   function patch(index: number, change: Partial<DraftItem>) {
@@ -196,7 +197,7 @@ export function QuoteForm({
         <div className="divide-y">
           {items.map((item, index) => {
             const catalog = item.type === "product" ? products : item.type === "service" ? services : null;
-            const line = preview.totals?.lines[index];
+            const line = preview.lines?.[index];
             return (
               <div key={index} className="grid grid-cols-1 gap-3 p-4 md:grid-cols-12 md:items-end">
                 <div className={`${field} md:col-span-2`}>
