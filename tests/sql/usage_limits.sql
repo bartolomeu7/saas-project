@@ -235,7 +235,7 @@ select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select pg_temp.chk('grant', 'reenvio: quem já usou o teste não recebe outro (trial_already_used) e nada novo é contado', $q$select (public.authorize_trial_signup(pg_temp.u(11), pg_temp.h('ip1')) ->> 'reason')$q$, 'OK=trial_already_used');
 select pg_temp.chk('grant', 'um usuário só pode ter UMA assinatura de teste (índice/constraint do modelo)', $q$select count(*)::text from public.subscriptions where trial_claimed_by = pg_temp.u(11)$q$, 'OK=1');
 select pg_temp.chk('grant', 'direitos preexistentes não foram alterados (assinaturas novas: T1 e T7 apenas)', $q$select ((select count(*) from public.subscriptions) - (select subs from base))::text || ',' || ((select count(*) from public.company_entitlements) - (select ents from base))::text$q$, 'OK=2,2');
-select pg_temp.chk('grant', 'o teste concedido segue o plano FREE_TRIAL (duração do plano)', $q$select (extract(epoch from (s.expires_at - s.starts_at)) / 86400 between 0.99 and 1.01)::text from public.subscriptions s where s.trial_claimed_by = pg_temp.u(11)$q$, 'OK=true');
+select pg_temp.chk('grant', 'o teste concedido segue o plano FREE_TRIAL (duração do plano)', $q$select (abs(extract(epoch from (s.expires_at - s.starts_at)) / 86400 - (select access_duration_days from public.plans where code = 'FREE_TRIAL')) < 0.01)::text from public.subscriptions s where s.trial_claimed_by = pg_temp.u(11)$q$, 'OK=true');
 select pg_temp.chk('grant', 'entitlements do teste vêm do plano (0 usuários adicionais)', $q$select e.max_additional_users::text from public.company_entitlements e join public.subscriptions s on s.company_id = e.company_id where s.trial_claimed_by = pg_temp.u(11)$q$, 'OK=0');
 
 do $result$
