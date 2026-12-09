@@ -48,9 +48,16 @@ export function SalePaymentForm({ saleId }: { saleId: string }) {
           <Input id="notes" name="notes" maxLength={200} />
         </div>
       </div>
-      <SubmitButton state={state} pendingLabel="Registrando..." className="w-full sm:w-fit">
-        Registrar pagamento
-      </SubmitButton>
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton state={state} pendingLabel="Registrando..." className="w-full sm:w-fit">
+          Registrar pagamento
+        </SubmitButton>
+        {state.code === "cash-closed" ? (
+          <SubmitButton name="confirmOutsideCash" value="1" variant="outline" pendingLabel="Registrando..." className="w-full sm:w-fit">
+            Registrar mesmo assim, fora do caixa
+          </SubmitButton>
+        ) : null}
+      </div>
     </form>
   );
 }

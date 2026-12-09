@@ -13,11 +13,9 @@ interface QuickAction {
 }
 
 /**
- * "Novo cliente", "Novo produto", "Novo serviço" e "Nova venda"
- * habilitados — orçamentos ainda não existem no sistema (sem tabela no
- * banco), então aparece desabilitado em vez de linkar para uma rota
- * inexistente. O rótulo de vendas se adapta por segmento (ex:
- * "Novo atendimento" para lava-rápido/estética).
+ * Atalhos de criação, todos habilitados (o módulo de Orçamentos existe e
+ * /app/orcamentos/novo é o fluxo real). O rótulo de vendas se adapta por
+ * segmento (ex: "Novo atendimento" para lava-rápido/estética).
  */
 function buildActions(businessType: BusinessType): QuickAction[] {
   const saleLabel = getSaleSegmentHints(businessType).newSaleLabel;
@@ -26,7 +24,7 @@ function buildActions(businessType: BusinessType): QuickAction[] {
     { label: "Novo produto", href: "/app/produtos/novo", icon: Package, enabled: true },
     { label: saleLabel, href: "/app/vendas/nova", icon: ShoppingCart, enabled: true },
     { label: "Novo serviço", href: "/app/servicos/novo", icon: Wrench, enabled: true },
-    { label: "Novo orçamento", href: "/app/orcamentos/novo", icon: FileText, enabled: false },
+    { label: "Novo orçamento", href: "/app/orcamentos/novo", icon: FileText, enabled: true },
   ];
 }
 

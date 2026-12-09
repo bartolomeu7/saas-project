@@ -5,7 +5,7 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { createClerkSupabaseClient } from "@/lib/supabase/clerk-client";
 import { AccountInactiveError } from "@/lib/auth/account-status";
 import { AuthBackendError, readJwtRole } from "@/lib/auth/token-claims";
-import { withClerkRetry } from "@/lib/auth/clerk-retry";
+import { isTransientClerkNetworkError, withClerkRetry } from "@/lib/auth/clerk-retry";
 
 /**
  * Falha do Supabase ao resolver a identidade NÃO é "sem sessão": distingue
@@ -94,12 +94,25 @@ export const getClerkCurrentUser = cache(async function getClerkCurrentUser(): P
   id: string;
   email: string | null;
 } | null> {
+  const { userId: clerkUserId } = await auth();
+  if (!clerkUserId) return null;
+
   // A busca do e-mail (API do Clerk) e a do id interno (banco) não dependem uma da outra: andam juntas.
-  const [clerkUser, internalId] = await Promise.all([loadClerkUser(), getClerkInternalUserId()]);
-  if (!clerkUser || !internalId) return null;
+  // O e-mail é só um complemento: uma falha de REDE com o Clerk (que já foi repetida 3 vezes) não pode derrubar a tela
+  // nem a ação de quem está logado, então o e-mail fica vazio; quem precisa dele já trata "sem e-mail".
+  const [clerkUser, internalId] = await Promise.all([
+    loadClerkUser().catch((error: unknown) => {
+      if (!isTransientClerkNetworkError(error)) throw error;
+      console.warn("[clerk-session] API do Clerk indisponível: seguindo sem o e-mail desta requisição.");
+      return undefined;
+    }),
+    getClerkInternalUserId(),
+  ]);
+  // null = o Clerk respondeu e o usuário não existe; undefined = o Clerk não respondeu (a sessão e o id interno valem)
+  if (clerkUser === null || !internalId) return null;
 
   return {
     id: internalId,
-    email: clerkUser.primaryEmailAddress?.emailAddress ?? null,
+    email: clerkUser?.primaryEmailAddress?.emailAddress ?? null,
   };
 });

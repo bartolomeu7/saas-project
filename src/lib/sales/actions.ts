@@ -98,6 +98,17 @@ export async function searchCustomersAction(query: string): Promise<CustomerPick
   return searchCustomersForSale(current.company.id, query);
 }
 
+/**
+ * Telas que mudam quando uma venda é concluída ou cancelada (estoque, caixa, financeiro, agenda, relatórios, clientes):
+ * todas precisam ser atualizadas, senão o navegador mostra a versão antiga até a próxima visita.
+ */
+function revalidateSaleReflections(saleId: string): void {
+  for (const path of ["/app", "/app/vendas", "/app/produtos", "/app/estoque", "/app/caixa", "/app/financeiro", "/app/agenda", "/app/clientes", "/app/relatorios"]) {
+    revalidatePath(path);
+  }
+  revalidatePath(`/app/vendas/${saleId}`);
+}
+
 /** Cria uma venda em rascunho (venda balcão, sem cliente e sem itens) e leva para o construtor. */
 export async function createSaleAction(_formData: FormData): Promise<void> {
   const current = await getCurrentCompany();
@@ -602,11 +613,27 @@ export async function addSalePaymentAction(
     return { error: "Nenhuma empresa encontrada para o usuário atual." };
   }
 
+  // Dinheiro com o caixa fechado: se a empresa USA o caixa (já abriu algum), o valor ficaria fora dele sem ninguém notar.
+  // Pede confirmação explícita (registrada na auditoria); empresa que nunca usou o caixa segue sem bloqueio.
+  const supabase = await createSessionClient();
+  const outsideCash = parsed.data.method === "cash" && formData.get("confirmOutsideCash") === "1";
+  if (parsed.data.method === "cash" && !outsideCash) {
+    const [openRegister, { count: registersEver }] = await Promise.all([
+      getCurrentOpenCashRegister(current.company.id),
+      supabase.from("cash_registers").select("id", { count: "exact", head: true }).eq("company_id", current.company.id),
+    ]);
+    if (!openRegister && (registersEver ?? 0) > 0) {
+      return {
+        error: "O caixa está fechado. Abra o caixa para esse dinheiro entrar nele, ou registre mesmo assim, fora do caixa.",
+        code: "cash-closed",
+      };
+    }
+  }
+
   // A RPC add_sale_payment (migration 041) valida venda/empresa, bloqueia
   // venda cancelada, confere o saldo sob lock da linha da venda (sem corrida
   // entre pagamentos concorrentes) e grava pagamento + auditoria juntos. O
   // papel `authenticated` não tem INSERT direto em sale_payments.
-  const supabase = await createSessionClient();
   const { error: paymentError } = await supabase.rpc("add_sale_payment", {
     p_sale_id: saleId,
     p_method: parsed.data.method,
@@ -620,11 +647,22 @@ export async function addSalePaymentAction(
 
   revalidatePath(`/app/vendas/${saleId}`);
 
-  // Dinheiro sem caixa aberto é permitido (nem toda empresa usa o caixa), mas o valor não entra na gaveta: avisa.
+  // Dinheiro sem caixa aberto não entra na gaveta: diz isso claramente e, quando foi confirmado, deixa rastro na auditoria.
   if (parsed.data.method === "cash") {
     const openRegister = await getCurrentOpenCashRegister(current.company.id);
     if (!openRegister) {
-      return { success: "Pagamento registrado. Atenção: não há caixa aberto, então esse dinheiro não entrou no caixa." };
+      if (outsideCash) {
+        const user = await getCurrentUser();
+        await writeAuditLog(supabase, {
+          companyId: current.company.id,
+          actorUserId: user?.id ?? null,
+          entityType: "sale",
+          entityId: saleId,
+          action: AUDIT_ACTIONS.SALE_UPDATED,
+          metadata: { paymentOutsideCash: true, amount: parsed.data.amount },
+        });
+      }
+      return { success: "Pagamento registrado FORA do caixa: não há caixa aberto, então esse dinheiro não entrou nele." };
     }
   }
   return { success: "Pagamento registrado." };
@@ -657,9 +695,7 @@ export async function completeSaleAction(
     };
   }
 
-  revalidatePath("/app");
-  revalidatePath("/app/vendas");
-  revalidatePath(`/app/vendas/${saleId}`);
+  revalidateSaleReflections(saleId);
   return { success: "Venda concluída com sucesso." };
 }
 
@@ -681,11 +717,7 @@ export async function completeSaleAsCourtesyAction(
   const { error } = await supabase.rpc("complete_sale_as_courtesy", { p_sale_id: saleId, p_reason: reason });
   if (error) return { error: error.message || "Não foi possível registrar a cortesia." };
 
-  revalidatePath("/app");
-  revalidatePath("/app/vendas");
-  revalidatePath(`/app/vendas/${saleId}`);
-  revalidatePath("/app/produtos");
-  revalidatePath("/app/estoque");
+  revalidateSaleReflections(saleId);
   return { success: "Venda concluída como cortesia." };
 }
 
@@ -719,9 +751,7 @@ export async function cancelSaleAction(
     return { error: error.message || "Não foi possível cancelar a venda." };
   }
 
-  revalidatePath("/app");
-  revalidatePath("/app/vendas");
-  revalidatePath(`/app/vendas/${saleId}`);
+  revalidateSaleReflections(saleId);
   return { success: "Venda cancelada. O estoque foi restaurado quando aplicável." };
 }
 
