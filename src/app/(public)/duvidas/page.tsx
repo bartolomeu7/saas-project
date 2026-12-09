@@ -9,6 +9,8 @@ import { buildFaq } from "@/config/marketing";
 import { DOUBTS, DOUBT_CATEGORIES, doubtPath } from "@/content/duvidas";
 import { getPublicPlans } from "@/lib/billing/queries";
 import { faqFacts } from "@/lib/billing/pricing-display";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageData } from "@/lib/seo/structured-data";
 
 const TITLE = "Dúvidas sobre sistema para pequenas empresas";
 const DESCRIPTION =
@@ -24,9 +26,11 @@ export const metadata: Metadata = {
 export default async function DoubtsPage() {
   const catalog = await getPublicPlans();
   const trialLabel = catalog.some((plan) => plan.kind === "trial") ? faqFacts(catalog).trialLabel : null;
+  const faq = buildFaq(faqFacts(catalog));
 
   return (
     <MarketingShell>
+      <JsonLd data={buildFaqPageData({ origin: siteConfig.url, path: "/duvidas", faq })} />
       <section className="site-section" aria-labelledby="pagina-titulo">
         <div className="container">
           <h1 id="pagina-titulo" className="site-h1 max-w-4xl">
@@ -63,7 +67,7 @@ export default async function DoubtsPage() {
       <section id="sobre-o-prime-ges" className="site-section site-band" aria-labelledby="faq-title">
         <div className="container grid gap-10 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:gap-16">
           <Heading id="faq-title" title="Perguntas frequentes sobre o Prime Ges." className="lg:sticky lg:top-28 lg:self-start" />
-          <FaqList items={buildFaq(faqFacts(catalog))} />
+          <FaqList items={faq} />
         </div>
       </section>
 

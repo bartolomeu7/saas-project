@@ -205,6 +205,16 @@ export function toPricingView(plan: PublicPlan): PricingView {
   };
 }
 
+/**
+ * Ofertas do JSON-LD: os planos com preço que a página de preços mostra em cartão (mesmo filtro do PricingGrid) e o preço
+ * numérico que o cartão formata. Plano sob consulta (sem preço) e vitalício não entram.
+ */
+export function offerInputs(plans: PublicPlan[]): { name: string; price: number }[] {
+  return plans
+    .filter((plan) => plan.kind !== "custom" && plan.kind !== "lifetime" && plan.price !== null)
+    .map((plan) => ({ name: plan.name, price: Number(plan.price) }));
+}
+
 /** Fatos usados pelas perguntas frequentes da home — vêm dos planos reais, nunca de texto fixo. */
 export function faqFacts(plans: PublicPlan[]): { trialLabel: string | null; extraUsers: number } {
   const trial = plans.find((p) => p.kind === "trial");

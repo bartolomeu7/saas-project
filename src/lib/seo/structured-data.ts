@@ -9,9 +9,13 @@
  *  - SoftwareApplication: categoria BusinessApplication, aplicação web, descrição igual à da home e a lista dos módulos
  *    marcados como disponíveis na home.
  *
- * Deliberadamente OMITIDOS (não há fonte pública confirmada ou seriam dados inventados): `offers` (preços e planos vêm do
- * catálogo no banco e mudam), `aggregateRating`/`review`/número de usuários, `FAQPage`, `sameAs`, `contactPoint`,
- * `address`, `legalName`, `taxID`, `telephone`, `potentialAction` (a home não tem busca interna).
+ * `offers` e `FAQPage` entram SÓ quando quem chama passa os dados: as ofertas saem do catálogo de planos (o mesmo da página
+ * de preços, ver offerInputs em pricing-display.ts) e as perguntas, do mesmo buildFaq que a página exibe. Sem catálogo, não
+ * há `offers`: nunca um preço inventado.
+ *
+ * Deliberadamente OMITIDOS (não há fonte pública confirmada ou seriam dados inventados): `aggregateRating`/`review`/número
+ * de usuários, `sameAs`, `contactPoint`, `address`, `legalName`, `taxID`, `telephone`, `potentialAction` (a home não tem
+ * busca interna).
  *
  * Todos os objetos compartilham UMA origem (a de siteConfig.url, já validada) e identificadores `@id` estáveis.
  */
@@ -26,6 +30,21 @@ export interface StructuredDataInput {
   logoSize: number;
   /** Nomes dos módulos disponíveis (mesma lista exibida na home). */
   featureNames: readonly string[];
+  /** Planos com preço que a página de preços mostra (nome e preço em reais). Vazio/ausente = sem `offers`. */
+  offers?: readonly OfferInput[];
+  /** Perguntas e respostas exatamente como a página exibe. Vazio/ausente = sem FAQPage. */
+  faq?: readonly FaqInput[];
+}
+
+export interface OfferInput {
+  name: string;
+  /** Preço em reais (0 = teste grátis). */
+  price: number;
+}
+
+export interface FaqInput {
+  question: string;
+  answer: string;
 }
 
 export interface JsonLdNode {
@@ -42,6 +61,27 @@ export interface StructuredDataGraph {
 export function structuredDataIds(origin: string) {
   const base = origin.replace(/\/+$/, "");
   return { website: `${base}/#website`, organization: `${base}/#organization`, software: `${base}/#software` } as const;
+}
+
+/** FAQPage de uma página: cada pergunta/resposta é a que a página exibe (texto puro, sem inventar nada). */
+function faqNode(origin: string, path: string, faq: readonly FaqInput[]): JsonLdNode {
+  const url = path === "/" ? origin : origin + path;
+  return {
+    "@type": "FAQPage",
+    "@id": `${path === "/" ? origin + "/" : url}#faq`,
+    url,
+    inLanguage: "pt-BR",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+/** JSON-LD só com o FAQPage de uma página (ex.: /duvidas). */
+export function buildFaqPageData(input: { origin: string; path: string; faq: readonly FaqInput[] }): StructuredDataGraph {
+  return { "@context": "https://schema.org", "@graph": [faqNode(input.origin.replace(/\/+$/, ""), input.path, input.faq)] };
 }
 
 export function buildStructuredData(input: StructuredDataInput): StructuredDataGraph {
@@ -84,7 +124,21 @@ export function buildStructuredData(input: StructuredDataInput): StructuredDataG
     isPartOf: { "@id": ids.website },
   };
 
-  return { "@context": "https://schema.org", "@graph": [organization, website, software] };
+  // shortcut: todas as ofertas apontam para /precos (a página não tem âncora por plano); trocar se ganhar âncoras.
+  const offers = (input.offers ?? []).filter((offer) => Number.isFinite(offer.price) && offer.price >= 0);
+  if (offers.length > 0) {
+    software.offers = offers.map((offer) => ({
+      "@type": "Offer",
+      name: offer.name,
+      price: offer.price.toFixed(2),
+      priceCurrency: "BRL",
+      url: `${origin}/precos`,
+    }));
+  }
+
+  const graph = [organization, website, software];
+  if (input.faq && input.faq.length > 0) graph.push(faqNode(origin, "/", input.faq));
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
 /**

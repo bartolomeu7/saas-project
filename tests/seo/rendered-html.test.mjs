@@ -347,11 +347,50 @@ describe("Dados estruturados JSON-LD (Etapa 5) — HTML gerado", { skip: !hasBui
     assert.ok(!/[<>&]/.test(blocks[0]));
   });
 
-  it("os tipos são Organization, WebSite e SoftwareApplication, uma vez cada, com @id únicos", () => {
-    assert.deepEqual(nodes.map((n) => n["@type"]).sort(), ["Organization", "SoftwareApplication", "WebSite"]);
+  it("os tipos são Organization, WebSite, SoftwareApplication e FAQPage, uma vez cada, com @id únicos", () => {
+    assert.deepEqual(nodes.map((n) => n["@type"]).sort(), ["FAQPage", "Organization", "SoftwareApplication", "WebSite"]);
     const ids = nodes.map((n) => n["@id"]);
     assert.equal(new Set(ids).size, ids.length);
-    assert.deepEqual(ids.map((id) => id.replace(origin, "")).sort(), ["/#organization", "/#software", "/#website"]);
+    assert.deepEqual(ids.map((id) => id.replace(origin, "")).sort(), ["/#faq", "/#organization", "/#software", "/#website"]);
+  });
+
+  it("as ofertas batem com os preços que a página mostra (mesmo catálogo) e a moeda é BRL; sem catálogo, sem ofertas", () => {
+    const offers = byType.SoftwareApplication.offers;
+    const visible = text(home.replace(/<script[\s\S]*?<\/script>/g, ""));
+    if (offers === undefined) {
+      // catálogo fora do ar (ex.: build de CI com banco de mentira): a página mostra "indisponíveis" e o JSON-LD não inventa preço
+      assert.ok(visible.includes("Os planos estão indisponíveis"), "sem ofertas só quando a página também não mostra planos");
+      return;
+    }
+    assert.ok(Array.isArray(offers) && offers.length >= 1, "há ofertas");
+    for (const offer of offers) {
+      assert.deepEqual(Object.keys(offer).sort(), ["@type", "name", "price", "priceCurrency", "url"]);
+      assert.equal(offer.priceCurrency, "BRL");
+      assert.equal(offer.url, origin + "/precos");
+      assert.ok(visible.includes(offer.name), "plano exibido: " + offer.name);
+      const label = Number(offer.price) === 0 ? "R$ 0" : "R$ " + Number(offer.price).toFixed(2).replace(".", ",");
+      assert.ok(visible.includes(label), "preço exibido: " + label);
+    }
+  });
+
+  it("o FAQPage lista exatamente as perguntas exibidas na home, na mesma ordem, com a resposta exibida", () => {
+    const page = byType.FAQPage;
+    assert.equal(page.url, canonical);
+    assert.deepEqual(page.mainEntity.map((q) => q.name), QUESTIONS);
+    const visible = text(home.replace(/<script[\s\S]*?<\/script>/g, ""));
+    for (const q of page.mainEntity) assert.ok(visible.includes(q.acceptedAnswer.text), "resposta exibida: " + q.name);
+  });
+
+  it("/duvidas tem um único bloco, com o FAQPage das mesmas perguntas da home", () => {
+    const html = exists("duvidas.html") ? read("duvidas.html") : "";
+    const duvidasBlocks = ldBlocks(html);
+    assert.equal(duvidasBlocks.length, 1);
+    const page = JSON.parse(duvidasBlocks[0])["@graph"];
+    assert.deepEqual(page.map((n) => n["@type"]), ["FAQPage"]);
+    assert.equal(page[0]["@id"], origin + "/duvidas#faq");
+    assert.equal(page[0].url, origin + "/duvidas");
+    assert.deepEqual(page[0].mainEntity, byType.FAQPage.mainEntity);
+    assert.ok(!/[<>&]/.test(duvidasBlocks[0]));
   });
 
   it("nomes, URLs e descrição coerentes com o conteúdo público (canonical, meta description, módulos visíveis)", () => {
@@ -385,11 +424,11 @@ describe("Dados estruturados JSON-LD (Etapa 5) — HTML gerado", { skip: !hasBui
     for (const u of urls) assert.equal(new URL(u).origin, origin, u);
   });
 
-  it("sem propriedades inventadas: nada de preços, ofertas, avaliações, dados da empresa, redes sociais ou busca interna", () => {
-    const forbidden = ["offers", "price", "priceCurrency", "aggregateRating", "review", "reviewCount", "ratingValue", "sameAs", "contactPoint", "address", "telephone", "email", "legalName", "taxID", "vatID", "foundingDate", "potentialAction", "screenshot"];
+  it("sem propriedades inventadas: nada de avaliações, dados da empresa, redes sociais ou busca interna (preços só nas ofertas do catálogo)", () => {
+    const forbidden = ["aggregateRating", "review", "reviewCount", "ratingValue", "sameAs", "contactPoint", "address", "telephone", "email", "legalName", "taxID", "vatID", "foundingDate", "potentialAction", "screenshot"];
     const keys = keysOf(data);
     for (const key of forbidden) assert.ok(!keys.has(key), "propriedade proibida: " + key);
-    assert.ok(!/R\$|BLOCKED|VALIDAÇÃO/.test(blocks[0]), "sem moeda nem marcadores pendentes");
+    assert.ok(!/R\$|BLOCKED|VALIDAÇÃO/.test(blocks[0]), "sem símbolo de moeda nem marcadores pendentes");
     assert.deepEqual(Object.keys(byType.Organization).sort(), ["@id", "@type", "logo", "name", "url"]);
   });
 

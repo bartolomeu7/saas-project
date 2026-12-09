@@ -27,7 +27,7 @@ describe("Home — composição (entrega A)", () => {
 
   it("não carrega o Clerk e mantém JSON-LD e planos reais do banco", () => {
     assert.doesNotMatch(page, /@clerk\//);
-    assert.match(page, /<JsonLd data=\{STRUCTURED_DATA\}/);
+    assert.match(page, /<JsonLd data=\{structuredData\}/);
     assert.match(page, /getPublicPlans\(\)/);
   });
 
