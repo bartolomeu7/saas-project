@@ -51,7 +51,7 @@ export function CancelSaleButton({ saleId }: { saleId: string }) {
         <DialogHeader>
           <DialogTitle>Cancelar venda</DialogTitle>
           <DialogDescription>
-            Informe o motivo do cancelamento. O estoque de produtos será restaurado, os pagamentos ficam como estornados e os pontos de fidelidade são devolvidos ou retirados. Se a venda veio de um atendimento da Agenda, ele volta para "agendado" e deixa de contar como concluído nos relatórios.
+            Informe o motivo do cancelamento. O estoque de produtos será restaurado, os pagamentos ficam como estornados e os pontos de fidelidade são devolvidos ou retirados. Se a venda veio de um atendimento da Agenda, ele volta para &ldquo;agendado&rdquo; e deixa de contar como concluído nos relatórios.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} onReset={keepInput} className="flex flex-col gap-4">
