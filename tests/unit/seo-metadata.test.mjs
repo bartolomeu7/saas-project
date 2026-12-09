@@ -111,7 +111,7 @@ describe("S14 — noindex nas áreas privadas", () => {
   });
 
   it("login, cadastro e conta-excluída não são mais bloqueados no robots.txt (estratégia da Etapa 3: rastreável + noindex)", () => {
-    const list = (read("src/app/robots.ts").match(/disallow:\s*\[([^\]]*)\]/)?.[1] ?? "").match(/"([^"]+)"/g)?.map((x) => x.slice(1, -1)) ?? [];
+    const list = (read("src/app/robots.ts").match(/const PRIVATE_PATHS = \[([^\]]*)\]/)?.[1] ?? "").match(/"([^"]+)"/g)?.map((x) => x.slice(1, -1)) ?? [];
     assert.ok(list.length > 5, "lista de Disallow lida");
     for (const path of ["/login", "/register", "/conta-excluida"]) assert.ok(!list.includes(path), path);
   });
