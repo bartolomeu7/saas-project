@@ -197,6 +197,11 @@ function ServiceForm({ date, data, defaultStartsAt, defaultProfessionalId, onSuc
             return <option key={row.id} value={row.id} disabled={!able}>{row.display_name}{able ? "" : " (não faz este serviço)"}</option>;
           })}
         </NativeSelect>
+        <span className="text-xs text-muted-foreground">
+          {professionals.length
+            ? "Aqui aparecem as pessoas da Equipe com perfil de profissional. Funcionário cadastrado só no RH não entra na Agenda."
+            : "Nenhum profissional ativo. Cadastre em Equipe (a pessoa precisa de acesso ao sistema, e o plano precisa ter vaga) e marque os serviços que ela faz."}
+        </span>
       </label>
       <input type="hidden" name="items" value={extras.length ? JSON.stringify(extras) : ""} />
       <ItemsFields rows={extras} onChange={setExtras} catalog={catalog} professionalId={chosen} />

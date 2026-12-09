@@ -34,7 +34,7 @@ export function ProductTable({ products }: { products: ProductWithCategory[] }) 
             <TableHead className="hidden px-4 py-3 font-semibold sm:table-cell">Preço de venda</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold sm:table-cell">Estoque</TableHead>
             <TableHead className="px-4 py-3 font-semibold">Status</TableHead>
-            <TableHead className="hidden px-4 py-3 text-right font-semibold sm:table-cell">Ações</TableHead>
+            <TableHead className="hidden bg-secondary px-4 py-3 text-right font-semibold sm:sticky sm:right-0 sm:table-cell">Ações</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -103,7 +103,8 @@ export function ProductTable({ products }: { products: ProductWithCategory[] }) 
                 <TableCell className="px-4 py-3">
                   <ProductStatusBadge status={product.status} />
                 </TableCell>
-                <TableCell className="hidden px-4 py-3 sm:table-cell">
+                {/* fixa à direita: com a tabela mais larga que a tela, as ações não ficam escondidas atrás da rolagem */}
+                <TableCell className="hidden bg-card px-4 py-3 sm:sticky sm:right-0 sm:table-cell">
                   <div className="flex items-center justify-end gap-2">{actions}</div>
                 </TableCell>
               </TableRow>

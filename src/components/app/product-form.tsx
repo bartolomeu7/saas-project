@@ -80,8 +80,9 @@ export function ProductForm({
   const identificationEmphasis = segmentHints.emphasize === "barcode";
   const stockEmphasis = segmentHints.emphasize === "unit_stock";
 
+  // noValidate: as mensagens vêm do servidor, em português e dizendo como corrigir (ex.: "O preço de custo não pode ser negativo."), em vez do balão nativo do navegador.
   return (
-    <form action={formAction} onReset={keepInput} className="flex flex-col gap-6">
+    <form action={formAction} onReset={keepInput} noValidate className="flex flex-col gap-6">
       <FormMessage state={state} />
 
       <section className="flex flex-col gap-4">
@@ -217,7 +218,9 @@ export function ProductForm({
               <span className="text-xs text-muted-foreground">
                 {margin.percentage === null
                   ? "Defina o preço de venda para calcular %"
-                  : `${formatPercent(margin.percentage, 2)} sobre a venda`}
+                  : margin.value < 0
+                    ? `Custo maior que o preço de venda: margem negativa (${formatPercent(margin.percentage, 2)})`
+                    : `${formatPercent(margin.percentage, 2)} sobre a venda`}
               </span>
             </div>
           </div>
