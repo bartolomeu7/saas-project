@@ -14,7 +14,7 @@ import { FaqList, FinalCta, Heading, ModuleTabs, PricingGrid, PrimaryCta, module
 import { DIFFERENTIALS, FEATURES, HOW_IT_WORKS_STEPS, PROBLEMS, SEGMENTS, buildFaq } from "@/config/marketing";
 import { getPublicPlans } from "@/lib/billing/queries";
 import { DOUBTS, doubtPath } from "@/content/duvidas";
-import { faqFacts, toPricingView } from "@/lib/billing/pricing-display";
+import { faqFacts, offerInputs, toPricingView } from "@/lib/billing/pricing-display";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildStructuredData } from "@/lib/seo/structured-data";
 
@@ -34,17 +34,6 @@ export const metadata: Metadata = {
 };
 
 const AVAILABLE_FEATURE_NAMES = FEATURES.filter((feature) => feature.available).map((feature) => feature.name);
-
-// Dados estruturados (JSON-LD) só aqui: a home é a página de apresentação do produto. Sem `offers`,
-// avaliações nem dados da empresa pendentes (ver src/lib/seo/structured-data.ts).
-const STRUCTURED_DATA = buildStructuredData({
-  origin: siteConfig.url,
-  name: siteConfig.name,
-  description: SEO_DESCRIPTION,
-  logoPath: "/logo.png",
-  logoSize: 512,
-  featureNames: AVAILABLE_FEATURE_NAMES,
-});
 
 // Perguntas mais buscadas, com link direto da home.
 const HOME_DOUBT_SLUGS = [
@@ -79,13 +68,25 @@ export default async function HomePage() {
   const trialPlan = catalog.find((plan) => plan.kind === "trial");
   const trialLabel = trialPlan ? faqFacts(catalog).trialLabel : null;
   const faq = buildFaq(faqFacts(catalog));
+  // Dados estruturados (JSON-LD): ofertas do mesmo catálogo dos cartões e FAQ igual ao exibido. Sem avaliações nem dados
+  // da empresa pendentes (ver src/lib/seo/structured-data.ts).
+  const structuredData = buildStructuredData({
+    origin: siteConfig.url,
+    name: siteConfig.name,
+    description: SEO_DESCRIPTION,
+    logoPath: "/logo.png",
+    logoSize: 512,
+    featureNames: AVAILABLE_FEATURE_NAMES,
+    offers: offerInputs(catalog),
+    faq,
+  });
   const facts = [trialLabel ? "Teste grátis de " + trialLabel : null, "Pagamento por Pix", "Sem instalar nada"].filter(
     (fact): fact is string => Boolean(fact),
   );
 
   return (
     <MarketingShell>
-      <JsonLd data={STRUCTURED_DATA} />
+      <JsonLd data={structuredData} />
 
       {/* HERO — o que é, para quem, que problema resolve e qual a ação */}
       <section id="topo" className="site-hero" aria-labelledby="hero-title">

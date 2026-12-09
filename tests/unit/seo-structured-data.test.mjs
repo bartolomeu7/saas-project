@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { buildStructuredData, serializeJsonLd, structuredDataIds } from "../../src/lib/seo/structured-data.ts";
+import { buildFaqPageData, buildStructuredData, serializeJsonLd, structuredDataIds } from "../../src/lib/seo/structured-data.ts";
+import { buildFaq } from "../../src/config/marketing.ts";
+import { faqFacts, offerInputs } from "../../src/lib/billing/pricing-display.ts";
 
 /** SEO — Etapa 5: dados estruturados (JSON-LD). Funções puras e verificações do código-fonte. */
 const root = new URL("../../", import.meta.url);
@@ -132,19 +134,30 @@ describe("Onde o JSON-LD é usado (código-fonte)", () => {
 
   it("só a home e as páginas de dúvidas importam o componente JsonLd; ele não está no layout raiz, em páginas privadas, login ou cadastro", () => {
     const users = sourceFiles.filter((f) => /seo\/json-ld/.test(readFileSync(f, "utf8"))).map(rel);
-    assert.deepEqual(users, ["app/(public)/duvidas/[slug]/page.tsx", "app/(public)/page.tsx"]);
+    assert.deepEqual(users.sort(), ["app/(public)/duvidas/[slug]/page.tsx", "app/(public)/duvidas/page.tsx", "app/(public)/page.tsx"]);
     const scripts = sourceFiles.filter((f) => /<script type="application\/ld\+json" dangerouslySetInnerHTML/.test(readFileSync(f, "utf8"))).map(rel);
     assert.deepEqual(scripts, ["components/seo/json-ld.tsx"]);
   });
 
-  it("a home usa a origem validada, a mesma descrição da meta description e a lista de módulos disponíveis; sem offers", () => {
+  it("a home usa a origem validada, a mesma descrição da meta description e a lista de módulos disponíveis; ofertas e FAQ do mesmo catálogo", () => {
     const home = read("src/app/(public)/page.tsx");
     assert.match(home, /buildStructuredData\(\{[\s\S]*origin:\s*siteConfig\.url/);
     assert.match(home, /description:\s*SEO_DESCRIPTION/);
     assert.match(home, /featureNames:\s*AVAILABLE_FEATURE_NAMES/);
     assert.match(home, /logoPath:\s*"\/logo\.png"/);
-    assert.ok(!/offers|aggregateRating|sameAs/.test(home.replace(/\/\/.*$/gm, "")));
+    assert.match(home, /offers:\s*offerInputs\(catalog\)/);
+    assert.match(home, /\bfaq,\r?\n/);
+    assert.match(home, /<FaqList items=\{faq\} \/>/, "o FAQ do JSON-LD é a mesma lista exibida");
+    assert.ok(!/aggregateRating|review|sameAs/.test(home.replace(/\/\/.*$/gm, "")));
     assert.equal((home.match(/<JsonLd /g) ?? []).length, 1, "um único bloco");
+  });
+
+  it("/duvidas gera o FAQPage da mesma lista que exibe, com um único bloco", () => {
+    const page = read("src/app/(public)/duvidas/page.tsx");
+    assert.match(page, /const faq = buildFaq\(faqFacts\(catalog\)\)/);
+    assert.match(page, /buildFaqPageData\(\{ origin: siteConfig\.url, path: "\/duvidas", faq \}\)/);
+    assert.match(page, /<FaqList items=\{faq\} \/>/);
+    assert.equal((page.match(/<JsonLd /g) ?? []).length, 1);
   });
 
   it("o componente só serializa pelo serializador seguro", () => {
@@ -160,5 +173,85 @@ describe("Onde o JSON-LD é usado (código-fonte)", () => {
     assert.equal(w, h);
     assert.ok(w >= 112);
     assert.equal(w, 512);
+  });
+});
+
+describe("offers e FAQPage — só com dados do catálogo e das perguntas exibidas", () => {
+  const CATALOG = [
+    { name: "Teste Grátis", price: 0 },
+    { name: "Mensal", price: 89 },
+    { name: "Trimestral", price: 240 },
+    { name: "Anual", price: 899 },
+  ];
+  const faq = buildFaq({ trialLabel: "15 dias", extraUsers: 2 });
+  const graph = buildStructuredData({ ...INPUT, offers: CATALOG, faq });
+  const software = graph["@graph"].find((n) => n["@type"] === "SoftwareApplication");
+
+  it("uma Offer por plano com preço, moeda, nome e URL da página de preços (e nada mais)", () => {
+    assert.deepEqual(software.offers.map((o) => [o.name, o.price]), [["Teste Grátis", "0.00"], ["Mensal", "89.00"], ["Trimestral", "240.00"], ["Anual", "899.00"]]);
+    for (const offer of software.offers) {
+      assert.deepEqual(Object.keys(offer).sort(), ["@type", "name", "price", "priceCurrency", "url"]);
+      assert.equal(offer["@type"], "Offer");
+      assert.equal(offer.priceCurrency, "BRL");
+      assert.equal(offer.url, "https://primeges.com.br/precos");
+    }
+  });
+
+  it("sem avaliações, reviews nem dados da empresa, mesmo com ofertas e FAQ", () => {
+    const keys = allKeys(graph);
+    for (const key of ["aggregateRating", "review", "reviewCount", "ratingValue", "ratingCount", "sameAs", "contactPoint", "address", "telephone", "email", "legalName", "taxID", "potentialAction"]) {
+      assert.ok(!keys.has(key), "propriedade proibida: " + key);
+    }
+  });
+
+  it("sem catálogo (ou com preço inválido) não há `offers`: nunca um preço inventado", () => {
+    const none = buildStructuredData({ ...INPUT, offers: [] }) ["@graph"].find((n) => n["@type"] === "SoftwareApplication");
+    assert.ok(!("offers" in none));
+    const bad = buildStructuredData({ ...INPUT, offers: [{ name: "X", price: NaN }, { name: "Y", price: -1 }] })["@graph"].find((n) => n["@type"] === "SoftwareApplication");
+    assert.ok(!("offers" in bad));
+    assert.ok(!buildStructuredData({ ...INPUT, faq: [] })["@graph"].some((n) => n["@type"] === "FAQPage"));
+  });
+
+  it("o FAQPage da home é exatamente a lista de buildFaq (pergunta -> name, resposta -> text), na mesma ordem", () => {
+    const page = graph["@graph"].find((n) => n["@type"] === "FAQPage");
+    assert.equal(page["@id"], "https://primeges.com.br/#faq");
+    assert.equal(page.url, "https://primeges.com.br");
+    assert.equal(page.mainEntity.length, 13);
+    page.mainEntity.forEach((q, i) => {
+      assert.equal(q["@type"], "Question");
+      assert.equal(q.name, faq[i].question);
+      assert.equal(q.acceptedAnswer["@type"], "Answer");
+      assert.equal(q.acceptedAnswer.text, faq[i].answer);
+    });
+    assert.deepEqual(new Set(graph["@graph"].map((n) => n["@id"])).size, graph["@graph"].length, "@id únicos");
+  });
+
+  it("o texto do teste grátis no FAQ segue o catálogo (15 dias), não um número fixo", () => {
+    const answer = graph["@graph"].find((n) => n["@type"] === "FAQPage").mainEntity.find((q) => q.name === "Como funciona o teste grátis?").acceptedAnswer.text;
+    assert.match(answer, /tem 15 dias de acesso gratuito/);
+    const sem = buildFaq(faqFacts([]));
+    assert.ok(!sem.find((q) => q.question === "Como funciona o teste grátis?").answer.includes("dias"));
+  });
+
+  it("/duvidas: FAQPage próprio, com @id e url da página e as mesmas perguntas", () => {
+    const data = buildFaqPageData({ origin: "https://primeges.com.br/", path: "/duvidas", faq });
+    assert.equal(data["@graph"].length, 1);
+    const [page] = data["@graph"];
+    assert.equal(page["@type"], "FAQPage");
+    assert.equal(page["@id"], "https://primeges.com.br/duvidas#faq");
+    assert.equal(page.url, "https://primeges.com.br/duvidas");
+    assert.deepEqual(page.mainEntity, graph["@graph"].find((n) => n["@type"] === "FAQPage").mainEntity);
+  });
+
+  it("serializa com segurança e volta igual (nenhum < > & cru dentro do <script>)", () => {
+    const out = serializeJsonLd(graph);
+    assert.ok(!/[<>&]/.test(out));
+    assert.deepEqual(JSON.parse(out), graph);
+  });
+
+  it("a oferta usa o mesmo catálogo da página: filtro do PricingGrid e preço que o cartão formata", () => {
+    const row = (over) => ({ kind: "standard", price: 89, name: "Mensal", ...over });
+    const catalog = [row({ kind: "trial", price: 0, name: "Teste Grátis" }), row({}), row({ kind: "custom", price: null, name: "Sob medida" }), row({ kind: "lifetime", price: null, name: "Vitalício" }), row({ price: "240.00", name: "Trimestral" })];
+    assert.deepEqual(offerInputs(catalog), [{ name: "Teste Grátis", price: 0 }, { name: "Mensal", price: 89 }, { name: "Trimestral", price: 240 }]);
   });
 });
