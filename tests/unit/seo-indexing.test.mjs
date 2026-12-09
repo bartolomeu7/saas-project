@@ -144,7 +144,8 @@ describe("S06 — entradas do sitemap (buildSitemapEntries)", () => {
 
 describe("S07 — rastreamento: robots.txt coerente com as meta tags", () => {
   const robots = read("src/app/robots.ts");
-  const disallow = (robots.match(/disallow:\s*\[([^\]]*)\]/)?.[1] ?? "").match(/"([^"]+)"/g)?.map((s) => s.slice(1, -1)) ?? [];
+  const list = (name) => (robots.match(new RegExp(String.raw`const ${name} = \[([^\]]*)\]`))?.[1] ?? "").match(/"([^"]+)"/g)?.map((s) => s.slice(1, -1)) ?? [];
+  const disallow = list("PRIVATE_PATHS");
 
   it("áreas privadas, administração, onboarding, /conta e APIs continuam bloqueadas no robots.txt", () => {
     for (const rule of ["/app", "/app/*", "/admin", "/admin/*", "/onboarding", "/api/*"]) assert.ok(disallow.includes(rule), rule);
@@ -164,6 +165,14 @@ describe("S07 — rastreamento: robots.txt coerente com as meta tags", () => {
     for (const p of ["src/app/(public)/login/page.tsx", "src/app/(public)/register/page.tsx", "src/app/conta-excluida/page.tsx"]) {
       assert.match(read(p), /robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/, p);
     }
+  });
+
+  it("bots de IA: grupo próprio com os mesmos Disallow do grupo '*' (grupo próprio ignora o '*')", () => {
+    const bots = list("AI_BOTS");
+    for (const bot of ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Amazonbot"]) assert.ok(bots.includes(bot), bot);
+    assert.ok(disallow.length >= 11);
+    assert.match(robots, /\{ userAgent: "\*", allow: "\/", disallow: PRIVATE_PATHS \}/);
+    assert.match(robots, /\{ userAgent: AI_BOTS, allow: "\/", disallow: PRIVATE_PATHS \}/);
   });
 
   it("o robots.txt aponta para o sitemap na origem validada e não menciona localhost", () => {
