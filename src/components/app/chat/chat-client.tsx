@@ -22,8 +22,8 @@ const EXAMPLES = ["Agendar uma lavagem para o João amanhã às 14h", "Marcar po
 
 const ERRORS: Record<number, string> = {
   400: "Não entendi essa mensagem. Tente escrever de outro jeito.",
-  403: "O Chat AI não está ligado para a sua empresa.",
-  404: "O Chat AI ainda não está disponível.",
+  403: "O Assistente de agenda não está ligado para a sua empresa.",
+  404: "O Assistente de agenda ainda não está disponível.",
   409: "Não foi possível confirmar agora. Confira o resumo e tente de novo.",
   422: "Não consegui gravar. Nada foi alterado.",
   429: "O limite de mensagens de hoje foi atingido. Tente amanhã.",

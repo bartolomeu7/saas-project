@@ -9,5 +9,5 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <ModuleError error={error} reset={reset} moduleName="o Chat AI" moduleHref="/app/chat" />;
+  return <ModuleError error={error} reset={reset} moduleName="o Assistente de agenda" moduleHref="/app/chat" />;
 }

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Copy, Download, Pencil, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
+import { CheckCircle2, Copy, Download, Loader2, Pencil, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,6 +115,11 @@ export function QuoteActions({ id, status, transitions }: { id: string; status: 
           destructive
           onConfirm={remove}
         />
+      )}
+      {pending && (
+        <span role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 aria-hidden="true" className="size-4 animate-spin" /> Atualizando…
+        </span>
       )}
     </div>
   );

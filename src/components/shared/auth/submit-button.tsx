@@ -12,7 +12,7 @@ interface SubmitButtonProps extends ButtonProps {
   successLabel?: string;
   /**
    * Estado devolvido pela Server Action (useFormState). Quando traz
-   * `success`, o botão faz a transição Enviando… → ✓ Salvo. Erros nunca
+   * `success`, o botão faz a transição Enviando… → ✓ Salvo com sucesso. Erros nunca
    * são mascarados: em caso de `error` o botão volta ao rótulo normal e a
    * mensagem aparece no FormMessage/toast.
    */
@@ -26,7 +26,7 @@ interface SubmitButtonProps extends ButtonProps {
 export function SubmitButton({
   children,
   pendingLabel = "Enviando...",
-  successLabel = "Salvo",
+  successLabel = "Salvo com sucesso",
   state,
   disabled,
   ...props
