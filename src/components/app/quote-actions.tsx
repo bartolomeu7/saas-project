@@ -55,6 +55,9 @@ export function QuoteActions({ id, status, transitions }: { id: string; status: 
       <a href={`/api/orcamentos/${id}/pdf`} className={cn(buttonVariants({ variant: status === "draft" ? "outline" : "default" }))}>
         <Download aria-hidden="true" /> Baixar PDF
       </a>
+      {status === "draft" && !transitions.includes("sent") && (
+        <p className="w-full text-sm text-muted-foreground">Validade vencida: edite o orçamento e escolha uma nova data para poder enviar.</p>
+      )}
       {transitions.includes("sent") && (
         <Button type="button" disabled={pending} onClick={() => change("sent")}>
           <Send aria-hidden="true" /> Marcar como enviado

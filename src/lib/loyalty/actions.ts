@@ -81,7 +81,8 @@ export async function redeemLoyaltyPointsAction(
   });
 
   if (error) {
-    return { error: error.message || "Não foi possível usar os pontos de fidelidade." };
+    const message = error.message?.replace(/(\d+(?:\.\d+)?) por cento/, (_: string, n: string) => `${Number(n).toLocaleString("pt-BR")}%`);
+    return { error: message || "Não foi possível usar os pontos de fidelidade." };
   }
 
   const recalculated = await recalculateSaleTotals(supabase, saleId, current.company.id);
@@ -357,6 +358,9 @@ export async function createLoyaltyTierThresholdAction(
   if (!name) {
     return { error: "Informe o nome do nível." };
   }
+  if (name.length > 60) {
+    return { error: "O nome do nível pode ter no máximo 60 caracteres." };
+  }
 
   const minLifetimePoints = parseRequiredNumber(formData.get("minLifetimePoints"), {
     min: 0,
@@ -435,6 +439,9 @@ export async function updateLoyaltyTierThresholdAction(
   const name = normalizeTierName(formData.get("name"));
   if (!name) {
     return { error: "Informe o nome do nível." };
+  }
+  if (name.length > 60) {
+    return { error: "O nome do nível pode ter no máximo 60 caracteres." };
   }
 
   const minLifetimePoints = parseRequiredNumber(formData.get("minLifetimePoints"), {

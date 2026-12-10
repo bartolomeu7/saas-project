@@ -25,7 +25,7 @@ function friendly(error: { message: string; code?: string }, fallback: string): 
 
 export async function createQuoteAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const parsed = readQuoteForm(formData, todayDateSaoPaulo());
-  if ("error" in parsed) return { error: parsed.error, field: parsed.field };
+  if ("error" in parsed) return { error: parsed.error };
   const current = await getCurrentCompany();
   if (!current) return { error: "Nenhuma empresa encontrada." };
 
@@ -40,7 +40,7 @@ export async function createQuoteAction(_prev: ActionResult, formData: FormData)
 export async function updateQuoteAction(quoteId: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
   if (!UUID.test(quoteId)) return { error: "Orçamento não encontrado." };
   const parsed = readQuoteForm(formData, todayDateSaoPaulo());
-  if ("error" in parsed) return { error: parsed.error, field: parsed.field };
+  if ("error" in parsed) return { error: parsed.error };
   const current = await getCurrentCompany();
   if (!current) return { error: "Nenhuma empresa encontrada." };
 

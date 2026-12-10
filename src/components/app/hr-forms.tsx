@@ -137,6 +137,12 @@ export function AdjustmentForm({ employeeId, today, usualAmount }: { employeeId:
   const [kind, setKind] = useState("advance");
   const [amount, setAmount] = useState("");
   const highAdvance = kind === "advance" && (parseMoneyInput(amount) ?? 0) > usualAmount;
+  // Lançado: o valor sai do campo para um segundo clique não lançar de novo.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    if (state.success) setAmount("");
+  }
   return (
     <form action={formAction} onReset={keepInput} className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
       <input type="hidden" name="employeeId" value={employeeId} />
@@ -382,7 +388,7 @@ export function ScheduleVacationForm({
 }: {
   employeeId: string;
   /** Períodos aquisitivos que já terminaram (podem ter férias programadas). */
-  periods: { start: string; label: string; remaining: number; entitled: number; scheduled: number[]; minStart: string }[];
+  periods: { start: string; label: string; remaining: number; entitled: number; scheduled: number[]; minStart: string; concessiveEnd: string }[];
   minStart: string;
 }) {
   const [state, formAction] = useFormState(scheduleVacationAction, initialState);
@@ -392,7 +398,18 @@ export function ScheduleVacationForm({
   const [days, setDays] = useState(30);
   const period = periods.find((row) => row.start === periodStart) ?? firstWithRoom;
   // Mesma regra do banco, conferida enquanto a pessoa digita: ela vê o problema antes de enviar.
-  const localError = period ? validateVacationSplit({ entitled: period.entitled, existingDays: period.scheduled, days }) : null;
+  const localError = period && period.remaining > 0 ? validateVacationSplit({ entitled: period.entitled, existingDays: period.scheduled, days }) : null;
+  const [startOn, setStartOn] = useState("");
+  const late = Boolean(period && startOn > period.concessiveEnd);
+  // Depois de programar, sugere o saldo (senão os dias antigos acusam erro junto do aviso de sucesso).
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    if (state.success) {
+      setStartOn("");
+      if (period?.remaining) setDays(period.remaining);
+    }
+  }
   return (
     <form action={formAction} onReset={keepInput} className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
       <input type="hidden" name="employeeId" value={employeeId} />
@@ -407,7 +424,7 @@ export function ScheduleVacationForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="vac_start">Primeiro dia das férias</Label>
-        <Input id="vac_start" name="start_on" type="date" min={period?.minStart ?? minStart} required />
+        <Input id="vac_start" name="start_on" type="date" min={period?.minStart ?? minStart} onChange={(event) => setStartOn(event.target.value)} required />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="vac_days">Dias (5 a 30)</Label>
@@ -421,6 +438,11 @@ export function ScheduleVacationForm({
         <Label htmlFor="vac_notes">Observação</Label>
         <Input id="vac_notes" name="notes" maxLength={500} />
       </div>
+      {late && (
+        <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm sm:col-span-2" role="status">
+          Essa data passa do prazo para gozar este período. Férias fora do prazo podem ter de ser pagas em dobro — confira com seu contador.
+        </p>
+      )}
       {localError ? (
         <p className="text-sm text-destructive sm:col-span-2" role="alert">{localError}</p>
       ) : (
@@ -428,7 +450,7 @@ export function ScheduleVacationForm({
           Regras: até 3 períodos, nenhum com menos de 5 dias e um com pelo menos 14. Até 5 faltas = 30 dias; 6 a 14 = 24; 15 a 23 = 18; 24 a 32 = 12.
         </p>
       )}
-      <SubmitButton state={state} pendingLabel="Programando..." successLabel="Programado" disabled={Boolean(localError)} className="w-full sm:w-fit">Programar férias</SubmitButton>
+      <SubmitButton state={state} pendingLabel="Programando..." successLabel="Programado" disabled={Boolean(localError) || period?.remaining === 0} className="w-full sm:w-fit">Programar férias</SubmitButton>
     </form>
   );
 }

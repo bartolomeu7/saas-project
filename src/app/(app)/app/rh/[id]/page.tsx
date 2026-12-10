@@ -709,6 +709,7 @@ async function VacationTab({
               entitled: row.entitled,
               scheduled: vacations.filter((item) => item.acquisition_start === row.period.start).map((item) => item.days),
               minStart: addDays(row.period.end, 1),
+              concessiveEnd: row.period.concessiveEnd,
             }))}
           />
         </section>
