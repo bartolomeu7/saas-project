@@ -17,6 +17,7 @@ import type { TeamMember } from "@/types/team";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { FormField, fieldError } from "@/components/shared/form-field";
+import { ConfirmActionForm } from "@/components/app/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
@@ -216,7 +217,7 @@ export function ProfessionalServicesForm({
               onChange={(event) => setChecked((current) => ({ ...current, [service.id]: event.target.checked }))}
               className="mt-1"
             />
-            <span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               <span className="block font-medium">{service.name}</span>
               <span className="block text-xs text-muted-foreground">
                 {service.duration_minutes} min • R$ {Number(service.sale_price).toFixed(2).replace(".", ",")}
@@ -354,12 +355,17 @@ export function ProfessionalBlockForm({ professionalId }: { professionalId: stri
 }
 
 export function DeleteBlockForm({ blockId }: { blockId: string }) {
-  const [state, formAction] = useFormState(deleteProfessionalBlockAction, initialState);
   return (
-    <form action={formAction}>
-      <input type="hidden" name="blockId" value={blockId} />
-      <SubmitButton state={state} pendingLabel="Removendo..." variant="outline" className="w-auto">Remover</SubmitButton>
-      {state.error || state.success ? <div className="mt-2"><FormMessage state={state} /></div> : null}
-    </form>
+    <ConfirmActionForm
+      label="Remover"
+      title="Remover este bloqueio?"
+      description="O horário volta a ficar livre para agendamentos."
+      destructive
+      action={async () => {
+        const data = new FormData();
+        data.set("blockId", blockId);
+        return await deleteProfessionalBlockAction({}, data);
+      }}
+    />
   );
 }

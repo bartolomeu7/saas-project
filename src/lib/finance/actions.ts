@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/auth/actions";
+import { flash } from "@/lib/flash";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 import { FRACTION_OF_CENT_MESSAGE, hasFractionOfCent, isMoneyTooLarge, MONEY_TOO_LARGE_MESSAGE, parseMoneyInput } from "@/lib/parse-money";
@@ -140,6 +141,7 @@ export async function payAccountsPayableAction(
   revalidatePath("/app/financeiro");
   revalidatePath("/app/caixa");
   revalidatePath("/app/compras");
+  await flash("Pagamento registrado.");
   return { success: "Pagamento registrado." };
 }
 
@@ -154,6 +156,7 @@ export async function receiveSalePaymentAction(
 
   if (!saleId) return { error: "Recebível inválido." };
   if (isMoneyTooLarge(textValue(formData.get("amount")))) return { error: MONEY_TOO_LARGE_MESSAGE };
+  if (hasFractionOfCent(textValue(formData.get("amount")))) return { error: FRACTION_OF_CENT_MESSAGE };
   if (amount === null) return { error: "Informe o valor recebido." };
   if (!method) return { error: "Selecione a forma de recebimento." };
 
@@ -174,6 +177,7 @@ export async function receiveSalePaymentAction(
   revalidatePath("/app/financeiro");
   revalidatePath("/app/caixa");
   revalidatePath("/app/vendas");
+  await flash("Recebimento registrado.");
   return { success: "Recebimento registrado." };
 }
 
@@ -247,4 +251,5 @@ export async function cancelFinancialEntryAction(entryId: string): Promise<{ err
   revalidatePath("/app/caixa");
   revalidatePath("/app/relatorios");
   revalidatePath("/app");
+  await flash("Lançamento estornado.");
 }

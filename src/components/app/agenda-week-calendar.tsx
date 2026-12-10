@@ -246,7 +246,7 @@ export function AgendaWeekCalendar({
                   {selectedBlock.professional_name ?? "Profissional"} · {shortDateLabel(dayKeyOf(selectedBlock.starts_at))} {timeLabel(selectedBlock.starts_at)} até {shortDateLabel(dayKeyOf(selectedBlock.ends_at))} {timeLabel(selectedBlock.ends_at)}
                 </DialogDescription>
               </DialogHeader>
-              {selectedBlock.reason ? <p className="text-sm">{selectedBlock.reason}</p> : null}
+              {selectedBlock.reason ? <p className="text-sm [overflow-wrap:anywhere]">{selectedBlock.reason}</p> : null}
               {formData.canBlock ? <DeleteBlockForm blockId={selectedBlock.id} /> : null}
             </>
           ) : null}

@@ -275,7 +275,7 @@ export default async function FinancePage({
                 {entries.map((entry) => (
                   <TableRow key={entry.id} className="border-b last:border-0">
                     <TableCell className="p-3">{dateOnly(entry.occurred_on)}</TableCell>
-                    <TableCell className="p-3"><div>{entry.description}</div><div className="text-xs text-muted-foreground">{entry.category_id ? categoryNames.get(entry.category_id) ?? "Categorizado" : "Sem categoria"}</div></TableCell>
+                    <TableCell className="p-3"><div className="min-w-[10rem] max-w-md [overflow-wrap:anywhere]">{entry.description}</div><div className="text-xs text-muted-foreground">{entry.category_id ? categoryNames.get(entry.category_id) ?? "Categorizado" : "Sem categoria"}</div></TableCell>
                     <TableCell className="p-3">{directionLabels[entry.direction]}</TableCell>
                     <TableCell className={cn("p-3 text-right font-semibold", entry.direction === "income" ? "text-emerald-700 dark:text-emerald-500" : "text-rose-600 dark:text-rose-500")}>
                       {entry.direction === "expense" ? "−" : "+"}{money(Number(entry.amount))}
@@ -403,7 +403,7 @@ export default async function FinancePage({
               {entries.slice(0, 8).map((entry) => (
                 <TableRow key={entry.id} className="border-b last:border-0 hover:bg-muted/30">
                   <TableCell className="p-3">{dateOnly(entry.occurred_on)}</TableCell>
-                  <TableCell className="p-3">{entry.description}</TableCell>
+                  <TableCell className="p-3"><div className="min-w-[10rem] max-w-md [overflow-wrap:anywhere]">{entry.description}</div></TableCell>
                   <TableCell className="p-3">{entry.method ? paymentLabels[entry.method] ?? entry.method : "—"}</TableCell>
                   <TableCell className={cn("p-3 text-right font-semibold", entry.direction === "income" ? "text-emerald-700 dark:text-emerald-500" : "text-rose-600 dark:text-rose-500")}>
                     {entry.direction === "expense" ? "−" : "+"}{money(Number(entry.amount))}

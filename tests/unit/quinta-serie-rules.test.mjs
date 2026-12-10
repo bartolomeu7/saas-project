@@ -113,7 +113,7 @@ test("Financeiro: fração de centavo é recusada em vez de arredondada em silê
   for (const ok of ["10", "10,5", "10,50", "1.234,56", "0,01", "", "abc", null, undefined]) assert.equal(hasFractionOfCent(ok), false, String(ok));
   assert.match(FRACTION_OF_CENT_MESSAGE, /2 casas decimais/);
   const fin = readFileSync("src/lib/finance/actions.ts", "utf8");
-  assert.equal((fin.match(/hasFractionOfCent\(textValue\(formData\.get\("amount"\)\)\)/g) ?? []).length, 2);
+  assert.equal((fin.match(/hasFractionOfCent\(textValue\(formData\.get\("amount"\)\)\)/g) ?? []).length, 3); // lançamento, conta a pagar e recebimento de venda
 });
 
 test("Assinatura: cobrança recusa teste grátis e vitalício com mensagem própria; Equipe: bloqueio não duplica", () => {
