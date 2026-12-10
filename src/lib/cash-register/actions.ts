@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import type { ActionResult } from "@/lib/auth/actions";
+import { flash } from "@/lib/flash";
 import { isMoneyTooLarge, MONEY_TOO_LARGE_MESSAGE, parseMoneyInput } from "@/lib/parse-money";
 import { readText, tooLongMessage } from "@/lib/text-input";
 import type { CashMovementDirection } from "@/types/cash-register";
@@ -74,6 +75,7 @@ export async function openCashRegisterAction(
   }
 
   revalidatePath("/app/caixa");
+  await flash("Caixa aberto.");
   return { success: "Caixa aberto." };
 }
 
@@ -110,6 +112,7 @@ export async function closeCashRegisterAction(
   }
 
   revalidatePath("/app/caixa");
+  await flash("Caixa fechado.");
   return { success: "Caixa fechado." };
 }
 
