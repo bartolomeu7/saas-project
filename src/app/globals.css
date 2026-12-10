@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 @layer base {
+  /* nome longo sem espaços (serviço, cliente, produto) não estica a página */
+  h1, h2, h3 { overflow-wrap: anywhere; }
+
   /*
    * Tema CLARO (opcional, só na área logada: Configurações → Aparência). O padrão do produto segue sendo o escuro (.dark,
    * abaixo); estes valores só aparecem quando a pessoa escolhe "Claro" (ou "Automático" num aparelho claro) e o <html>
