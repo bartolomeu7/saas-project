@@ -102,7 +102,7 @@ test("as listas dizem de que tipo é cada pagamento", () => {
 test("o formulário de férias avisa antes de enviar (regra que estava só no banco)", () => {
   const forms = read("src/components/app/hr-forms.tsx");
   assert.ok(forms.includes("validateVacationSplit("), "usa a regra pura no navegador");
-  assert.ok(forms.includes("disabled={Boolean(localError)}"), "não deixa enviar o que o banco vai recusar");
+  assert.ok(forms.includes("disabled={Boolean(localError) || period?.remaining === 0}"), "não deixa enviar o que o banco vai recusar");
 });
 
 // ---- Rodada de testes reais (10/11/2026): guardas do RH e da Agenda ----

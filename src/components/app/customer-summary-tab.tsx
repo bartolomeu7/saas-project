@@ -5,26 +5,14 @@ import type { Customer } from "@/types/customer";
 import type { CustomerSalesStats, CustomerTopProduct } from "@/lib/sales/queries";
 import type { CustomerClassification } from "@/lib/customers/classification";
 import { formatDate } from "@/lib/format";
+import { upcomingBirthdays } from "@/lib/customers/birthdays";
+import { todayDateSaoPaulo } from "@/lib/timezone";
 import { formatQuantity } from "@/lib/products/stock-labels";
 
 const EMPTY_HINT = "Esse indicador estará disponível quando houver vendas registradas.";
 
 function formatMoney(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-/** Dias até o próximo aniversário (0 = hoje), ou null se não houver data cadastrada. */
-function daysUntilNextBirthday(birthDate: string | null, now = new Date()): number | null {
-  if (!birthDate) return null;
-  const birth = new Date(birthDate);
-  const next = new Date(now.getFullYear(), birth.getUTCMonth(), birth.getUTCDate());
-  next.setHours(0, 0, 0, 0);
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  if (next < today) {
-    next.setFullYear(next.getFullYear() + 1);
-  }
-  return Math.round((next.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
 }
 
 type TextFieldKey =
@@ -71,7 +59,8 @@ export function CustomerSummaryTab({
   topProducts: CustomerTopProduct[];
 }) {
   const hasSales = salesStats.purchaseCount > 0;
-  const daysToBirthday = daysUntilNextBirthday(customer.birth_date);
+  // Dias até o próximo aniversário (0 = hoje), contados no dia de São Paulo (o servidor roda em UTC).
+  const daysToBirthday = customer.birth_date ? (upcomingBirthdays([{ birth_date: customer.birth_date }], todayDateSaoPaulo(), 366)[0]?.daysUntil ?? null) : null;
 
   return (
     <div className="flex flex-col gap-8">
