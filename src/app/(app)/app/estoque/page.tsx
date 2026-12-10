@@ -159,8 +159,10 @@ export default async function StockPage({
                   return (
                     <tr key={p.id} className="border-t border-border">
                       <td className="px-4 py-2">
-                        <Link href={`/app/produtos/${p.id}`} className="font-medium hover:underline">{p.name}</Link>
-                        {p.sku && <span className="ml-2 text-xs text-muted-foreground">{p.sku}</span>}
+                        <span className="block min-w-[9rem] max-w-[22rem] [overflow-wrap:anywhere]">
+                          <Link href={`/app/produtos/${p.id}`} className="font-medium hover:underline">{p.name}</Link>
+                          {p.sku && <span className="ml-2 text-xs text-muted-foreground">{p.sku}</span>}
+                        </span>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.stock_quantity)}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.minimum_stock)}</td>
@@ -209,7 +211,7 @@ export default async function StockPage({
                   return (
                     <tr key={m.id} className="border-t border-border">
                       <td className="whitespace-nowrap px-4 py-2 text-muted-foreground">{formatDateTime(m.created_at)}</td>
-                      <td className="px-3 py-2"><Link href={`/app/produtos/${m.product_id}`} className="hover:underline">{m.product_name}</Link></td>
+                      <td className="px-3 py-2"><Link href={`/app/produtos/${m.product_id}`} className="block min-w-[9rem] max-w-[18rem] hover:underline [overflow-wrap:anywhere]">{m.product_name}</Link></td>
                       <td className="px-3 py-2">{stockSourceLabel(m.source)}</td>
                       <td className={cn("px-3 py-2 text-right font-medium tabular-nums", delta > 0 ? "text-emerald-700 dark:text-emerald-500" : delta < 0 ? "text-destructive" : "")}>{formatStockDelta(delta)}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-muted-foreground">{formatQuantity(m.stock_before)} → {formatQuantity(m.stock_after)}</td>

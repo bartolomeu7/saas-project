@@ -7,8 +7,9 @@ import { getCurrentCompany } from "@/lib/companies/queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { writeAuditLog } from "@/lib/audit/log";
 import type { ActionResult } from "@/lib/auth/actions";
+import { flash } from "@/lib/flash";
 import type { Json } from "@/types/supabase";
-import { cleanText, MAX_MONEY, MAX_QUANTITY } from "@/lib/validations/common";
+import { cleanText, MAX_MONEY, MAX_QUANTITY, unitFractionError } from "@/lib/validations/common";
 import { purchaseDatesError } from "@/lib/validations/purchase-dates";
 import { checkOrderItems } from "@/lib/validations/purchase-items";
 
@@ -77,6 +78,11 @@ export async function createPurchaseOrderAction(
   if (!current) return { error: "Nenhuma empresa encontrada." };
 
   const supabase = await createSessionClient();
+  const { data: units } = await supabase.from("products").select("id,unit").in("id", checked.items.map((item) => item.product_id));
+  for (const item of checked.items) {
+    const fraction = unitFractionError(units?.find((p) => p.id === item.product_id)?.unit ?? "", item.quantity);
+    if (fraction) return { error: fraction };
+  }
   const { data, error } = await supabase.rpc("create_purchase_order", {
     p_supplier_id: supplierId,
     p_items: checked.items,
@@ -106,6 +112,7 @@ export async function createPurchaseOrderAction(
   revalidatePath("/app");
   revalidatePath("/app/compras");
   revalidatePath("/app/estoque");
+  await flash("Pedido de compra criado.");
   redirect("/app/compras/" + data.id);
 }
 
@@ -125,6 +132,12 @@ export async function receivePurchaseOrderAction(
   if (!current) return { error: "Nenhuma empresa encontrada." };
 
   const supabase = await createSessionClient();
+  const { data: lines } = await supabase.from("purchase_order_items").select("id,products(unit)").eq("purchase_order_id", purchaseOrderId);
+  for (const raw of items as { purchase_order_item_id?: string; quantity?: unknown }[]) {
+    const line = lines?.find((l) => l.id === raw.purchase_order_item_id);
+    const fraction = unitFractionError((line?.products as { unit?: string } | null)?.unit ?? "", Number(raw.quantity ?? 0));
+    if (fraction) return { error: fraction };
+  }
   const { error } = await supabase.rpc("receive_purchase_order", {
     p_purchase_order_id: purchaseOrderId,
     p_items: items,
@@ -144,6 +157,7 @@ export async function receivePurchaseOrderAction(
   revalidatePath("/app/compras/" + purchaseOrderId);
   revalidatePath("/app/estoque");
   revalidatePath("/app/produtos");
+  await flash("Recebimento registrado.");
   redirect("/app/compras/" + purchaseOrderId);
 }
 
@@ -169,6 +183,7 @@ export async function cancelPurchaseOrderAction(
 
   revalidatePath("/app/compras");
   revalidatePath("/app/compras/" + purchaseOrderId);
+  await flash("Pedido cancelado.");
   redirect("/app/compras/" + purchaseOrderId);
 }
 
@@ -193,5 +208,6 @@ export async function cancelPurchaseReceiptAction(
   revalidatePath("/app/compras/" + purchaseOrderId);
   revalidatePath("/app/estoque");
   revalidatePath("/app/produtos");
+  await flash("Recebimento estornado.");
   redirect("/app/compras/" + purchaseOrderId);
 }

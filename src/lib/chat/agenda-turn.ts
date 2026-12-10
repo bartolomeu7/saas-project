@@ -282,6 +282,10 @@ async function routeOutsideAgendar(text: string, catalog: AgendaCatalog, clock: 
       return { texts: [r.text], consult: r.memory };
     }
   }
+  // "o que tenho na agenda dia 14/12?" e "agenda do dia 14/12" perguntam; o substantivo "agenda" não é pedido para agendar
+  const asksDay = (/^(o que|que|quem|quais|quantos?)\b/.test(t) && /\b(agenda|agendamentos?|compromissos?|atendimentos?|atendo|atender)\b/.test(t))
+    || /^(ver |qual (e )?)?(a )?(minha )?agenda (d[eo] |no |para )?(hoje|amanha|((segunda|terca|quarta|quinta|sexta)(-feira| feira)?|sabado|domingo)|dia \d{1,2}(\/\d{1,2}(\/\d{2,4})?)?|\d{1,2}\/\d{1,2}(\/\d{2,4})?)$/.test(t);
+  if (asksDay) return { texts: [await consultDay(text, clock, ports)] };
   if (!strict && (/\b(o que|que|quais|quantos|quanto)\b.*\b(agendamentos?|agenda|compromissos?|atendimentos?|clientes)\b/.test(t) || /\b(minha agenda|agenda d[eo] (hoje|amanha))\b/.test(t) || /\b(o que|que) (eu )?(tenho|temos)\b/.test(t))) return { texts: [await consultDay(text, clock, ports)] };
   if (!strict) {
     const answer = answerCatalogQuestion(t, text, catalog);
@@ -442,7 +446,7 @@ export async function runAgendarTurn(input: TurnInput, ports: AgendarPorts): Pro
   const asked2 = state.asked;
   const answering2 = (f: AgendarField) => asked2.includes(f) || answering(f);
 
-  if (/\b(voltar|desfazer|volta)\b/.test(t0) && t0.split(" ").length <= 3 && state.started) {
+  if (!edit && /\b(voltar|desfazer|volta|corrigir)\b/.test(t0) && t0.split(" ").length <= 3 && state.started) {
     messages.push({ kind: "notice", text: 'O que você quer mudar? Diga, por exemplo, "outro horário", "mudar o cliente" ou "cancelar".' });
   }
 

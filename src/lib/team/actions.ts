@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo } from "@/lib/timezone";
 import type { ActionResult } from "@/lib/auth/actions";
+import { flash } from "@/lib/flash";
 import type { Database } from "@/types/supabase";
 import { cleanText } from "@/lib/validations/common";
 import {
@@ -271,5 +272,6 @@ export async function deleteProfessionalBlockAction(
 
   revalidatePath("/app/equipe");
   revalidatePath("/app/agenda");
+  await flash("Bloqueio removido.");
   return { success: "Bloqueio removido." };
 }

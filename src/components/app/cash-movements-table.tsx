@@ -72,7 +72,7 @@ export function CashMovementsTable({ movements }: { movements: CashMovementWithN
               </TableCell>
               <TableCell className="px-4 py-3 font-medium text-foreground">{formatMoney(Number(movement.amount))}</TableCell>
               <TableCell className="hidden px-4 py-3 text-muted-foreground md:table-cell">{SALE_PAYMENT_METHOD_LABELS[movement.method]}</TableCell>
-              <TableCell className="px-4 py-3 text-muted-foreground">{movement.description}</TableCell>
+              <TableCell className="px-4 py-3 text-muted-foreground"><span className="block min-w-[10rem] max-w-md [overflow-wrap:anywhere]">{movement.description}</span></TableCell>
               <TableCell className="hidden px-4 py-3 lg:table-cell">
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <OriginIcon origin={cashMovementOrigin(movement)} /> {cashMovementOrigin(movement)}

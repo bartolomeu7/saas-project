@@ -3,6 +3,7 @@ import "server-only";
 import type { createSessionClient } from "@/lib/supabase/server";
 import { parseLocalDateTimeSaoPaulo } from "@/lib/timezone";
 import type { ItemPayload } from "@/lib/agenda/items";
+import { agendaPeriodMessage, outOfAgendaPeriod } from "@/lib/agenda/period";
 import type { Json } from "@/types/supabase";
 
 /**
@@ -52,6 +53,8 @@ export async function createAppointmentCore(supabase: SessionClient, input: Crea
   if (!input.serviceId || !input.startsAtLocal) return { error: "Informe serviço e horário." };
   const startsAt = parseLocalDateTimeSaoPaulo(input.startsAtLocal);
   if (!startsAt) return { error: "Horário inválido." };
+  const year = new Date().getFullYear();
+  if (outOfAgendaPeriod(Number(input.startsAtLocal.slice(0, 4)), year)) return { error: agendaPeriodMessage(year) };
 
   const offDay = await offDayError(supabase, input.professionalId, input.startsAtLocal);
   if (offDay) return { error: offDay };
