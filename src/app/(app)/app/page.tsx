@@ -118,6 +118,11 @@ export default async function DashboardPage() {
 
   const saleHints = getSaleSegmentHints(company.business_type);
   const niche = getNicheProfile(company.niche);
+  const off = new Set(company.disabled_modules ?? []);
+  const hasProducts = !off.has("produtos");
+  const hasServices = !off.has("servicos");
+  const lowStock = hasProducts ? productStats.lowStock : 0;
+  const outOfStock = hasProducts ? productStats.outOfStock : 0;
   const greeting = firstName(profile?.full_name) ? `Olá, ${firstName(profile?.full_name)}.` : "Olá.";
   const completedSetup = [
     customerStats.total > 0,
@@ -128,7 +133,7 @@ export default async function DashboardPage() {
   const setupDone = completedSetup === 3;
 
   const attentionCount =
-    productStats.lowStock + productStats.outOfStock + (customerStats.total === 0 ? 1 : 0);
+    lowStock + outOfStock + (customerStats.total === 0 ? 1 : 0);
 
   return (
     <div className="prime-dashboard mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -148,11 +153,11 @@ export default async function DashboardPage() {
         </div>
         {/* Atalhos no topo (antes ficavam num painel solto no meio da página). */}
         <div className="prime-dashboard-actions" aria-label="Atalhos">
-          <QuickActions businessType={company.business_type} order={niche.shortcut_order} />
+          <QuickActions businessType={company.business_type} order={niche.shortcut_order} disabled={company.disabled_modules} />
         </div>
       </section>
 
-      <NicheModules profile={niche} role={current.role} />
+      <NicheModules profile={niche} role={current.role} disabled={company.disabled_modules} />
 
       <section aria-labelledby="dashboard-kpis">
         <div className="mb-3 flex items-center justify-between">
@@ -205,14 +210,14 @@ export default async function DashboardPage() {
           </div>
 
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {productStats.outOfStock > 0 && (
+            {outOfStock > 0 && (
               <Link href="/app/produtos?stock=out" className="prime-attention-item">
                 <span className="prime-attention-icon prime-attention-danger"><Package className="h-4 w-4" /></span>
                 <span><strong>{productStats.outOfStock} produto(s) sem estoque</strong><small>Revisar estoque</small></span>
                 <ArrowRight className="ml-auto h-4 w-4" />
               </Link>
             )}
-            {productStats.lowStock > 0 && (
+            {lowStock > 0 && (
               <Link href="/app/produtos?stock=low" className="prime-attention-item">
                 <span className="prime-attention-icon"><Package className="h-4 w-4" /></span>
                 <span><strong>{productStats.lowStock} produto(s) com estoque baixo</strong><small>Ver produtos</small></span>
@@ -226,7 +231,7 @@ export default async function DashboardPage() {
                 <ArrowRight className="ml-auto h-4 w-4" />
               </Link>
             )}
-            {productStats.outOfStock === 0 && productStats.lowStock === 0 && customerStats.total > 0 && (
+            {outOfStock === 0 && lowStock === 0 && customerStats.total > 0 && (
               <div className="prime-attention-empty sm:col-span-2">
                 <CheckCircle2 className="h-5 w-5 text-success" />
                 <span><strong>Nenhum alerta operacional</strong><small>Não encontramos estoque crítico ou ausência de clientes.</small></span>
@@ -249,7 +254,9 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-3 space-y-1">
             <ProgressStep done={customerStats.total > 0} label="Cadastrar cliente" href="/app/clientes/novo" />
-            <ProgressStep done={productStats.total > 0 || serviceStats.total > 0} label="Cadastrar produto ou serviço" href={productStats.total > 0 ? "/app/produtos" : "/app/servicos"} />
+            {hasProducts || hasServices ? (
+              <ProgressStep done={productStats.total > 0 || serviceStats.total > 0} label="Cadastrar produto ou serviço" href={hasProducts && (productStats.total > 0 || !hasServices) ? "/app/produtos" : "/app/servicos"} />
+            ) : null}
             <ProgressStep done={saleStats.completedCount > 0} label={saleHints.newSaleLabel} href="/app/vendas/nova" />
           </div>
         </div>
@@ -305,8 +312,8 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="mt-4 space-y-2">
-            <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>Produtos ativos</span><strong>{productStats.active}</strong></Link>
-            <Link href="/app/servicos?status=active" className="prime-health-row"><Wrench className="h-4 w-4" /><span>Serviços ativos</span><strong>{serviceStats.active}</strong></Link>
+            {hasProducts ? <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>Produtos ativos</span><strong>{productStats.active}</strong></Link> : null}
+            {hasServices ? <Link href="/app/servicos?status=active" className="prime-health-row"><Wrench className="h-4 w-4" /><span>Serviços ativos</span><strong>{serviceStats.active}</strong></Link> : null}
             <Link href="/app/clientes?status=active" className="prime-health-row"><Users className="h-4 w-4" /><span>Clientes ativos</span><strong>{customerStats.active}</strong></Link>
           </div>
         </div>

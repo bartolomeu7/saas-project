@@ -9,7 +9,8 @@ import { QuoteStyleForm } from "@/components/settings/quote-style-form";
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Badge } from "@/components/ui/badge";
-import { getNicheProfile } from "@/config/niches";
+import { defaultModules, getNicheProfile, OPTIONAL_MODULES } from "@/config/niches";
+import { CompanyModulesForm } from "@/components/settings/company-modules-form";
 import { getCompanyLogoMeta, getCurrentCompany, getQuoteDefaults, getQuoteStyle } from "@/lib/companies/queries";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
 
@@ -39,12 +40,24 @@ export default async function CompanySettingsPage() {
       <SettingsSection
         id="empresa-ramo"
         title="Tipo de empresa e ramo"
-        description="Ajusta o texto e os atalhos do painel. Nenhum módulo é escondido."
+        description="Ajusta o texto e os atalhos do painel e a sugestão de módulos."
       >
         <CompanyNicheForm
           regime={company.business_regime ?? "nao_informado"}
           niche={getNicheProfile(company.niche).slug}
           nicheCustom={company.niche_custom ?? ""}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        id="empresa-modulos"
+        title="Módulos"
+        description="Desligar um módulo só o tira do menu, da busca e do painel. Nada é apagado."
+      >
+        <CompanyModulesForm
+          essential={getNicheProfile(company.niche).recommended_modules}
+          enabled={OPTIONAL_MODULES.map((module) => module.id).filter((id) => !company.disabled_modules?.includes(id))}
+          suggested={defaultModules(getNicheProfile(company.niche))}
         />
       </SettingsSection>
 

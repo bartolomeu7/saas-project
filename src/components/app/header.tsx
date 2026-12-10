@@ -86,7 +86,7 @@ export function Header({ company, role }: { company: Company; role: CompanyRole 
         </div>
 
         <div className="flex items-center gap-1.5">
-          <CommandMenu businessType={company.business_type} role={role} />
+          <CommandMenu businessType={company.business_type} role={role} disabledModules={company.disabled_modules} />
           <NotificationButton />
         </div>
       </div>

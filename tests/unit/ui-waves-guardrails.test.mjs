@@ -162,7 +162,7 @@ describe("Onda D1 — casca da área logada: só apresentação", () => {
 
   it("mantém navegação por grupos, estado ativo acessível e menu do usuário", () => {
     // O menu passa pela matriz de permissões (lib/permissions/matrix.ts): cada papel vê só os módulos que pode usar.
-    assert.match(sidebar, /visibleNavGroups\(role\)\.map/);
+    assert.match(sidebar, /visibleNavGroups\(role, disabledModules\)\.map/);
     assert.match(sidebar, /aria-current=\{isActive \? "page" : undefined\}/);
     assert.match(sidebar, /<UserMenu/);
     assert.match(sidebar, /aria-label="Navegação principal"/);

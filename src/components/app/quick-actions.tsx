@@ -65,9 +65,10 @@ function QuickActionButton({ action }: { action: QuickAction }) {
   );
 }
 
-export function QuickActions({ businessType, order = [] }: { businessType: BusinessType; order?: string[] }) {
+export function QuickActions({ businessType, order = [], disabled = [] }: { businessType: BusinessType; order?: string[]; disabled?: string[] }) {
   // Ordem do ramo da empresa; o módulo é o trecho depois de /app/.
-  const actions = sortByShortcuts(buildActions(businessType), (action) => action.href.split("/")[2] ?? "", order);
+  const moduleOf = (action: QuickAction) => action.href.split("/")[2] ?? "";
+  const actions = sortByShortcuts(buildActions(businessType).filter((action) => !disabled.includes(moduleOf(action))), moduleOf, order);
   return (
     <div className="flex flex-wrap gap-3">
       {actions.map((action) => (

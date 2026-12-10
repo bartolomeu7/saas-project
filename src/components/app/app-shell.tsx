@@ -44,7 +44,7 @@ export function AppShell({
         >
           Pular para o conteúdo
         </a>
-        <AppSidebar userName={userName} userEmail={userEmail} role={role} />
+        <AppSidebar userName={userName} userEmail={userEmail} role={role} disabledModules={company.disabled_modules} />
         {/* SidebarInset já renderiza o landmark <main>; o alvo do skip link é um <div>. */}
         <SidebarInset className="prime-app-main min-w-0 bg-background">
           {banner}

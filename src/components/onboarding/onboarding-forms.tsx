@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useFormState } from "react-dom";
 import { BUSINESS_REGIMES, GENERIC_NICHE, NICHES } from "@/config/niches";
 import type { ActionResult } from "@/lib/auth/actions";
-import { finishOnboardingAction, saveBusinessRegimeAction } from "@/lib/companies/niche-actions";
+import { finishOnboardingAction, saveBusinessRegimeAction, saveNicheAction } from "@/lib/companies/niche-actions";
+import { ModulePicker } from "@/components/shared/module-picker";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { Input } from "@/components/ui/input";
@@ -54,7 +55,7 @@ export function BusinessRegimeForm({ current }: { current: string }) {
 }
 
 export function NicheForm({ current }: { current: string | null }) {
-  const [state, formAction] = useFormState(finishOnboardingAction, initialState);
+  const [state, formAction] = useFormState(saveNicheAction, initialState);
   const keepInput = useKeepInputOnError(state);
   const [selected, setSelected] = useState(current);
   const [search, setSearch] = useState("");
@@ -97,8 +98,24 @@ export function NicheForm({ current }: { current: string | null }) {
         </label>
       ) : null}
       <FormMessage state={state} />
-      <SubmitButton state={state} pendingLabel="Salvando...">Finalizar e entrar</SubmitButton>
+      <SubmitButton state={state} pendingLabel="Salvando...">Continuar</SubmitButton>
       <Link href="/onboarding/tipo-empresa" className="text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
+        Voltar
+      </Link>
+    </form>
+  );
+}
+
+export function ModulesForm({ essential, enabled }: { essential: string[]; enabled: string[] }) {
+  const [state, formAction] = useFormState(finishOnboardingAction, initialState);
+  const keepInput = useKeepInputOnError(state);
+
+  return (
+    <form action={formAction} onReset={keepInput} className="grid gap-4">
+      <ModulePicker essential={essential} enabled={enabled} />
+      <FormMessage state={state} />
+      <SubmitButton state={state} pendingLabel="Salvando...">Finalizar e entrar</SubmitButton>
+      <Link href="/onboarding/ramo" className="text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
         Voltar
       </Link>
     </form>
