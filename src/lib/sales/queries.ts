@@ -4,6 +4,7 @@ import { cache } from "react";
 import { buildDailySeries, type DailyPoint } from "@/lib/sales/daily-series";
 import { createSessionClient } from "@/lib/supabase/server";
 import { buildSearchOr } from "@/lib/search/pattern";
+import { saleCodeFilter } from "@/lib/sales/code";
 import {
   startOfDaySaoPaulo,
   endOfDaySaoPaulo,
@@ -177,6 +178,8 @@ export async function listSales(params: ListSalesParams): Promise<ListSalesResul
   }
   if (paymentStatus !== "all") {
     query = query.eq("payment_status", paymentStatus);
+    // venda cancelada não é "a receber" nem "paga"
+    if (status === "all") query = query.neq("status", "cancelled");
   }
   if (from) {
     query = query.gte(dateField, from);
@@ -192,6 +195,8 @@ export async function listSales(params: ListSalesParams): Promise<ListSalesResul
     if (UUID_RE.test(trimmedSearch)) {
       orParts.push(`id.eq.${trimmedSearch}`);
     }
+    const byCode = saleCodeFilter(trimmedSearch);
+    if (byCode) orParts.push(byCode);
 
     const customerFilter = buildSearchOr(trimmedSearch, ["name"]);
     if (customerFilter) {

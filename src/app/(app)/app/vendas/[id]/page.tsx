@@ -152,12 +152,13 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
             />
           )}
 
-          {sale.status !== "cancelled" && !isCourtesy && (
+          {/* venda cancelada mantém os pagamentos (estornados) à vista, sem formulário */}
+          {!isCourtesy && (sale.status !== "cancelled" || sale.payments.length > 0) && (
             <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="mb-4 text-sm font-semibold text-foreground">Pagamento</h2>
               <div className="flex flex-col gap-4">
                 <SalePaymentList payments={sale.payments} removableFrom={isDraft && canManage ? sale.id : undefined} />
-                <SalePaymentForm saleId={sale.id} />
+                {sale.status !== "cancelled" && <SalePaymentForm saleId={sale.id} />}
               </div>
             </div>
           )}
@@ -169,10 +170,11 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                 Ao concluir, o estoque dos produtos é baixado e a venda não pode mais ser
                 editada — apenas cancelada.
               </p>
-              <CompleteSaleButton saleId={sale.id} />
+              {/* key: qualquer mudança na venda limpa o aviso da tentativa anterior */}
+              <CompleteSaleButton key={sale.updated_at} saleId={sale.id} />
               {canCourtesy && (
                 <div className="mt-4">
-                  <CourtesySaleForm saleId={sale.id} />
+                  <CourtesySaleForm key={sale.updated_at} saleId={sale.id} />
                 </div>
               )}
               {canManage && (

@@ -162,7 +162,9 @@ export function ServiceForm({
               <span className="text-xs text-muted-foreground">
                 {margin.percentage === null
                   ? "Defina o preço de venda para calcular %"
-                  : `${formatPercent(margin.percentage, 2)} sobre a venda`}
+                  : margin.value < 0
+                    ? `Custo maior que o preço de venda: margem negativa (${formatPercent(margin.percentage, 2)})`
+                    : `${formatPercent(margin.percentage, 2)} sobre a venda`}
               </span>
             </div>
           </div>

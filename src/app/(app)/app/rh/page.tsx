@@ -147,6 +147,7 @@ export default async function HrPage({ searchParams: searchParamsPromise }: { se
                 <input
                   name="q"
                   type="search"
+                  key={searchParams?.q ?? ""}
                   defaultValue={searchParams?.q ?? ""}
                   aria-label="Buscar funcionários"
                   placeholder="Buscar funcionário..."

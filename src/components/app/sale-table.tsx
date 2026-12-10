@@ -79,11 +79,11 @@ export function SaleTable({
                     <div className="min-w-0">
                       <Link
                         href={`/app/vendas/${sale.id}`}
-                        className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                        className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {saleNumber(sale.id)}
                       </Link>
-                      <span className="block truncate text-xs text-muted-foreground md:hidden">
+                      <span className="block max-w-[11rem] truncate sm:max-w-[18rem] text-xs text-muted-foreground md:hidden">
                         {sale.customer_name ?? "Sem cliente"} · {formatDate(sale.sold_at)}
                       </span>
                       <div className="mt-2 flex flex-wrap items-center gap-2 sm:hidden">{actions}</div>
@@ -101,7 +101,7 @@ export function SaleTable({
                 </TableCell>
                 <TableCell className="px-4 py-3 font-medium text-foreground">{formatMoney(sale.total_amount)}</TableCell>
                 <TableCell className="hidden px-4 py-3 lg:table-cell">
-                  {sale.courtesy_reason ? <span className="text-muted-foreground">—</span> : <SalePaymentStatusBadge status={sale.payment_status} />}
+                  {sale.status === "cancelled" || sale.courtesy_reason ? <span className="text-muted-foreground">—</span> : <SalePaymentStatusBadge status={sale.payment_status} />}
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <SaleStatusBadge status={sale.status} />

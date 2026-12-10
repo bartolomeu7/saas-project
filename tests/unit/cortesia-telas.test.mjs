@@ -27,7 +27,7 @@ describe("cortesia nas telas", () => {
 
   it("venda de cortesia não mostra pagamento e pode ser cancelada", () => {
     const page = src("app/(app)/app/vendas/[id]/page.tsx");
-    assert.match(page, /sale\.status !== "cancelled" && !isCourtesy && \(/);
+    assert.match(page, /!isCourtesy && \(sale\.status !== "cancelled" \|\| sale\.payments\.length > 0\) && \(/);
     assert.match(page, /\(isCompleted \|\| isCourtesy\) && canManage/);
   });
 

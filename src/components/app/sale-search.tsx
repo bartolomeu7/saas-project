@@ -1,39 +1,12 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useSearchBox } from "@/components/app/use-search-box";
 
-/** Busca por cliente ou ID exato da venda. Mesmo padrão de debounce das demais buscas do app. */
+/** Busca por cliente ou código da venda. */
 export function SaleSearch() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [value, setValue] = useState(searchParams.get("q") ?? "");
-  const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    // nada digitado de novo: não recarrega a lista ao abrir a página (e não perde a página atual)
-    if (value === (searchParams.get("q") ?? "")) return;
-    const timeout = setTimeout(() => {
-      const params = new URLSearchParams(searchParams.toString());
-
-      if (value) {
-        params.set("q", value);
-      } else {
-        params.delete("q");
-      }
-      params.delete("page");
-
-      startTransition(() => {
-        router.push(`${pathname}?${params.toString()}`);
-      });
-    }, 250);
-
-    return () => clearTimeout(timeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  const { value, setValue, isPending } = useSearchBox();
 
   return (
     <div className="flex items-center gap-2 sm:min-w-[320px]">
@@ -44,7 +17,7 @@ export function SaleSearch() {
         />
         <Input
           type="search"
-          aria-label="Buscar vendas por cliente ou ID da venda"
+          aria-label="Buscar vendas por cliente ou código da venda"
           placeholder="Buscar venda..."
           value={value}
           onChange={(event) => setValue(event.target.value)}

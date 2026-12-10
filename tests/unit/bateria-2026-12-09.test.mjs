@@ -81,8 +81,9 @@ test("item 7 (orçamento): erro no desconto geral não apaga os totais dos itens
 
 test("item 8 (busca): abrir a lista não dispara recarga nem perde a página", () => {
   for (const name of ["customer", "product", "sale", "service"]) {
-    assert.match(read(`src/components/app/${name}-search.tsx`), /if \(value === \(searchParams\.get\("q"\) \?\? ""\)\) return;/);
+    assert.match(read(`src/components/app/${name}-search.tsx`), /useSearchBox\(\)/);
   }
+  assert.match(read("src/components/app/use-search-box.ts"), /if \(value === sent\) return;/);
 });
 
 test("item 9 (nomes): o menu usa o mesmo nome do site e o botão salvo se lê como situação", () => {

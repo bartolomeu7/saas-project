@@ -69,7 +69,8 @@ export function ServiceTable({ services }: { services: ServiceWithCategory[] }) 
                     <div className="min-w-0">
                       <Link
                         href={`/app/servicos/${service.id}`}
-                        className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                        title={service.name}
+                        className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {service.name}
                       </Link>

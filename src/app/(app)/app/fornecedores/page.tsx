@@ -69,6 +69,7 @@ export default async function SuppliersPage({
                 <input
                   name="q"
                   type="search"
+                  key={searchParams?.q ?? ""}
                   defaultValue={searchParams?.q ?? ""}
                   aria-label="Buscar fornecedores"
                   placeholder="Nome, documento, telefone ou e-mail..."
@@ -116,12 +117,13 @@ export default async function SuppliersPage({
                             <ListAvatar>{s.name.trim().slice(0, 1).toUpperCase()}</ListAvatar>
                             <div className="min-w-0">
                               <Link
-                                className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                                title={s.name}
+                                className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline"
                                 href={`/app/fornecedores/${s.id}`}
                               >
                                 {s.name}
                               </Link>
-                              <span className="block truncate text-xs text-muted-foreground">
+                              <span className="block max-w-[11rem] truncate sm:max-w-[18rem] text-xs text-muted-foreground">
                                 {s.legal_name || s.phone || s.email || ""}
                               </span>
                             </div>

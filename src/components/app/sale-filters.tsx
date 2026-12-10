@@ -106,8 +106,9 @@ export function SaleFilters() {
 
       {period === "custom" && (
         <form method="get" className="flex flex-wrap items-end gap-3">
+          {/* period fora daqui: repetido na URL ele chega como lista e o filtro era ignorado */}
           {Array.from(searchParams.entries())
-            .filter(([key]) => !["from", "to", "page"].includes(key))
+            .filter(([key]) => !["from", "to", "page", "period"].includes(key))
             .map(([key, value]) => (
               <input key={key} type="hidden" name={key} value={value} />
             ))}

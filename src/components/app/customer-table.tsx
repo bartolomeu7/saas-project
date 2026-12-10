@@ -40,11 +40,12 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
                   <div className="min-w-0">
                     <Link
                       href={`/app/clientes/${customer.id}`}
-                      className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                      title={customer.name}
+                      className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline"
                     >
                       {customer.name}
                     </Link>
-                    <span className="block truncate text-xs text-muted-foreground lg:hidden">
+                    <span className="block max-w-[11rem] truncate sm:max-w-[18rem] text-xs text-muted-foreground lg:hidden">
                       {customer.phone ?? customer.email ?? "Sem contato"}
                     </span>
                     <div className="mt-2 flex flex-wrap items-center gap-2 sm:hidden">

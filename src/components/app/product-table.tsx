@@ -71,7 +71,8 @@ export function ProductTable({ products }: { products: ProductWithCategory[] }) 
                     <div className="min-w-0">
                       <Link
                         href={`/app/produtos/${product.id}`}
-                        className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                        title={product.name}
+                        className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {product.name}
                       </Link>

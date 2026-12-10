@@ -209,12 +209,15 @@ describe("Onda E (piloto Clientes): visual novo, mesma funcionalidade", () => {
   });
 
   it("busca e filtros continuam guiados pela URL (?q, ?status) e resetam a página", () => {
-    for (const source of [filters, search]) {
+    // a parte que mexe na URL é comum às quatro buscas
+    const hook = read("src/components/app/use-search-box.ts");
+    for (const source of [filters, hook]) {
       assert.match(source, /params\.delete\("page"\)/);
       assert.match(source, /router\.push\(/);
     }
     assert.match(filters, /params\.set\("status", value\)/);
-    assert.match(search, /params\.set\("q", value\)/);
+    assert.match(search, /useSearchBox\(\)/);
+    assert.match(hook, /params\.set\("q", value\)/);
     assert.match(filters, /aria-pressed=/);
     assert.match(search, /aria-label="Buscar clientes por nome, telefone, e-mail ou documento"/);
   });
@@ -278,8 +281,10 @@ describe("Onda E (lote 2): Produtos, Serviços e Vendas no mesmo padrão, mesma 
     it(`${m.dir}: busca com rótulo acessível e ainda guiada pela URL (?q)`, () => {
       const search = read(`src/components/app/${m.search}.tsx`);
       assert.match(search, /aria-label="Buscar /);
-      assert.match(search, /params\.set\("q", value\)/);
-      assert.match(search, /params\.delete\("page"\)/);
+      assert.match(search, /useSearchBox\(\)/);
+      const hook = read("src/components/app/use-search-box.ts");
+      assert.match(hook, /params\.set\("q", value\)/);
+      assert.match(hook, /params\.delete\("page"\)/);
     });
 
     it(`${m.dir}: esqueleto de carregamento próprio`, () => {
