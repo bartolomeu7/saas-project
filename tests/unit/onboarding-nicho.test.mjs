@@ -7,6 +7,7 @@ import {
   OPTIONAL_MODULES,
   defaultModules,
   disabledModules,
+  toggleModule,
   getNicheProfile,
   nicheFromBusinessType,
   onboardingStepPath,
@@ -85,5 +86,11 @@ describe("módulos por ramo", () => {
     assert.deepEqual(ids.filter((id) => !disabledModules(["chat", "xyz"]).includes(id)), ["servicos", "agenda", "chat"]);
     assert.deepEqual(ids.filter((id) => !disabledModules(["compras"]).includes(id)), ["produtos", "fornecedores", "compras"]);
     assert.deepEqual(disabledModules([]), ids);
+  });
+
+  it("desmarcar um desliga quem depende dele; marcar liga o que precisa", () => {
+    assert.deepEqual(toggleModule(["servicos", "chat", "caixa"], "agenda", false), ["servicos", "caixa"]);
+    assert.deepEqual(toggleModule(["estoque", "fornecedores", "compras"], "produtos", false), ["fornecedores"]);
+    assert.deepEqual(toggleModule(["caixa"], "chat", true), ["caixa", "servicos", "agenda", "chat"]);
   });
 });
