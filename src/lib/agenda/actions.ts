@@ -11,6 +11,7 @@ import { MAX_ITEMS, parseItemRows, type ItemPayload } from "@/lib/agenda/items";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { buildSearchOr } from "@/lib/search/pattern";
 import type { ActionResult } from "@/lib/auth/actions";
+import { flash } from "@/lib/flash";
 import type { Database, Json } from "@/types/supabase";
 import { cleanText } from "@/lib/validations/common";
 import { isMoneyTooLarge, MONEY_TOO_LARGE_MESSAGE, parseMoneyInput } from "@/lib/parse-money";
@@ -282,15 +283,15 @@ export async function completeAppointmentAction(
   revalidatePath("/app/estoque");
   revalidatePath("/app");
   const dated = atServiceDate ? " Registrado na data do atendimento." : "";
-  return {
-    success: packageOnly
-      ? "Sessão concluída (nada a cobrar)."
-      : courtesy
-      ? "Atendimento concluído como cortesia (sem cobrança)."
-      : method
-      ? `Atendimento concluído e pagamento registrado.${dated}`
-      : `Atendimento concluído. A venda ficou a receber.${dated}`,
-  };
+  const success = packageOnly
+    ? "Sessão concluída (nada a cobrar)."
+    : courtesy
+    ? "Atendimento concluído como cortesia (sem cobrança)."
+    : method
+    ? `Atendimento concluído e pagamento registrado.${dated}`
+    : `Atendimento concluído. A venda ficou a receber.${dated}`;
+  await flash(success);
+  return { success };
 }
 
 export async function setAppointmentStatusAction(
@@ -329,5 +330,8 @@ export async function setAppointmentStatusAction(
   if (error) return { error: error.message || "Não foi possível atualizar o agendamento." };
 
   revalidatePath("/app/agenda");
-  return { success: "Agendamento atualizado." };
+  // o botão que chamou some com a troca de situação: o aviso vai pelo cookie
+  const success = status === "confirmed" ? "Agendamento confirmado." : status === "cancelled" ? "Agendamento cancelado." : status === "no_show" ? "Falta registrada." : "Agendamento atualizado.";
+  await flash(success);
+  return { success };
 }

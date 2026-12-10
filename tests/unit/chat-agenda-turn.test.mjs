@@ -180,3 +180,19 @@ test("pickOption: número, nome e ambiguidade", () => {
   assert.equal(pickOption("luc", opts), null);
   assert.equal(pickOption("3", opts), null);
 });
+
+test("perguntas sobre a agenda mostram o dia, não começam um agendamento", async () => {
+  const p = { ...ports(() => JOAO), loadDayAppointments: async () => [] };
+  for (const text of ["o que tenho na agenda dia 14/11?", "agenda do dia 14/11", "quem eu atendo amanhã?", "agenda de sexta"]) {
+    const r = await turn(emptyState(), text, p);
+    assert.match(r.messages[0].text, /Sem agendamentos em/, text);
+  }
+});
+
+test("botão Corrigir pergunta o que mudar", async () => {
+  const p = ports(() => JOAO);
+  const first = await turn(emptyState(), "agenda polimento técnico pro João Ferreira sexta às 10h com o Rafael", p);
+  const r = await turn(first.state, "Quero corrigir: ", p);
+  assert.match(r.messages[0].text, /O que você quer mudar/);
+  assert.equal(r.status, "aguardando_confirmacao");
+});

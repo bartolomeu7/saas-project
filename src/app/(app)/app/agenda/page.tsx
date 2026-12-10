@@ -288,7 +288,7 @@ export default async function AgendaPage({
             <p className="mt-1 text-sm text-muted-foreground">O sistema bloqueia conflito de profissional, bloqueios e disponibilidade configurada.</p>
           </div>
           {services.length ? (
-            <AppointmentForm date={date} data={formData} />
+            <AppointmentForm key={date} date={date} data={formData} />
           ) : (
             <div className="rounded-lg border border-dashed p-5 text-center">
               <p className="font-medium">Nenhum serviço ativo</p>

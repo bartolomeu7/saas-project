@@ -117,6 +117,7 @@ export default async function PurchaseOrderPage({
             O recebimento atualiza o estoque de forma atômica e gera a conta a pagar correspondente.
           </p>
           <PurchaseReceiveForm
+            key={receipts.map((receipt) => receipt.status).join()}
             action={receivePurchaseOrderAction.bind(null, order.id)}
             order={order}
           />

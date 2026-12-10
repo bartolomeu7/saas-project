@@ -46,7 +46,7 @@ export default async function SupplierDetailPage({ params: paramsPromise }: { pa
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Link href="/app/fornecedores" className="text-sm text-muted-foreground hover:underline">← Fornecedores</Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight">{supplier.name}</h1>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{supplier.name}</h1>
           <p className="text-sm text-muted-foreground">{supplier.status === "active" ? "Fornecedor ativo" : "Fornecedor inativo"}</p>
         </div>
         <ConfirmActionForm

@@ -10,6 +10,7 @@ import type { ActionResult } from "@/lib/auth/actions";
 import { supplierSchema } from "@/lib/validations/supplier";
 import { documentVariants } from "@/lib/validations/document";
 import { nameInUse } from "@/lib/validations/name-in-use";
+import { flash } from "@/lib/flash";
 
 function parse(formData: FormData) {
   const raw: Record<string, unknown> = {};
@@ -46,6 +47,7 @@ export async function createSupplierAction(_prev: ActionResult, formData: FormDa
   const user = await getCurrentUser();
   await writeAuditLog(supabase, { companyId: current.company.id, actorUserId: user?.id ?? null, entityType: "supplier", entityId: data.id, action: "supplier.created", metadata: { name: parsed.name } });
   revalidatePath("/app/fornecedores");
+  await flash("Fornecedor cadastrado.");
   redirect(`/app/fornecedores/${data.id}`);
 }
 
@@ -68,6 +70,7 @@ export async function updateSupplierAction(id: string, _prev: ActionResult, form
   await writeAuditLog(supabase, { companyId: current.company.id, actorUserId: user?.id ?? null, entityType: "supplier", entityId: id, action: "supplier.updated", metadata: { name: parsed.name } });
   revalidatePath("/app/fornecedores");
   revalidatePath(`/app/fornecedores/${id}`);
+  await flash("Fornecedor atualizado.");
   redirect(`/app/fornecedores/${id}`);
 }
 
@@ -75,8 +78,9 @@ export async function toggleSupplierAction(id: string, status: "active" | "inact
   const current = await getCurrentCompany();
   if (!current) return;
   const supabase = (await createSessionClient()) as any;
-  await supabase.from("suppliers").update({ status }).eq("id", id).eq("company_id", current.company.id);
+  const { data, error } = await supabase.from("suppliers").update({ status }).eq("id", id).eq("company_id", current.company.id).select("id");
   revalidatePath("/app/fornecedores");
   revalidatePath(`/app/fornecedores/${id}`);
+  if (!error && data?.length) await flash(status === "active" ? "Fornecedor reativado." : "Fornecedor inativado.");
   redirect("/app/fornecedores");
 }
