@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -108,6 +109,7 @@ export async function createServiceAction(
 
   revalidatePath("/app");
   revalidatePath("/app/servicos");
+  await flash("Serviço cadastrado.");
   redirect(`/app/servicos/${data.id}`);
 }
 
@@ -181,6 +183,7 @@ export async function updateServiceAction(
   revalidatePath("/app");
   revalidatePath("/app/servicos");
   revalidatePath(`/app/servicos/${id}`);
+  await flash("Serviço atualizado.");
   redirect(`/app/servicos/${id}`);
 }
 
@@ -207,6 +210,7 @@ export async function deactivateServiceAction(id: string): Promise<void> {
   revalidatePath("/app");
   revalidatePath("/app/servicos");
   revalidatePath(`/app/servicos/${id}`);
+  await flash("Serviço desativado.");
   redirect("/app/servicos");
 }
 
@@ -233,5 +237,6 @@ export async function reactivateServiceAction(id: string): Promise<void> {
   revalidatePath("/app");
   revalidatePath("/app/servicos");
   revalidatePath(`/app/servicos/${id}`);
+  await flash("Serviço reativado.");
   redirect(`/app/servicos/${id}`);
 }

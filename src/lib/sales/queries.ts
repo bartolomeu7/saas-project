@@ -132,7 +132,8 @@ export const getSalesRevenueByDay = cache(async function getSalesRevenueByDay(
 export interface ListSalesParams {
   companyId: string;
   search?: string;
-  status?: SaleStatus | "all";
+  /** "open" = tudo menos as canceladas. */
+  status?: SaleStatus | "all" | "open";
   paymentStatus?: SalePaymentStatus | "all";
   from?: string | null;
   to?: string | null;
@@ -173,7 +174,9 @@ export async function listSales(params: ListSalesParams): Promise<ListSalesResul
     .select("*, customers(name)", { count: "exact" })
     .eq("company_id", companyId);
 
-  if (status !== "all") {
+  if (status === "open") {
+    query = query.neq("status", "cancelled");
+  } else if (status !== "all") {
     query = query.eq("status", status);
   }
   if (paymentStatus !== "all") {

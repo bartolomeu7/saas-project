@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -48,6 +49,15 @@ async function documentInUse(companyId: string, document: string | null, exclude
   return (data ?? []).length > 0;
 }
 
+/** Mesmo nome (sem diferença de maiúscula) e mesmo telefone: é o mesmo cadastro de novo. */
+async function samePersonExists(companyId: string, name: string, phone: string | null): Promise<boolean> {
+  const key = phoneKey(phone);
+  if (!key) return false;
+  const supabase = await createSessionClient();
+  const { data } = await supabase.from("customers").select("phone, whatsapp").eq("company_id", companyId).ilike("name", name.replace(/[\\%_]/g, "\\$&")).limit(50);
+  return (data ?? []).some((c) => phoneKey(c.phone) === key || phoneKey(c.whatsapp) === key);
+}
+
 /** Cria um novo cliente na empresa do usuário autenticado. */
 export async function createCustomerAction(
   _prevState: ActionResult,
@@ -66,6 +76,10 @@ export async function createCustomerAction(
 
   if (await documentInUse(current.company.id, parsed.data.document)) {
     return { error: "Já existe um cliente com esse documento." };
+  }
+
+  if (await samePersonExists(current.company.id, parsed.data.name, parsed.data.phone)) {
+    return { error: "Já existe um cliente com esse nome e telefone." };
   }
 
   const supabase = await createSessionClient();
@@ -109,6 +123,7 @@ export async function createCustomerAction(
 
   revalidatePath("/app");
   revalidatePath("/app/clientes");
+  await flash("Cliente cadastrado.");
   redirect(`/app/clientes/${data.id}`);
 }
 
@@ -253,6 +268,7 @@ export async function updateCustomerAction(
   revalidatePath("/app");
   revalidatePath("/app/clientes");
   revalidatePath(`/app/clientes/${id}`);
+  await flash("Cliente atualizado.");
   redirect(`/app/clientes/${id}`);
 }
 
@@ -285,6 +301,7 @@ export async function deactivateCustomerAction(id: string): Promise<void> {
   revalidatePath("/app");
   revalidatePath("/app/clientes");
   revalidatePath(`/app/clientes/${id}`);
+  await flash("Cliente inativado.");
   redirect("/app/clientes");
 }
 
@@ -314,6 +331,7 @@ export async function reactivateCustomerAction(id: string): Promise<void> {
   revalidatePath("/app");
   revalidatePath("/app/clientes");
   revalidatePath(`/app/clientes/${id}`);
+  await flash("Cliente reativado.");
   redirect(`/app/clientes/${id}`);
 }
 

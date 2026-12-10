@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -533,6 +534,7 @@ export async function deleteLoyaltyTierThresholdAction(thresholdId: string): Pro
   await resequenceLoyaltyTierThresholds(supabase, current.company.id);
 
   revalidatePath("/app/fidelidade");
+  await flash("Nível excluído.");
   return { success: "Nível excluído." };
 }
 
@@ -685,6 +687,7 @@ export async function deleteLoyaltyMultiplierAction(multiplierId: string): Promi
   }
 
   revalidatePath("/app/fidelidade");
+  await flash("Multiplicador removido.");
   return { success: "Multiplicador removido." };
 }
 
@@ -754,6 +757,9 @@ function parseCampaignInput(formData: FormData): CampaignInput | { error: string
 
   if (multiplier === null && bonusPoints === null) {
     return { error: "Informe um multiplicador, um bônus em pontos, ou ambos." };
+  }
+  if ((multiplier ?? 1) === 1 && !bonusPoints) {
+    return { error: "Essa campanha não muda nada: use um multiplicador diferente de 1 ou um bônus maior que zero." };
   }
 
   const startsAtRaw = formData.get("startsAt") as string | null;
@@ -927,5 +933,7 @@ export async function setLoyaltyCampaignStatusAction(
   }
 
   revalidatePath("/app/fidelidade");
-  return { success: status === "active" ? "Campanha ativada." : "Campanha desativada." };
+  const done = status === "active" ? "Campanha ativada." : "Campanha desativada.";
+  await flash(done);
+  return { success: done };
 }

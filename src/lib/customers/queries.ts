@@ -150,6 +150,7 @@ export async function getRecentCustomers(
     .from("customers")
     .select("*")
     .eq("company_id", companyId)
+    .eq("status", "active")
     .order("created_at", { ascending: false })
     .limit(limit);
 

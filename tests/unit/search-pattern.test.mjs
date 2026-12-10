@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { accentInsensitiveRegex, buildSearchOr, digitsRegex, sanitizeSearchTerm } from "../../src/lib/search/pattern.ts";
 import { readFileSync } from "node:fs";
-import { collapseSpaces } from "../../src/lib/validations/common.ts";
+import { collapseSpaces, unitFractionError } from "../../src/lib/validations/common.ts";
 
 const matches = (regex, text) => new RegExp(regex, "i").test(text);
 
@@ -63,4 +63,15 @@ test("cliente: nome precisa de letras, cidade não pode ser só número e espaç
   assert.equal(collapseSpaces("Maria     da   Silva"), "Maria da Silva");
   assert.equal(collapseSpaces("linha 1\n\nlinha 2"), "linha 1\n\nlinha 2");
   assert.ok(readFileSync("src/lib/validations/common.ts", "utf8").includes("collapseSpaces(cleanText(v))"));
+});
+
+test("busca com espaços sobrando acha o nome: '  carlos   menezes ' acha 'Carlos Menezes'", () => {
+  assert.ok(matches(accentInsensitiveRegex("  carlos   menezes "), "Carlos Menezes"));
+});
+
+test("unidade 'un' não aceita fração; kg aceita", () => {
+  assert.ok(unitFractionError("un", 2.5));
+  assert.ok(unitFractionError("un", 3, 0.5));
+  assert.equal(unitFractionError("un", 3, 0), null);
+  assert.equal(unitFractionError("kg", 2.5), null);
 });
