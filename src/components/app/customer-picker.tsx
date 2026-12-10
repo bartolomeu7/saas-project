@@ -28,6 +28,8 @@ export function CustomerPicker({
 
   useEffect(() => {
     if (!query.trim()) {
+      // descarta a busca ainda em voo: ela reabria a lista depois do Enter (e dava para adicionar duas vezes)
+      requestId.current++;
       setResults([]);
       return;
     }
@@ -101,7 +103,10 @@ export function CustomerPicker({
             type="search"
             placeholder="Buscar cliente por nome, telefone ou e-mail (opcional)..."
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setError(null);
+            }}
             onKeyDown={handleEnter}
             className="max-w-sm"
           />

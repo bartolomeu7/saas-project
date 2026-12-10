@@ -48,6 +48,8 @@ export function ProductPicker({
 
   useEffect(() => {
     if (!query.trim()) {
+      // descarta a busca ainda em voo: ela reabria a lista depois do Enter (e dava para adicionar duas vezes)
+      requestId.current++;
       setResults([]);
       return;
     }
@@ -113,7 +115,10 @@ export function ProductPicker({
         type="search"
         placeholder="Buscar produto por nome, SKU ou código de barras..."
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setError(null);
+        }}
         onKeyDown={handleEnter}
       />
 
