@@ -256,6 +256,22 @@ export async function updateDraftSaleAction(
   return { success: "Venda atualizada." };
 }
 
+/** Só as mensagens escritas por nós (raise exception) vão para a tela; erro interno do banco, não. */
+function databaseMessage(error: { code?: string; message?: string }): string | null {
+  return error.code === "P0001" && error.message ? error.message : null;
+}
+
+/** Quanto do produto já está em outras linhas da venda: o limite de estoque vale para a soma. */
+async function quantityInSale(
+  supabase: Awaited<ReturnType<typeof createSessionClient>>,
+  saleId: string,
+  productId: string,
+  exceptItemId?: string
+): Promise<number> {
+  const { data } = await supabase.from("sale_items").select("id, quantity").eq("sale_id", saleId).eq("product_id", productId);
+  return (data ?? []).reduce((sum, row) => (row.id === exceptItemId ? sum : sum + Number(row.quantity)), 0);
+}
+
 /**
  * Adiciona um item (produto ou serviço) a uma venda em rascunho. O
  * preço/custo NUNCA vem do formulário — sempre buscados no servidor a
@@ -319,12 +335,13 @@ export async function addSaleItemAction(
     // continua só em complete_sale) nem substitui a checagem final, só
     // evita montar/pagar uma venda inteira para só então descobrir falta
     // de estoque na conclusão.
-    if (parsed.data.quantity > product.stock_quantity) {
+    const inSale = await quantityInSale(supabase, saleId, product.id);
+    if (parsed.data.quantity + inSale > product.stock_quantity) {
       return {
         error:
           product.stock_quantity <= 0
             ? `"${product.name}" está sem estoque.`
-            : `Estoque insuficiente para "${product.name}" (disponível: ${formatQuantity(product.stock_quantity)}).`,
+            : `Estoque insuficiente para "${product.name}" (disponível: ${formatQuantity(product.stock_quantity)}${inSale > 0 ? `, já na venda: ${formatQuantity(inSale)}` : ""}).`,
       };
     }
     description = product.name;
@@ -433,7 +450,8 @@ export async function updateSaleItemAction(
       .select("name, stock_quantity")
       .eq("id", item.product_id)
       .maybeSingle();
-    if (product && parsed.data.quantity > product.stock_quantity) {
+    const inOtherLines = await quantityInSale(supabase, saleId, item.product_id, itemId);
+    if (product && parsed.data.quantity + inOtherLines > product.stock_quantity) {
       return {
         error: `Estoque insuficiente para "${product.name}" (disponível: ${formatQuantity(product.stock_quantity)}).`,
       };
@@ -690,7 +708,7 @@ export async function completeSaleAction(
   if (error) {
     return {
       error:
-        error.message ||
+        databaseMessage(error) ??
         "Não foi possível concluir a venda. Verifique os itens e tente novamente.",
     };
   }
@@ -715,7 +733,7 @@ export async function completeSaleAsCourtesyAction(
 
   const supabase = await createSessionClient();
   const { error } = await supabase.rpc("complete_sale_as_courtesy", { p_sale_id: saleId, p_reason: reason });
-  if (error) return { error: error.message || "Não foi possível registrar a cortesia." };
+  if (error) return { error: databaseMessage(error) ?? "Não foi possível registrar a cortesia." };
 
   revalidateSaleReflections(saleId);
   return { success: "Venda concluída como cortesia." };

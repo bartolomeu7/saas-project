@@ -17,7 +17,8 @@ export function SaleSummaryCard({ sale, editable }: { sale: Sale; editable: bool
   const [isSaving, startSaving] = useTransition();
 
   const marginPercentage = calculateMarginPercentage(sale.estimated_margin, sale.total_amount);
-  const dirty = editable && discount !== String(sale.discount_amount);
+  // compara números: "9,60" salvo volta como 9.6 e o "Salvar" ficava para sempre
+  const dirty = editable && Number(discount || 0) !== Number(sale.discount_amount);
 
   function handleSaveDiscount() {
     setError(null);
@@ -49,8 +50,13 @@ export function SaleSummaryCard({ sale, editable }: { sale: Sale; editable: bool
                 step="0.01"
                 min="0"
                 value={discount}
+                data-unsaved={dirty || undefined}
+                onFocus={(event) => event.target.select()}
                 aria-label="Desconto manual da venda, em reais"
-                onChange={(event) => setDiscount(event.target.value)}
+                onChange={(event) => {
+                  setDiscount(event.target.value);
+                  setError(null);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && dirty && !isSaving) {
                     event.preventDefault();

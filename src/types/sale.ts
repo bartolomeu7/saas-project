@@ -152,3 +152,9 @@ export interface CustomerPick {
   phone: string | null;
   email: string | null;
 }
+
+/** Quanto ainda falta receber da venda (só pagamentos "paid" contam; nunca negativo). */
+export function saleBalanceDue(total: number, payments: { amount: number; status: string }[]): number {
+  const paidCents = payments.reduce((sum, p) => (p.status === "paid" ? sum + Math.round(Number(p.amount) * 100) : sum), 0);
+  return Math.max(0, Math.round(Number(total) * 100) - paidCents) / 100;
+}

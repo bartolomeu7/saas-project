@@ -31,15 +31,15 @@ export function SaleItemsTable({
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <Table className="w-full min-w-[640px] text-sm">
+      <Table className="w-full text-sm sm:min-w-[640px]">
         <TableHeader className="bg-secondary/50 text-left text-xs uppercase text-muted-foreground">
           <TableRow>
-            <TableHead className="px-4 py-3 font-medium">Item</TableHead>
-            <TableHead className="px-4 py-3 font-medium">Quantidade</TableHead>
-            <TableHead className="px-4 py-3 font-medium">Preço unit.</TableHead>
-            <TableHead className="px-4 py-3 font-medium">Desconto</TableHead>
-            <TableHead className="px-4 py-3 font-medium">Total</TableHead>
-            {editable && <TableHead className="px-4 py-3 font-medium">Ações</TableHead>}
+            <TableHead className="px-2 py-3 font-medium sm:px-4">Item</TableHead>
+            <TableHead className="px-2 py-3 font-medium sm:px-4">Qtd.</TableHead>
+            <TableHead className="hidden px-4 py-3 font-medium sm:table-cell">Preço unit.</TableHead>
+            <TableHead className="px-2 py-3 font-medium sm:px-4">Desconto</TableHead>
+            <TableHead className={`px-4 py-3 font-medium ${editable ? "hidden sm:table-cell" : ""}`}>Total</TableHead>
+            {editable && <TableHead className="hidden px-4 py-3 font-medium sm:table-cell">Ações</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -59,10 +59,10 @@ export function SaleItemsTable({
 function ReadOnlySaleItemRow({ item }: { item: SaleItem }) {
   return (
     <TableRow>
-      <TableCell className="px-4 py-3 text-foreground">{item.description}</TableCell>
-      <TableCell className="px-4 py-3 text-muted-foreground">{formatQuantity(item.quantity)}</TableCell>
-      <TableCell className="px-4 py-3 text-muted-foreground">{formatMoney(item.unit_price)}</TableCell>
-      <TableCell className="px-4 py-3 text-muted-foreground">{formatMoney(item.discount_amount)}</TableCell>
+      <TableCell className="px-2 py-3 text-foreground sm:px-4">{item.description}</TableCell>
+      <TableCell className="px-2 py-3 text-muted-foreground sm:px-4">{formatQuantity(item.quantity)}</TableCell>
+      <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{formatMoney(item.unit_price)}</TableCell>
+      <TableCell className="px-2 py-3 text-muted-foreground sm:px-4">{formatMoney(item.discount_amount)}</TableCell>
       <TableCell className="px-4 py-3 text-foreground">{formatMoney(item.total_amount)}</TableCell>
     </TableRow>
   );
@@ -75,7 +75,7 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
   const [isSaving, startSaving] = useTransition();
   const [isRemoving, startRemoving] = useTransition();
 
-  const dirty = quantity !== String(item.quantity) || discount !== String(item.discount_amount);
+  const dirty = Number(quantity) !== Number(item.quantity) || Number(discount || 0) !== Number(item.discount_amount);
 
   function handleSave() {
     setError(null);
@@ -108,66 +108,85 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
     });
   }
 
+  const actions = (
+    <div className="flex items-center gap-3">
+      {dirty && (
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={handleSave}
+          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Salvar
+        </button>
+      )}
+      <ConfirmDialog
+        title={`Remover "${item.description}" da venda?`}
+        confirmLabel="Remover"
+        destructive
+        onConfirm={handleRemove}
+        trigger={
+          <button
+            type="button"
+            disabled={isRemoving}
+            className="text-xs font-medium text-destructive underline-offset-4 hover:underline disabled:opacity-50"
+          >
+            Remover
+          </button>
+        }
+      />
+    </div>
+  );
+
   return (
     <TableRow>
-      <TableCell className="px-4 py-3 text-foreground">
+      <TableCell className="px-2 py-3 text-foreground sm:px-4">
         {item.description}
         {error && <p className="text-xs text-destructive">{error}</p>}
+        {/* no celular o total e as ações vêm aqui: em colunas ficavam fora da tela */}
+        <div className="mt-1 flex flex-col gap-1 sm:hidden">
+          <span className="text-xs text-muted-foreground">Total {formatMoney(item.total_amount)}</span>
+          {actions}
+        </div>
       </TableCell>
-      <TableCell className="px-4 py-3">
+      <TableCell className="px-2 py-3 sm:px-4">
         <Input
           type="number"
           step="0.001"
           min="0.001"
           value={quantity}
+          data-unsaved={Number(quantity) !== Number(item.quantity) || undefined}
+          onFocus={(event) => event.target.select()}
           aria-label={`Quantidade de ${item.description}`}
-          onChange={(event) => setQuantity(event.target.value)}
+          onChange={(event) => {
+            setQuantity(event.target.value);
+            setError(null);
+          }}
           onKeyDown={handleEnter}
-          className="h-8 w-24"
+          className="h-8 w-16 sm:w-24"
         />
       </TableCell>
-      <TableCell className="px-4 py-3 text-muted-foreground">{formatMoney(item.unit_price)}</TableCell>
-      <TableCell className="px-4 py-3">
+      <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{formatMoney(item.unit_price)}</TableCell>
+      <TableCell className="px-2 py-3 sm:px-4">
         <Input
           type="number"
           step="0.01"
           min="0"
           value={discount}
+          data-unsaved={Number(discount || 0) !== Number(item.discount_amount) || undefined}
+          onFocus={(event) => event.target.select()}
           aria-label={`Desconto em reais de ${item.description}`}
-          onChange={(event) => setDiscount(event.target.value)}
+          onChange={(event) => {
+            setDiscount(event.target.value);
+            setError(null);
+          }}
           onKeyDown={handleEnter}
-          className="h-8 w-24"
+          className="h-8 w-20 sm:w-24"
         />
       </TableCell>
-      <TableCell className="px-4 py-3 text-foreground">{formatMoney(item.total_amount)}</TableCell>
-      <TableCell className="px-4 py-3">
-        <div className="flex items-center gap-3">
-          {dirty && (
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSave}
-              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Salvar
-            </button>
-          )}
-          <ConfirmDialog
-            title={`Remover "${item.description}" da venda?`}
-            confirmLabel="Remover"
-            destructive
-            onConfirm={handleRemove}
-            trigger={
-              <button
-                type="button"
-                disabled={isRemoving}
-                className="text-xs font-medium text-destructive underline-offset-4 hover:underline disabled:opacity-50"
-              >
-                Remover
-              </button>
-            }
-          />
-        </div>
+      <TableCell className="hidden px-4 py-3 text-foreground sm:table-cell">{formatMoney(item.total_amount)}</TableCell>
+      <TableCell className="hidden px-4 py-3 sm:table-cell">
+        {actions}
       </TableCell>
     </TableRow>
   );

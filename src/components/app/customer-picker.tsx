@@ -59,6 +59,20 @@ export function CustomerPicker({
     });
   }
 
+  // Enter escolhe quando a busca tem um só cliente
+  function handleEnter(event: React.KeyboardEvent<HTMLInputElement>) {
+    const term = event.currentTarget.value;
+    if (event.key !== "Enter" || !term.trim() || isSaving) return;
+    event.preventDefault();
+    startSaving(async () => {
+      const picks = await searchCustomersAction(term);
+      const [only] = picks;
+      if (only && picks.length === 1) return selectCustomer(only.id);
+      setResults(picks);
+      setSearched(term);
+    });
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -88,6 +102,7 @@ export function CustomerPicker({
             placeholder="Buscar cliente por nome, telefone ou e-mail (opcional)..."
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleEnter}
             className="max-w-sm"
           />
 
