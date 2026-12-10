@@ -5,10 +5,11 @@ import type { CompanyRole } from "@/types/company";
 /**
  * Menu visível para o papel: esconde os módulos que o papel não pode usar (Financeiro, Relatórios, Fornecedores,
  * Compras para funcionário). A tela de cada módulo também confere a permissão — esconder o item é só conforto.
+ * `disabled` são os módulos que a empresa desligou; o endereço deles continua abrindo.
  */
-export function visibleNavGroups(role: CompanyRole | null | undefined): NavGroup[] {
+export function visibleNavGroups(role: CompanyRole | null | undefined, disabled: string[] = []): NavGroup[] {
   return NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => canAccessPath(role, item.href)),
+    items: group.items.filter((item) => canAccessPath(role, item.href) && !disabled.includes(item.href.replace("/app/", ""))),
   })).filter((group) => group.items.length > 0);
 }

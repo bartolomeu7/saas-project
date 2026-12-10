@@ -13,8 +13,8 @@ export default async function NichePage() {
   const step = onboardingStepPath(company);
   if (step !== "/onboarding/ramo") redirect(step);
   return (
-    <OnboardingShell step={2} title="Qual é o seu ramo de atividade?" description="O painel passa a destacar o que mais importa para você. Nada fica escondido.">
-      <NicheForm current={nicheFromBusinessType(company.business_type)} />
+    <OnboardingShell step={2} title="Qual é o seu ramo de atividade?" description="Cada ramo já vem com os módulos que costuma usar. Você confere no próximo passo.">
+      <NicheForm current={company.niche && company.niche !== "generico" ? company.niche : nicheFromBusinessType(company.business_type)} />
     </OnboardingShell>
   );
 }

@@ -50,6 +50,8 @@ export interface Company {
   niche?: string | null;
   niche_custom?: string | null;
   onboarding_completed?: boolean | null;
+  /** Módulos escondidos pela empresa (ids de /app/<id>). */
+  disabled_modules?: string[];
 }
 
 /** Espelha a tabela public.company_members. */

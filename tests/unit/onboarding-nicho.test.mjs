@@ -4,6 +4,9 @@ import { describe, it } from "node:test";
 import {
   BUSINESS_REGIMES,
   NICHES,
+  OPTIONAL_MODULES,
+  defaultModules,
+  disabledModules,
   getNicheProfile,
   nicheFromBusinessType,
   onboardingStepPath,
@@ -14,15 +17,15 @@ const read = (path) => readFileSync(new URL("../../" + path, import.meta.url), "
 const menu = read("src/components/app/nav-items.ts");
 
 describe("onboarding por ramo", () => {
-  it("tem os oito ramos pedidos, sem slug repetido e no formato que o banco aceita", () => {
+  it("tem os ramos pedidos, sem slug repetido e no formato que o banco aceita", () => {
     const slugs = NICHES.map((n) => n.slug);
-    assert.deepEqual([...slugs].sort(), ["acai", "estetica", "generico", "lanchonete", "lava_rapido", "loja_roupas", "mercadinho", "padaria"]);
+    assert.deepEqual([...slugs].sort(), ["acai", "estetica", "estetica_automotiva", "generico", "lanchonete", "lava_rapido", "loja_roupas", "mercadinho", "padaria"]);
     for (const slug of slugs) assert.match(slug, /^[a-z0-9_]{1,40}$/);
   });
 
   it("todo módulo citado existe no menu", () => {
     for (const niche of NICHES) {
-      for (const id of [...niche.recommended_modules, ...niche.shortcut_order]) assert.ok(menu.includes(`"/app/${id}"`), `${niche.slug}: ${id}`);
+      for (const id of [...niche.recommended_modules, ...niche.extra_modules, ...niche.shortcut_order]) assert.ok(menu.includes(`"/app/${id}"`), `${niche.slug}: ${id}`);
       for (const id of niche.recommended_modules) assert.ok(niche.shortcut_order.includes(id), `${niche.slug}: ${id} recomendado fora dos atalhos`);
     }
   });
@@ -38,6 +41,7 @@ describe("onboarding por ramo", () => {
     assert.equal(onboardingStepPath({ business_regime: "mei" }), "/onboarding/ramo");
     assert.equal(nicheFromBusinessType("snack_bar"), "lanchonete");
     assert.equal(nicheFromBusinessType("other"), null);
+    assert.equal(nicheFromBusinessType("automotive_detailing"), "estetica_automotiva");
   });
 
   it("ordena os atalhos pelo ramo e deixa o resto no fim", () => {
@@ -52,5 +56,34 @@ describe("onboarding por ramo", () => {
 
   it("o app só força quem ainda não concluiu e pode editar a empresa", () => {
     assert.match(read("src/app/(app)/layout.tsx"), /onboarding_completed === false && canEditCompany\(current\.role\)/);
+  });
+});
+
+describe("módulos por ramo", () => {
+  const ids = OPTIONAL_MODULES.map((m) => m.id);
+
+  it("os desligáveis existem no menu com o mesmo nome, e os essenciais ficam de fora da lista", () => {
+    for (const { id, label } of OPTIONAL_MODULES) assert.ok(menu.includes(`label: "${label}", href: "/app/${id}"`), id);
+    for (const fixed of ["clientes", "vendas", "financeiro", "relatorios", "equipe", "assinatura", "configuracoes"]) assert.ok(!ids.includes(fixed), fixed);
+  });
+
+  it("o padrão de cada ramo já vem com as dependências", () => {
+    for (const niche of NICHES) {
+      const on = defaultModules(niche);
+      assert.deepEqual(disabledModules(on), ids.filter((id) => !on.includes(id)), niche.slug);
+    }
+  });
+
+  it("genérico liga tudo; os ramos desligam o que não usam", () => {
+    assert.deepEqual(defaultModules(getNicheProfile("generico")), ids);
+    assert.ok(!defaultModules(getNicheProfile("padaria")).includes("agenda"));
+    assert.ok(!defaultModules(getNicheProfile("lava_rapido")).includes("compras"));
+    assert.ok(defaultModules(getNicheProfile("estetica_automotiva")).includes("orcamentos"));
+  });
+
+  it("marcar um liga o que ele precisa e ignora o que não existe", () => {
+    assert.deepEqual(ids.filter((id) => !disabledModules(["chat", "xyz"]).includes(id)), ["servicos", "agenda", "chat"]);
+    assert.deepEqual(ids.filter((id) => !disabledModules(["compras"]).includes(id)), ["produtos", "fornecedores", "compras"]);
+    assert.deepEqual(disabledModules([]), ids);
   });
 });

@@ -7,11 +7,11 @@ import type { CompanyRole } from "@/types/company";
 
 const moduleId = (href: string) => href.replace("/app/", "");
 
-/** Atalhos para os módulos do ramo, na ordem dele. Só destaca: o menu continua com tudo. */
-export function NicheModules({ profile, role }: { profile: NicheProfile; role: CompanyRole }) {
+/** Atalhos para os módulos do ramo que estão ligados, na ordem dele. */
+export function NicheModules({ profile, role, disabled }: { profile: NicheProfile; role: CompanyRole; disabled?: string[] }) {
   if (!profile.recommended_modules.length) return null;
   const items = sortByShortcuts(
-    visibleNavGroups(role)
+    visibleNavGroups(role, disabled)
       .flatMap((group) => group.items)
       .filter((item) => profile.shortcut_order.includes(moduleId(item.href))),
     (item) => moduleId(item.href),
