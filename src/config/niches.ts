@@ -209,3 +209,11 @@ export function toggleModule(on: string[], id: string, checked: boolean): string
   };
   return checked ? withRequired([...on, id]) : on.filter((other) => !withRequired([other]).includes(id));
 }
+
+/** Ramos que guardam placa e modelo na ficha do cliente; o segmento da empresa vale para quem não escolheu ramo. */
+export function usesVehicles(company: { niche?: string | null; business_type: BusinessType }): boolean {
+  return (
+    ["lava_rapido", "estetica_automotiva"].includes(company.niche ?? "") ||
+    ["car_wash", "automotive_detailing"].includes(company.business_type)
+  );
+}

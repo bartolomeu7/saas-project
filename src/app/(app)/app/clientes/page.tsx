@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { usesVehicles } from "@/config/niches";
 import { getCustomerStats, listCustomers } from "@/lib/customers/queries";
 import { CustomerSearch } from "@/components/app/customer-search";
 import { CustomerFilters } from "@/components/app/customer-filters";
@@ -90,7 +91,7 @@ export default async function CustomersPage({
           )}
 
           <ListToolbar>
-            <CustomerSearch />
+            <CustomerSearch byPlate={usesVehicles(current.company)} />
             <CustomerFilters
               counts={{ all: stats.total, active: stats.active, inactive: Math.max(0, stats.total - stats.active) }}
             />

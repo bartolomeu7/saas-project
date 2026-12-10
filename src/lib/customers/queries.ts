@@ -5,7 +5,8 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { required } from "@/lib/supabase/required";
 import { normalizePhoneBr } from "@/lib/chat/phone-br";
 import { buildSearchOr } from "@/lib/search/pattern";
-import type { Customer, CustomerStatus } from "@/types/customer";
+import { plateSearchTerm } from "@/lib/customers/plate";
+import type { Customer, CustomerStatus, CustomerVehicle } from "@/types/customer";
 
 const DEFAULT_PAGE_SIZE = 20;
 
@@ -55,7 +56,14 @@ export async function listCustomers({
   // Busca sem acento e tolerante a pontuação (CPF/telefone digitados só com números). Vírgula, parênteses e aspas
   // têm significado especial no filtro .or() do PostgREST: são removidos em buildSearchOr.
   const searchFilter = buildSearchOr(search ?? "", ["name", "email"], ["phone", "whatsapp", "document"]);
-  if (searchFilter) query = query.or(searchFilter);
+  if (searchFilter) {
+    // Pedaço de placa também acha o dono do veículo.
+    const plate = plateSearchTerm(search ?? "");
+    const owners = plate
+      ? (await supabase.from("customer_vehicles").select("customer_id").eq("company_id", companyId).like("plate", `%${plate}%`).limit(50)).data
+      : null;
+    query = query.or(owners?.length ? `${searchFilter},id.in.(${owners.map((v) => v.customer_id).join(",")})` : searchFilter);
+  }
 
   const { data, error, count } = await query
     .order("created_at", { ascending: false })
@@ -187,4 +195,15 @@ export async function listCustomerBirthdays(companyId: string) {
     if (page.length < 1000) break;
   }
   return rows;
+}
+
+export async function listCustomerVehicles(companyId: string, customerId: string): Promise<CustomerVehicle[]> {
+  const supabase = await createSessionClient();
+  const result = await supabase
+    .from("customer_vehicles")
+    .select("id, plate, model")
+    .eq("company_id", companyId)
+    .eq("customer_id", customerId)
+    .order("created_at");
+  return required(result, "carregar os veículos do cliente");
 }

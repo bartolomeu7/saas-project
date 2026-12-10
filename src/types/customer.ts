@@ -63,3 +63,9 @@ export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
   active: "Ativo",
   inactive: "Inativo",
 };
+
+export interface CustomerVehicle {
+  id: string;
+  plate: string;
+  model: string | null;
+}

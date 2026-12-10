@@ -6,7 +6,9 @@ import { ShoppingCart, Wrench, Wallet } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { getCustomerById } from "@/lib/customers/queries";
+import { getCustomerById, listCustomerVehicles } from "@/lib/customers/queries";
+import { CustomerVehicles } from "@/components/app/customer-vehicles";
+import { usesVehicles } from "@/config/niches";
 import {
   getCustomerSalesStats,
   getCustomerTopProducts,
@@ -79,6 +81,8 @@ export default async function CustomerDetailPage({
   }
 
   const tab = parseTab(searchParams?.tab);
+
+  const vehicles = usesVehicles(current.company) ? await listCustomerVehicles(current.company.id, customer.id) : null;
 
   // Só busca o histórico quando a aba está aberta — evita consulta
   // desnecessária nas outras abas.
@@ -171,6 +175,8 @@ export default async function CustomerDetailPage({
           />
         )}
       </div>
+
+      {vehicles ? <CustomerVehicles customerId={customer.id} vehicles={vehicles} /> : null}
 
       <div className="max-w-3xl">
         <CustomerProfileTabs customerId={customer.id} activeTab={tab} />

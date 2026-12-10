@@ -5,12 +5,12 @@ import { Input } from "@/components/ui/input";
 import { useSearchBox } from "@/components/app/use-search-box";
 
 /**
- * Busca por nome, telefone, e-mail ou documento. Atualiza a URL (?q=...)
+ * Busca por nome, telefone, e-mail, documento ou placa. Atualiza a URL (?q=...)
  * com debounce, sempre resetando a página para 1 — a listagem em si é
  * feita no servidor a partir do searchParam, nunca carregando todos os
  * clientes no client para filtrar localmente.
  */
-export function CustomerSearch() {
+export function CustomerSearch({ byPlate = false }: { byPlate?: boolean }) {
   const { value, setValue, isPending } = useSearchBox();
 
   return (
@@ -23,7 +23,7 @@ export function CustomerSearch() {
         <Input
           type="search"
           aria-label="Buscar clientes por nome, telefone, e-mail ou documento"
-          placeholder="Buscar cliente..."
+          placeholder={byPlate ? "Nome, telefone ou placa..." : "Buscar cliente..."}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           className="pl-9"
