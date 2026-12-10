@@ -11,6 +11,7 @@ import { MAX_LOGO_BYTES } from "@/lib/validations/company-logo";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 
 const initialState: ActionResult = {};
@@ -51,7 +52,10 @@ export function CompanyLogoCard({ hasLogo, version }: { hasLogo: boolean; versio
     startRemoving(async () => {
       const result = await removeCompanyLogoAction();
       if (result.error) toast.error(result.error);
-      else toast.success(result.success ?? "Logo removido.");
+      else {
+        toast.success(result.success ?? "Logo removido.");
+        setPreview(null);
+      }
       router.refresh();
     });
   }
@@ -105,10 +109,19 @@ export function CompanyLogoCard({ hasLogo, version }: { hasLogo: boolean; versio
             {hasLogo ? "Salvar novo logo" : "Salvar logo"}
           </SubmitButton>
           {hasLogo && (
-            <Button type="button" variant="ghost" size="sm" disabled={removing} onClick={remove}>
-              <Trash2 aria-hidden="true" />
-              Remover logo
-            </Button>
+            <ConfirmDialog
+              title="Remover o logo?"
+              description="Os orçamentos em PDF passam a sair sem o logo."
+              confirmLabel="Remover logo"
+              destructive
+              onConfirm={remove}
+              trigger={
+                <Button type="button" variant="ghost" size="sm" disabled={removing}>
+                  <Trash2 aria-hidden="true" />
+                  Remover logo
+                </Button>
+              }
+            />
           )}
         </div>
       </form>

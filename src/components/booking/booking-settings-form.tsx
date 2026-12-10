@@ -41,7 +41,7 @@ export function BookingSettingsForm({
   const days = DAYS_AHEAD.includes(values.max_days_ahead) ? DAYS_AHEAD : [...DAYS_AHEAD, values.max_days_ahead].sort((a, b) => a - b);
 
   return (
-    <form action={formAction} onReset={keepInput} className="grid max-w-xl gap-5">
+    <form action={formAction} onReset={keepInput} className="grid max-w-xl gap-5 [overflow-wrap:anywhere]">
       <label className="flex items-start gap-3 rounded-lg border p-3">
         <input type="checkbox" name="enabled" defaultChecked={values.enabled} className="mt-1 h-4 w-4" />
         <span className="grid gap-0.5 text-sm">

@@ -46,7 +46,7 @@ export default async function ProfessionalPage({
         <div>
           <Link href="/app/equipe" className="text-sm text-muted-foreground hover:underline">← Voltar para Equipe</Link>
           <p className="mt-4 text-xs font-medium uppercase tracking-[0.16em] text-primary">Profissional</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{professional.display_name}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{professional.display_name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {professional.specialty ?? "Sem especialidade definida"} • {member.email ?? "sem e-mail"}
           </p>
@@ -115,7 +115,7 @@ export default async function ProfessionalPage({
             <div className="mt-6 grid gap-3">
               {blocks.map((block) => (
                 <div key={block.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <p className="font-medium">
                       {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(block.starts_at))}
                       {" → "}
