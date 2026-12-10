@@ -83,6 +83,24 @@ export function ProductPicker({
     });
   }
 
+  // Enter busca na hora (leitor de código de barras não espera) e, com um só resultado, já usa
+  function handleEnter(event: React.KeyboardEvent<HTMLInputElement>) {
+    const term = event.currentTarget.value;
+    if (event.key !== "Enter" || !term.trim() || isAdding) return;
+    event.preventDefault();
+    startAdding(async () => {
+      const picks = await searchProductsAction(term);
+      const [only] = picks;
+      if (!only || picks.length > 1) {
+        setResults(picks);
+        setSearched(term);
+        return;
+      }
+      if (mode === "select") handleSelect(only);
+      else handleAdd(only.id, "1");
+    });
+  }
+
   function handleSelect(product: ProductPick) {
     onSelect?.(product);
     setQuery("");
@@ -96,6 +114,7 @@ export function ProductPicker({
         placeholder="Buscar produto por nome, SKU ou código de barras..."
         value={query}
         onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={handleEnter}
       />
 
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -156,7 +175,11 @@ function ProductResultRow({
           step="0.001"
           min="0.001"
           value={quantity}
+          onFocus={(event) => event.target.select()}
           onChange={(event) => setQuantity(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !disabled) onAdd(quantity);
+          }}
           className="h-8 w-20"
         />
         <button

@@ -7,7 +7,7 @@ import { getSaleById } from "@/lib/sales/queries";
 import { getSaleSegmentHints } from "@/config/sale-segments";
 import { listAuditLogsForEntity } from "@/lib/audit/queries";
 import { getLoyaltySettings, getLoyaltyAccount } from "@/lib/loyalty/queries";
-import { calculateMarginPercentage } from "@/types/sale";
+import { calculateMarginPercentage, saleBalanceDue } from "@/types/sale";
 import { SaleStatusBadge } from "@/components/app/sale-status-badge";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 import { CustomerPicker } from "@/components/app/customer-picker";
@@ -57,6 +57,9 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
   const isCourtesy = sale.status === "courtesy";
   const canCancel = (isCompleted || isCourtesy) && canManage;
   const canCourtesy = current.role === "owner" || current.role === "admin";
+
+  const due = saleBalanceDue(sale.total_amount, sale.payments);
+  const hasBalance = due > 0 && (isDraft || isCompleted);
 
   const marginPercentage = calculateMarginPercentage(sale.estimated_margin, sale.total_amount);
 
@@ -158,7 +161,10 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
               <h2 className="mb-4 text-sm font-semibold text-foreground">Pagamento</h2>
               <div className="flex flex-col gap-4">
                 <SalePaymentList payments={sale.payments} removableFrom={isDraft && canManage ? sale.id : undefined} />
-                {sale.status !== "cancelled" && <SalePaymentForm saleId={sale.id} />}
+                {hasBalance && (
+                  <p className="text-sm font-medium text-foreground">Falta receber {formatMoney(due)}</p>
+                )}
+                {sale.status !== "cancelled" && <SalePaymentForm saleId={sale.id} due={due} />}
               </div>
             </div>
           )}
@@ -170,6 +176,11 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                 Ao concluir, o estoque dos produtos é baixado e a venda não pode mais ser
                 editada — apenas cancelada.
               </p>
+              {hasBalance && (
+                <p className="mb-3 text-sm text-foreground">
+                  Ainda faltam {formatMoney(due)}. Se concluir agora, a venda fica com pagamento pendente.
+                </p>
+              )}
               {/* key: qualquer mudança na venda limpa o aviso da tentativa anterior */}
               <CompleteSaleButton key={sale.updated_at} saleId={sale.id} />
               {canCourtesy && (

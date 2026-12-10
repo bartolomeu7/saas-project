@@ -15,7 +15,7 @@ const initialState: ActionResult = {};
 
 const METHODS = Object.keys(SALE_PAYMENT_METHOD_LABELS) as (keyof typeof SALE_PAYMENT_METHOD_LABELS)[];
 
-export function SalePaymentForm({ saleId }: { saleId: string }) {
+export function SalePaymentForm({ saleId, due }: { saleId: string; due: number }) {
   const action = addSalePaymentAction.bind(null, saleId);
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -41,7 +41,18 @@ export function SalePaymentForm({ saleId }: { saleId: string }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="amount">Valor</Label>
-          <Input id="amount" name="amount" type="number" step="0.01" min="0.01" required />
+          {/* já vem com o que falta; key troca o valor quando o saldo muda */}
+          <Input
+            key={due}
+            id="amount"
+            name="amount"
+            type="number"
+            step="0.01"
+            min="0.01"
+            required
+            defaultValue={due > 0 ? due.toFixed(2) : ""}
+            onFocus={(event) => event.target.select()}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="notes">Observação (opcional)</Label>
