@@ -14,16 +14,12 @@ export function useSearchBox() {
   const urlValue = searchParams.get("q") ?? "";
   const [value, setValue] = useState(urlValue);
   const [sent, setSent] = useState(urlValue);
-  const [seen, setSeen] = useState(urlValue);
   const [isPending, startTransition] = useTransition();
 
-  // enquanto a nossa própria navegação não terminou, a URL ainda pode estar atrasada em relação ao digitado
-  if (!isPending && urlValue !== seen) {
-    setSeen(urlValue);
-    if (urlValue !== sent) {
-      setSent(urlValue);
-      setValue(urlValue);
-    }
+  // sem navegação nossa em andamento, URL diferente da pedida = mudou por fora (a caixa acompanha)
+  if (!isPending && urlValue !== sent) {
+    setSent(urlValue);
+    setValue(urlValue);
   }
 
   useEffect(() => {
