@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { Header } from "@/components/app/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { FlashToast } from "@/components/app/flash-toast";
 import { PresenceHeartbeat } from "@/components/presence-heartbeat";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Company, CompanyRole } from "@/types/company";
@@ -34,6 +35,7 @@ export function AppShell({
   return (
     <TooltipProvider delayDuration={200}>
       <PresenceHeartbeat />
+      <FlashToast />
       <SidebarProvider defaultOpen={defaultOpen}>
         {/* Primeiro elemento focável da página (antes da sidebar). */}
         <a

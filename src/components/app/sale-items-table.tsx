@@ -109,7 +109,7 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
   }
 
   const actions = (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col items-start gap-2">
       {dirty && (
         <button
           type="button"

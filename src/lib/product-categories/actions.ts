@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -66,6 +67,7 @@ export async function createCategoryAction(
 
   revalidatePath("/app/produtos");
   revalidatePath("/app/produtos/categorias");
+  await flash("Categoria criada.");
   redirect("/app/produtos/categorias");
 }
 
@@ -121,6 +123,7 @@ export async function updateCategoryAction(
 
   revalidatePath("/app/produtos");
   revalidatePath("/app/produtos/categorias");
+  await flash("Categoria atualizada.");
   redirect("/app/produtos/categorias");
 }
 
@@ -146,6 +149,7 @@ export async function deactivateCategoryAction(id: string): Promise<void> {
 
   revalidatePath("/app/produtos");
   revalidatePath("/app/produtos/categorias");
+  await flash("Categoria desativada.");
   redirect("/app/produtos/categorias");
 }
 
@@ -171,5 +175,6 @@ export async function reactivateCategoryAction(id: string): Promise<void> {
 
   revalidatePath("/app/produtos");
   revalidatePath("/app/produtos/categorias");
+  await flash("Categoria reativada.");
   redirect("/app/produtos/categorias");
 }

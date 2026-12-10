@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -714,6 +715,7 @@ export async function completeSaleAction(
   }
 
   revalidateSaleReflections(saleId);
+  await flash("Venda concluída com sucesso.");
   return { success: "Venda concluída com sucesso." };
 }
 
@@ -736,6 +738,7 @@ export async function completeSaleAsCourtesyAction(
   if (error) return { error: databaseMessage(error) ?? "Não foi possível registrar a cortesia." };
 
   revalidateSaleReflections(saleId);
+  await flash("Venda concluída como cortesia.");
   return { success: "Venda concluída como cortesia." };
 }
 
@@ -770,6 +773,7 @@ export async function cancelSaleAction(
   }
 
   revalidateSaleReflections(saleId);
+  await flash("Venda cancelada. O estoque foi restaurado quando aplicável.");
   return { success: "Venda cancelada. O estoque foi restaurado quando aplicável." };
 }
 
@@ -785,6 +789,7 @@ export async function removeSalePaymentAction(saleId: string, paymentId: string)
   if (error) return { error: error.message || "Não foi possível remover o pagamento." };
   revalidatePath("/app/caixa");
   revalidatePath("/app/financeiro");
+  await flash("Pagamento removido.");
   return {};
 }
 
@@ -799,5 +804,6 @@ export async function discardDraftSaleAction(saleId: string): Promise<{ error?: 
 
   revalidatePath("/app");
   revalidatePath("/app/vendas");
+  await flash("Rascunho descartado.");
   redirect("/app/vendas");
 }

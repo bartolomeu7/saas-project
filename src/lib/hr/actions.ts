@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -234,6 +235,7 @@ export async function createEmployeeAction(_prev: ActionResult, formData: FormDa
     const id = (Array.isArray(data) ? data[0] : data)?.id as string | undefined;
     if (error || !id) return { error: friendly(error, "Não foi possível salvar o funcionário.") };
     revalidateHr();
+    await flash("Funcionário cadastrado.");
     redirect(`/app/rh/${id}`);
   }
 
@@ -247,6 +249,7 @@ export async function createEmployeeAction(_prev: ActionResult, formData: FormDa
     .single();
   if (error || !data) return { error: "Não foi possível salvar o funcionário." };
   revalidateHr();
+  await flash("Funcionário cadastrado.");
   redirect(`/app/rh/${data.id}`);
 }
 
@@ -265,6 +268,7 @@ export async function updateEmployeeAction(id: string, _prev: ActionResult, form
     const { error } = await supabase.rpc("hr_save_clt_employee", saveCltRpcArgs(id, parsed));
     if (error) return { error: friendly(error, "Não foi possível salvar as alterações.") };
     revalidateHr(id);
+    await flash("Funcionário atualizado.");
     redirect(`/app/rh/${id}`);
   }
 
@@ -273,6 +277,7 @@ export async function updateEmployeeAction(id: string, _prev: ActionResult, form
   const { error } = await supabase.from("hr_employees").update(parsed).eq("id", id).eq("company_id", guard.companyId);
   if (error) return { error: "Não foi possível salvar as alterações." };
   revalidateHr(id);
+  await flash("Funcionário atualizado.");
   redirect(`/app/rh/${id}`);
 }
 
@@ -295,6 +300,7 @@ export async function setEmployeeStatusAction(id: string, status: "active" | "in
     console.error("[rh] não foi possível alterar o status", error);
     redirect(`/app/rh/${id}?erro=status`);
   }
+  await flash(status === "inactive" ? "Funcionário inativado." : "Funcionário reativado.");
   redirect(`/app/rh/${id}`);
 }
 
@@ -446,6 +452,7 @@ export async function closePeriodAction(_prev: ActionResult, formData: FormData)
   if (error) return { error: friendly(error, "Não foi possível fechar o período.") };
   revalidateHr(employeeId);
   const paymentId = (Array.isArray(data) ? data[0] : data)?.id as string | undefined;
+  await flash("Período fechado. Falta registrar o pagamento.");
   redirect(paymentId ? `/app/rh/pagamentos/${paymentId}` : `/app/rh/${employeeId}?aba=pagamentos`);
 }
 
@@ -484,6 +491,7 @@ export async function payPaymentAction(_prev: ActionResult, formData: FormData):
   revalidateHr(employeeId);
   revalidatePath(`/app/rh/pagamentos/${paymentId}`);
   revalidateMoney();
+  await flash("Pagamento registrado e lançado no Financeiro.");
   return { success: "Pagamento registrado e lançado no Financeiro." };
 }
 
@@ -498,6 +506,7 @@ export async function cancelPaymentAction(_prev: ActionResult, formData: FormDat
   const employeeId = (Array.isArray(data) ? data[0] : data)?.employee_id as string | undefined;
   revalidateHr(employeeId);
   revalidatePath(`/app/rh/pagamentos/${paymentId}`);
+  await flash("Pagamento cancelado. Os dias e lançamentos ficaram livres para um novo fechamento.");
   return { success: "Pagamento cancelado. Os dias e lançamentos ficaram livres para um novo fechamento." };
 }
 
@@ -580,6 +589,7 @@ async function closePayrollCore(formData: FormData): Promise<{ error: string } |
 export async function closePayrollAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const result = await closePayrollCore(formData);
   if ("error" in result) return { error: result.error };
+  await flash("Folha fechada. Falta registrar o pagamento.");
   redirect(result.paymentId ? `/app/rh/pagamentos/${result.paymentId}` : `/app/rh/${result.employeeId}?aba=pagamentos`);
 }
 
@@ -699,6 +709,7 @@ export async function closeVacationPayAction(_prev: ActionResult, formData: Form
   if (error) return { error: friendly(error, "Não foi possível gerar o pagamento das férias.") };
   revalidateVacations(employeeId);
   const paymentId = (Array.isArray(data) ? data[0] : data)?.id as string | undefined;
+  await flash("Pagamento das férias gerado.");
   redirect(paymentId ? `/app/rh/pagamentos/${paymentId}` : `/app/rh/${employeeId}?aba=ferias`);
 }
 
@@ -742,5 +753,6 @@ export async function closeThirteenthAction(_prev: ActionResult, formData: FormD
   if (error) return { error: friendly(error, "Não foi possível gerar a parcela do 13º.") };
   revalidateVacations(employeeId);
   const paymentId = (Array.isArray(data) ? data[0] : data)?.id as string | undefined;
+  await flash("Parcela do 13º gerada.");
   redirect(paymentId ? `/app/rh/pagamentos/${paymentId}` : `/app/rh/${employeeId}?aba=ferias`);
 }

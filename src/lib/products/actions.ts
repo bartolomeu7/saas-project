@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -7,6 +8,7 @@ import { getCurrentCompany } from "@/lib/companies/queries";
 import { can } from "@/lib/permissions/matrix";
 import { getCurrentUser } from "@/lib/auth/session";
 import { productSchema, stockAdjustmentSchema } from "@/lib/validations/product";
+import { unitFractionError } from "@/lib/validations/common";
 import { writeAuditLog } from "@/lib/audit/log";
 import { adjustProductStock } from "@/lib/products/stock";
 import { AUDIT_ACTIONS } from "@/types/audit";
@@ -59,6 +61,9 @@ export async function createProductAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
+
+  const fraction = unitFractionError(parsed.data.unit, parsed.data.stockQuantity, parsed.data.minimumStock);
+  if (fraction) return { error: fraction };
 
   const current = await getCurrentCompany();
   if (!current) {
@@ -115,6 +120,7 @@ export async function createProductAction(
 
   revalidatePath("/app");
   revalidatePath("/app/produtos");
+  await flash("Produto cadastrado.");
   redirect(`/app/produtos/${data.id}`);
 }
 
@@ -128,6 +134,9 @@ export async function updateProductAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
+
+  const fraction = unitFractionError(parsed.data.unit, parsed.data.minimumStock);
+  if (fraction) return { error: fraction };
 
   const current = await getCurrentCompany();
   if (!current) {
@@ -198,6 +207,7 @@ export async function updateProductAction(
   revalidatePath("/app");
   revalidatePath("/app/produtos");
   revalidatePath(`/app/produtos/${id}`);
+  await flash("Produto atualizado.");
   redirect(`/app/produtos/${id}`);
 }
 
@@ -224,6 +234,7 @@ export async function deactivateProductAction(id: string): Promise<void> {
   revalidatePath("/app");
   revalidatePath("/app/produtos");
   revalidatePath(`/app/produtos/${id}`);
+  await flash("Produto desativado.");
   redirect("/app/produtos");
 }
 
@@ -250,6 +261,7 @@ export async function reactivateProductAction(id: string): Promise<void> {
   revalidatePath("/app");
   revalidatePath("/app/produtos");
   revalidatePath(`/app/produtos/${id}`);
+  await flash("Produto reativado.");
   redirect(`/app/produtos/${id}`);
 }
 
@@ -274,6 +286,10 @@ export async function adjustStockAction(
 
   const supabase = await createSessionClient();
 
+  const { data: product } = await supabase.from("products").select("unit").eq("id", id).eq("company_id", current.company.id).maybeSingle();
+  const fraction = unitFractionError(product?.unit ?? "", parsed.data.newQuantity);
+  if (fraction) return { error: fraction };
+
   const result = await adjustProductStock({
     supabase,
     productId: id,
@@ -288,5 +304,6 @@ export async function adjustStockAction(
   revalidatePath("/app");
   revalidatePath("/app/produtos");
   revalidatePath(`/app/produtos/${id}`);
+  await flash("Estoque ajustado.");
   redirect(`/app/produtos/${id}`);
 }

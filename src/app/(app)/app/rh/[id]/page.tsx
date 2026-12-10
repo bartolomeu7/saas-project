@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConfirmActionForm } from "@/components/app/confirm-dialog";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
@@ -124,9 +125,19 @@ export default async function HrEmployeePage({
         actions={
           <div className="flex flex-wrap gap-2">
             <Link href={`${base}/editar`} className={cn(buttonVariants({ variant: "outline" }), "gap-2")}><Pencil className="h-4 w-4" aria-hidden /> Editar</Link>
-            <form action={deactivate}>
-              <Button type="submit" variant="outline">{employee.status === "active" ? "Inativar" : "Reativar"}</Button>
-            </form>
+            {employee.status === "active" ? (
+              <ConfirmActionForm
+                action={deactivate}
+                label="Inativar"
+                title={`Inativar "${employee.full_name}"?`}
+                description="Sai da lista de ativos e dos próximos pagamentos. O histórico é preservado e dá para reativar."
+                triggerClassName={cn(buttonVariants({ variant: "outline" }), "hover:no-underline")}
+              />
+            ) : (
+              <form action={deactivate}>
+                <Button type="submit" variant="outline">Reativar</Button>
+              </form>
+            )}
           </div>
         }
       />

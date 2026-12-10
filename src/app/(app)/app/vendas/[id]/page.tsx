@@ -164,7 +164,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                 {hasBalance && (
                   <p className="text-sm font-medium text-foreground">Falta receber {formatMoney(due)}</p>
                 )}
-                {sale.status !== "cancelled" && <SalePaymentForm saleId={sale.id} due={due} />}
+                {sale.status !== "cancelled" && <SalePaymentForm key={sale.payments.filter((p) => p.status === "refunded").length} saleId={sale.id} due={due} />}
               </div>
             </div>
           )}

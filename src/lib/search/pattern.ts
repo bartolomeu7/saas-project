@@ -22,7 +22,7 @@ const REGEX_SPECIAL = /[\\^$.|?*+()[\]{}]/g;
 
 /** Remove o que tem significado especial no filtro `.or()` do PostgREST (vírgula, parênteses, aspas, barra invertida). */
 export function sanitizeSearchTerm(raw: string): string {
-  return raw.replace(/[,()"\\]/g, "").trim();
+  return raw.replace(/[,()"\\]/g, "").replace(/\s+/g, " ").trim();
 }
 
 /** Expressão regular (Postgres, sem diferenciar maiúscula) que ignora acentos. Termo vazio → null. */

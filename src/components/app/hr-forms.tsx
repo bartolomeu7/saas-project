@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useFormState } from "react-dom";
+import { useFormState, useFormStatus } from "react-dom";
 import type { ActionResult } from "@/lib/auth/actions";
 import {
   addAdjustmentAction,
@@ -266,8 +266,9 @@ export function ClosePeriodForm({
 export function PayPaymentForm({ paymentId, today, defaultMethod }: { paymentId: string; today: string; defaultMethod?: string }) {
   const [state, formAction] = useFormState(payPaymentAction, initialState);
   const keepInput = useKeepInputOnError(state);
+  const formRef = useRef<HTMLFormElement>(null);
   return (
-    <form action={formAction} onReset={keepInput} className="grid gap-3 rounded-lg border p-4 sm:grid-cols-3 sm:items-end">
+    <form ref={formRef} action={formAction} onReset={keepInput} className="grid gap-3 rounded-lg border p-4 sm:grid-cols-3 sm:items-end">
       <input type="hidden" name="paymentId" value={paymentId} />
       <div className="sm:col-span-3"><FormMessage state={state} /></div>
       <div className="flex flex-col gap-2">
@@ -282,8 +283,22 @@ export function PayPaymentForm({ paymentId, today, defaultMethod }: { paymentId:
         <Label htmlFor="pay_date">Data do pagamento</Label>
         <Input id="pay_date" name="paid_on" type="date" defaultValue={today} max={today} />
       </div>
-      <SubmitButton state={state} pendingLabel="Registrando..." successLabel="Pago">Marcar como pago</SubmitButton>
+      <PayConfirmButton onConfirm={() => formRef.current?.requestSubmit()} />
     </form>
+  );
+}
+
+/** Pagamento marcado como pago não tem estorno: pergunta antes. */
+function PayConfirmButton({ onConfirm }: { onConfirm: () => void }) {
+  const { pending } = useFormStatus();
+  return (
+    <ConfirmDialog
+      title="Marcar como pago?"
+      description="O valor é lançado como despesa no Financeiro. Depois de pago não dá para desfazer."
+      confirmLabel="Marcar como pago"
+      onConfirm={onConfirm}
+      trigger={<Button type="button" disabled={pending} className="w-full">{pending ? "Registrando..." : "Marcar como pago"}</Button>}
+    />
   );
 }
 

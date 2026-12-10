@@ -55,3 +55,10 @@ export const boundedQuantity = (label: string) =>
     .number({ invalid_type_error: `Informe uma quantidade válida para ${label}.` })
     .min(0, notNegative(label))
     .max(MAX_QUANTITY, `${capitalize(label)} é grande demais (máximo ${MAX_QUANTITY.toLocaleString("pt-BR")}).`);
+
+/** Produto contado em unidades não tem meia unidade: "2,5 un" é erro de digitação. Retorna a mensagem ou null. */
+export function unitFractionError(unit: string, ...quantities: number[]): string | null {
+  return unit === "un" && quantities.some((q) => !Number.isInteger(q))
+    ? "Produto vendido por unidade (un) só aceita quantidade inteira. Para frações, mude a unidade."
+    : null;
+}

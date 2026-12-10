@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -34,6 +35,7 @@ export async function createQuoteAction(_prev: ActionResult, formData: FormData)
   if (error || typeof data !== "string") return { error: error ? friendly(error, "Não foi possível criar o orçamento. Tente novamente.") : "Não foi possível criar o orçamento. Tente novamente." };
 
   revalidatePath("/app/orcamentos");
+  await flash("Orçamento criado.");
   redirect(`/app/orcamentos/${data}`);
 }
 
@@ -50,6 +52,7 @@ export async function updateQuoteAction(quoteId: string, _prev: ActionResult, fo
 
   revalidatePath("/app/orcamentos");
   revalidatePath(`/app/orcamentos/${quoteId}`);
+  await flash("Orçamento salvo.");
   redirect(`/app/orcamentos/${quoteId}`);
 }
 
@@ -91,6 +94,7 @@ export async function deleteQuoteAction(quoteId: string): Promise<ActionResult> 
   if (error) return { error: friendly(error, "Não foi possível excluir o orçamento. Tente novamente.") };
 
   revalidatePath("/app/orcamentos");
+  await flash("Orçamento excluído.");
   redirect("/app/orcamentos");
 }
 
@@ -104,5 +108,6 @@ export async function duplicateQuoteAction(quoteId: string): Promise<ActionResul
   if (error || typeof data !== "string") return { error: error ? friendly(error, "Não foi possível duplicar o orçamento. Tente novamente.") : "Não foi possível duplicar o orçamento. Tente novamente." };
 
   revalidatePath("/app/orcamentos");
+  await flash("Orçamento duplicado.");
   redirect(`/app/orcamentos/${data}/editar`);
 }

@@ -109,7 +109,7 @@ export default async function DashboardPage() {
       monthRange.from && monthRange.to
         ? getSalesRevenueByDay(company.id, monthRange.from, monthRange.to)
         : Promise.resolve([]),
-      listSales({ companyId: company.id, pageSize: 5 }),
+      listSales({ companyId: company.id, status: "open", pageSize: 5 }),
       // o Dashboard continua abrindo se só a meta falhar: o cartão é que some
       canSeeGoal ? getCurrentRevenueGoal(company.id).catch(() => null) : Promise.resolve(null),
     ]);
@@ -160,8 +160,8 @@ export default async function DashboardPage() {
           <article className="prime-kpi-card">
             <div className="prime-kpi-icon"><ShoppingCart className="h-4 w-4" /></div>
             <p>Vendas no mês</p>
-            <strong>{saleStats.totalInPeriod}</strong>
-            <span>{saleStats.completedCount} concluídas</span>
+            <strong>{saleStats.completedCount}</strong>
+            <span>concluídas no mês</span>
           </article>
           <article className="prime-kpi-card">
             <div className="prime-kpi-icon"><CircleDollarSign className="h-4 w-4" /></div>
@@ -171,8 +171,8 @@ export default async function DashboardPage() {
           </article>
           <article className="prime-kpi-card">
             <div className="prime-kpi-icon"><Users className="h-4 w-4" /></div>
-            <p>Clientes</p>
-            <strong>{customerStats.total}</strong>
+            <p>Clientes ativos</p>
+            <strong>{customerStats.active}</strong>
             <span>{customerStats.recent} novos nos últimos 7 dias</span>
           </article>
           <article className="prime-kpi-card" data-alert={attentionCount > 0 ? "true" : "false"}>
@@ -299,9 +299,9 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="mt-4 space-y-2">
-            <Link href="/app/produtos" className="prime-health-row"><Package className="h-4 w-4" /><span>Produtos</span><strong>{productStats.total}</strong></Link>
-            <Link href="/app/servicos" className="prime-health-row"><Wrench className="h-4 w-4" /><span>Serviços</span><strong>{serviceStats.total}</strong></Link>
-            <Link href="/app/clientes" className="prime-health-row"><Users className="h-4 w-4" /><span>Clientes ativos</span><strong>{customerStats.active}</strong></Link>
+            <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>Produtos ativos</span><strong>{productStats.active}</strong></Link>
+            <Link href="/app/servicos?status=active" className="prime-health-row"><Wrench className="h-4 w-4" /><span>Serviços ativos</span><strong>{serviceStats.active}</strong></Link>
+            <Link href="/app/clientes?status=active" className="prime-health-row"><Users className="h-4 w-4" /><span>Clientes ativos</span><strong>{customerStats.active}</strong></Link>
           </div>
         </div>
       </section>
