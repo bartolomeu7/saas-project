@@ -92,6 +92,9 @@ export async function listProducts(
 
   if (status !== "all") {
     query = query.eq("status", status);
+  } else if (stockLevel !== "all") {
+    // as faixas de estoque contam só os ativos, como os cartões e o Dashboard
+    query = query.eq("status", "active");
   }
   if (categoryId) {
     query = query.eq("category_id", categoryId);

@@ -75,6 +75,11 @@ export async function runRaffleAction(
     return { error: `Informe uma quantidade de vencedores entre 1 e ${MAX_WINNERS}.` };
   }
 
+  // datas AAAA-MM-DD: comparar como texto já vale como comparar datas
+  if ((registeredFrom && registeredTo && registeredFrom > registeredTo) || (purchasedFrom && purchasedTo && purchasedFrom > purchasedTo)) {
+    return { error: "A data inicial é depois da data final. Troque as datas." };
+  }
+
   const current = await getCurrentCompany();
   if (!current) {
     return { error: "Nenhuma empresa encontrada para o usuário atual." };

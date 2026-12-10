@@ -35,6 +35,8 @@ export function ServicePicker({
   const [isAdding, startAdding] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
+  // último termo já respondido: o aviso de "nenhum" só aparece depois da resposta, não enquanto se digita
+  const [searched, setSearched] = useState("");
 
   useEffect(() => {
     if (!query.trim()) {
@@ -47,6 +49,7 @@ export function ServicePicker({
         const picks = await searchServicesAction(query);
         if (requestId.current === currentRequest) {
           setResults(picks);
+          setSearched(query);
         }
       });
     }, 300);
@@ -89,6 +92,9 @@ export function ServicePicker({
 
       {error && <p className="text-xs text-destructive">{error}</p>}
       {isSearching && <p className="text-xs text-muted-foreground">Buscando...</p>}
+      {!isSearching && query.trim() && searched === query && results.length === 0 && (
+        <p role="status" className="text-xs text-muted-foreground">Nenhum serviço encontrado.</p>
+      )}
 
       {results.length > 0 && (
         <ul className="flex flex-col gap-1 rounded-md border border-border bg-card p-1">

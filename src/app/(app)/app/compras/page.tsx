@@ -93,6 +93,7 @@ export default async function PurchasesPage({
               <input
                 name="q"
                 type="search"
+                key={searchParams?.q ?? ""}
                 defaultValue={searchParams?.q ?? ""}
                 aria-label="Buscar pedido ou fornecedor"
                 placeholder="Buscar pedido ou fornecedor..."
@@ -142,11 +143,11 @@ export default async function PurchasesPage({
                         <div className="min-w-0">
                           <Link
                             href={"/app/compras/" + order.id}
-                            className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                            className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline"
                           >
                             {order.order_number ?? "PC-" + order.id.slice(0, 8).toUpperCase()}
                           </Link>
-                          <span className="block truncate text-xs text-muted-foreground md:hidden">
+                          <span className="block max-w-[11rem] truncate sm:max-w-[18rem] text-xs text-muted-foreground md:hidden">
                             {order.suppliers?.name ?? "Sem fornecedor"}
                           </span>
                         </div>

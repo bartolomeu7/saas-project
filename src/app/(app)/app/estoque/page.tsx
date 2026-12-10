@@ -84,7 +84,7 @@ export default async function StockPage({
                   <Package className="h-4 w-4" strokeWidth={1.75} />
                 </ListAvatar>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/app/produtos/${p.id}`} className="block truncate font-medium hover:underline">
+                  <Link href={`/app/produtos/${p.id}`} title={p.name} className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium hover:underline">
                     {p.name}
                   </Link>
                   <p className="text-xs text-muted-foreground">

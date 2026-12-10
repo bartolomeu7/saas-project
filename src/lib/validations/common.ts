@@ -41,14 +41,17 @@ export const optionalCleanText = (max: number) =>
 /** "o estoque atual" → "O estoque atual": as mensagens de validação começam com maiúscula. */
 const capitalize = (text: string) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
 
+/** Concorda com o rótulo: "A quantidade não pode ser negativa", "O preço não pode ser negativo". */
+const notNegative = (label: string) => `${capitalize(label)} não pode ser ${label.startsWith("a ") ? "negativa" : "negativo"}.`;
+
 export const boundedMoney = (label: string) =>
   z.coerce
     .number({ invalid_type_error: `Informe um valor válido para ${label}.` })
-    .min(0, `${capitalize(label)} não pode ser negativo.`)
+    .min(0, notNegative(label))
     .max(MAX_MONEY, `${capitalize(label)} é grande demais (máximo ${MAX_MONEY.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}).`);
 
 export const boundedQuantity = (label: string) =>
   z.coerce
     .number({ invalid_type_error: `Informe uma quantidade válida para ${label}.` })
-    .min(0, `${capitalize(label)} não pode ser negativo.`)
+    .min(0, notNegative(label))
     .max(MAX_QUANTITY, `${capitalize(label)} é grande demais (máximo ${MAX_QUANTITY.toLocaleString("pt-BR")}).`);

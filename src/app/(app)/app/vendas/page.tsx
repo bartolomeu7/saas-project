@@ -98,7 +98,7 @@ export default async function SalesPage({
         }
       />
 
-      {!hasAnySale && !q && status === "all" && paymentStatus === "all" ? (
+      {!hasAnySale && !q && status === "all" && paymentStatus === "all" && period === "all" ? (
         <EmptyState
           title="Você ainda não possui vendas."
           description="Registre sua primeira venda para começar a acompanhar o desempenho da empresa."

@@ -85,7 +85,7 @@ export default async function CustomersPage({
         <>
           <CustomerStats stats={stats} />
           {/* os cartões são sempre da empresa inteira: com busca ou filtro na lista, isso precisa estar dito */}
-          {result.total !== stats.total && (
+          {(q || status !== "all") && result.total !== stats.total && (
             <p className="-mt-3 text-xs text-muted-foreground">Os cartões mostram o total da empresa. A lista abaixo mostra {result.total} de {stats.total} por causa da busca ou do filtro.</p>
           )}
 

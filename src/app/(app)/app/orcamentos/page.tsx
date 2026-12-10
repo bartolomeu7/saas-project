@@ -63,6 +63,7 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
               <input
                 name="q"
                 type="search"
+                key={searchParams?.q ?? ""}
                 defaultValue={searchParams?.q ?? ""}
                 aria-label="Buscar orçamento ou cliente"
                 placeholder="Buscar número, cliente ou assunto..."
@@ -106,10 +107,10 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
                             <FileSignature className="h-4 w-4" strokeWidth={1.75} />
                           </ListAvatar>
                           <div className="min-w-0">
-                            <Link href={`/app/orcamentos/${quote.id}`} className="block truncate font-medium text-foreground underline-offset-4 hover:underline">
+                            <Link href={`/app/orcamentos/${quote.id}`} className="block max-w-[11rem] truncate sm:max-w-[18rem] font-medium text-foreground underline-offset-4 hover:underline">
                               {quote.number}
                             </Link>
-                            <span className="block truncate text-xs text-muted-foreground md:hidden">{quote.customer_name}</span>
+                            <span className="block max-w-[11rem] truncate sm:max-w-[18rem] text-xs text-muted-foreground md:hidden">{quote.customer_name}</span>
                           </div>
                         </div>
                       </TableCell>
