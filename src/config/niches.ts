@@ -200,3 +200,12 @@ export function disabledModules(chosen: string[]): string[] {
   chosen.forEach(add);
   return OPTIONAL_MODULES.filter((module) => !on.has(module.id)).map((module) => module.id);
 }
+
+/** Clique numa caixa: marcar liga o que o módulo precisa; desmarcar desliga quem depende dele. */
+export function toggleModule(on: string[], id: string, checked: boolean): string[] {
+  const withRequired = (ids: string[]) => {
+    const off = disabledModules(ids);
+    return OPTIONAL_MODULES.map((module) => module.id).filter((other) => !off.includes(other));
+  };
+  return checked ? withRequired([...on, id]) : on.filter((other) => !withRequired([other]).includes(id));
+}

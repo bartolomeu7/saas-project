@@ -1,10 +1,19 @@
-import { OPTIONAL_MODULES } from "@/config/niches";
+import type { FormEvent } from "react";
+import { OPTIONAL_MODULES, toggleModule } from "@/config/niches";
 import { Badge } from "@/components/ui/badge";
+
+/** Sem isso o servidor religa em silêncio o módulo desmarcado de que outro marcado depende. */
+function syncBoxes(event: FormEvent<HTMLFieldSetElement>) {
+  const clicked = event.target as HTMLInputElement;
+  const boxes = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input[name="module"]'));
+  const on = toggleModule(boxes.filter((box) => box.checked).map((box) => box.value), clicked.value, clicked.checked);
+  for (const box of boxes) box.checked = on.includes(box.value);
+}
 
 /** Caixas de marcar dos módulos (campo "module"). `essential` ganha o selo. */
 export function ModulePicker({ essential, enabled }: { essential: string[]; enabled: string[] }) {
   return (
-    <fieldset className="grid gap-2 sm:grid-cols-2">
+    <fieldset className="grid gap-2 sm:grid-cols-2" onChange={syncBoxes}>
       <legend className="mb-2 text-sm text-muted-foreground">
         Dashboard, Clientes, Vendas, Financeiro, Relatórios, Equipe, Assinatura e Configurações ficam sempre ligados.
       </legend>
