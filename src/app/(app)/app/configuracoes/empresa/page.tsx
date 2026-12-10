@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CompanyEditForm } from "@/components/settings/company-edit-form";
+import { CompanyNicheForm } from "@/components/settings/company-niche-form";
 import { CompanyLogoCard } from "@/components/settings/company-logo-card";
 import { CompanyProfileForm } from "@/components/settings/company-profile-form";
 import { QuoteDefaultsForm } from "@/components/settings/quote-defaults-form";
@@ -8,6 +9,7 @@ import { QuoteStyleForm } from "@/components/settings/quote-style-form";
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Badge } from "@/components/ui/badge";
+import { getNicheProfile } from "@/config/niches";
 import { getCompanyLogoMeta, getCurrentCompany, getQuoteDefaults, getQuoteStyle } from "@/lib/companies/queries";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
 
@@ -32,6 +34,18 @@ export default async function CompanySettingsPage() {
         badge={<Badge variant={company.status === "active" ? "success" : "muted"}>{company.status === "active" ? "Ativa" : "Inativa"}</Badge>}
       >
         <CompanyEditForm name={company.name} businessType={company.business_type} />
+      </SettingsSection>
+
+      <SettingsSection
+        id="empresa-ramo"
+        title="Tipo de empresa e ramo"
+        description="Ajusta o texto e os atalhos do painel. Nenhum módulo é escondido."
+      >
+        <CompanyNicheForm
+          regime={company.business_regime ?? "nao_informado"}
+          niche={getNicheProfile(company.niche).slug}
+          nicheCustom={company.niche_custom ?? ""}
+        />
       </SettingsSection>
 
       <SettingsSection

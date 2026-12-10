@@ -6,6 +6,8 @@ import { ACCOUNT_BLOCKED_PATH, AccountInactiveError } from "@/lib/auth/account-s
 import { getCurrentUser, getCurrentProfile } from "@/lib/auth/session";
 import { getClerkInternalUserId } from "@/lib/auth/clerk-session";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { onboardingStepPath } from "@/config/niches";
+import { canEditCompany } from "@/lib/settings/nav";
 import { AppShell } from "@/components/app/app-shell";
 import { ClerkAppProvider } from "@/components/clerk/clerk-app-provider";
 import { ThemeSync } from "@/components/settings/theme-sync";
@@ -70,6 +72,11 @@ export default async function AppLayout({
 
   if (!current) {
     redirect("/onboarding");
+  }
+
+  // Empresa nova responde tipo e ramo antes de usar o app (retoma de onde parou). Funcionário não responde.
+  if (current.company.onboarding_completed === false && canEditCompany(current.role)) {
+    redirect(onboardingStepPath(current.company));
   }
 
   const defaultOpen = (await cookies()).get("sidebar_state")?.value !== "false";

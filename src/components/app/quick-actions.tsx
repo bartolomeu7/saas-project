@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { UserPlus, Package, ShoppingCart, Wrench, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSaleSegmentHints } from "@/config/sale-segments";
+import { sortByShortcuts } from "@/config/niches";
 import type { BusinessType } from "@/types/company";
 
 interface QuickAction {
@@ -64,8 +65,9 @@ function QuickActionButton({ action }: { action: QuickAction }) {
   );
 }
 
-export function QuickActions({ businessType }: { businessType: BusinessType }) {
-  const actions = buildActions(businessType);
+export function QuickActions({ businessType, order = [] }: { businessType: BusinessType; order?: string[] }) {
+  // Ordem do ramo da empresa; o módulo é o trecho depois de /app/.
+  const actions = sortByShortcuts(buildActions(businessType), (action) => action.href.split("/")[2] ?? "", order);
   return (
     <div className="flex flex-wrap gap-3">
       {actions.map((action) => (

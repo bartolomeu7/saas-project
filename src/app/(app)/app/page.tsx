@@ -26,6 +26,8 @@ import { monthName } from "@/lib/reports/goal";
 import { can } from "@/lib/permissions/matrix";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 import { QuickActions } from "@/components/app/quick-actions";
+import { NicheModules } from "@/components/app/niche-modules";
+import { getNicheProfile } from "@/config/niches";
 import { BarChart } from "@/components/admin/admin-charts";
 import { SaleStatusBadge } from "@/components/app/sale-status-badge";
 
@@ -115,6 +117,8 @@ export default async function DashboardPage() {
     ]);
 
   const saleHints = getSaleSegmentHints(company.business_type);
+  const niche = getNicheProfile(company.niche);
+  const greeting = firstName(profile?.full_name) ? `Olá, ${firstName(profile?.full_name)}.` : "Olá.";
   const completedSetup = [
     customerStats.total > 0,
     productStats.total > 0 || serviceStats.total > 0,
@@ -132,21 +136,23 @@ export default async function DashboardPage() {
         <div className="min-w-0">
           <span className="prime-dashboard-eyebrow">
             <Sparkles className="h-3.5 w-3.5" />
-            Visão operacional
+            Visão operacional{company.niche_custom ? ` · ${company.niche_custom}` : ""}
           </span>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {firstName(profile?.full_name) ? `Olá, ${firstName(profile?.full_name)}.` : "Olá."}
+            {greeting} {niche.welcome_title}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            O que está acontecendo na {company.name} hoje.
+            {niche.welcome_subtitle || `O que está acontecendo na ${company.name} hoje.`}
           </p>
           <p className="mt-1 text-xs text-muted-foreground first-letter:uppercase">{todayLabel()}</p>
         </div>
         {/* Atalhos no topo (antes ficavam num painel solto no meio da página). */}
         <div className="prime-dashboard-actions" aria-label="Atalhos">
-          <QuickActions businessType={company.business_type} />
+          <QuickActions businessType={company.business_type} order={niche.shortcut_order} />
         </div>
       </section>
+
+      <NicheModules profile={niche} role={current.role} />
 
       <section aria-labelledby="dashboard-kpis">
         <div className="mb-3 flex items-center justify-between">

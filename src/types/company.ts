@@ -45,6 +45,11 @@ export interface Company {
   neighborhood?: string | null;
   city?: string | null;
   state?: string | null;
+  /** Onboarding por ramo (fase 1). Ausentes só se a migração ainda não rodou. */
+  business_regime?: string | null;
+  niche?: string | null;
+  niche_custom?: string | null;
+  onboarding_completed?: boolean | null;
 }
 
 /** Espelha a tabela public.company_members. */

@@ -76,7 +76,8 @@ export async function createCompanyAction(
     };
   }
 
-  redirect("/app");
+  // Empresa nova: segue para o tipo e o ramo (quem não precisa é mandado de volta ao painel).
+  redirect("/onboarding/tipo-empresa");
 }
 
 /**
