@@ -5,6 +5,7 @@ import { ogImage, siteConfig } from "@/config/site";
 import "./globals.css";
 import "./site.css";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteBeacon } from "@/components/site-beacon";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -38,6 +39,7 @@ export default function RootLayout({
       <body className="min-h-screen font-sans antialiased">
         {children}
         <Toaster />
+        <SiteBeacon />
       </body>
     </html>
   );

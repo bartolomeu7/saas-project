@@ -5820,6 +5820,22 @@ export type Database = {
         }
         Returns: Database["public"]["Tables"]["company_booking_settings"]["Row"]
       }
+      record_site_visit: {
+        Args: {
+          p_country: string | null
+          p_device: string
+          p_network: string
+          p_path: string
+          p_ping: boolean
+          p_source: string | null
+          p_visitor: string
+        }
+        Returns: undefined
+      }
+      get_platform_metrics: {
+        Args: { p_period: string }
+        Returns: Json
+      }
       public_catalog_info: {
         Args: { p_slug: string }
         Returns: Json
