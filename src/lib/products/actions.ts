@@ -97,6 +97,7 @@ export async function createProductAction(
       stock_quantity: parsed.data.stockQuantity,
       minimum_stock: parsed.data.minimumStock,
       status: parsed.data.status,
+      show_in_catalog: formData.get("showInCatalog") === "on",
     })
     .select("id")
     .single();
@@ -177,6 +178,7 @@ export async function updateProductAction(
       // (ex.: uma venda concluída enquanto a tela de edição estava aberta).
       minimum_stock: parsed.data.minimumStock,
       status: parsed.data.status,
+      show_in_catalog: formData.get("showInCatalog") === "on",
     })
     // Redundante com a RLS de propósito (defesa em profundidade).
     .eq("id", id)

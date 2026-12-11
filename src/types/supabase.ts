@@ -466,6 +466,179 @@ export type Database = {
           },
         ]
       }
+      catalog_settings: {
+        Row: {
+          company_id: string
+          enabled: boolean
+          slug: string
+          whatsapp: string | null
+          delivery_fee_type: string
+          delivery_fee_value: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          company_id: string
+          enabled?: boolean
+          slug: string
+          whatsapp?: string | null
+          delivery_fee_type?: string
+          delivery_fee_value?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          enabled?: boolean
+          slug?: string
+          whatsapp?: string | null
+          delivery_fee_type?: string
+          delivery_fee_value?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      catalog_delivery_neighborhoods: {
+        Row: {
+          id: string
+          company_id: string
+          neighborhood: string
+          fee: number
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          neighborhood: string
+          fee: number
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          neighborhood?: string
+          fee?: number
+        }
+        Relationships: []
+      }
+      product_photos: {
+        Row: {
+          product_id: string
+          company_id: string
+          content_type: string
+          data_base64: string
+          updated_at: string
+        }
+        Insert: {
+          product_id: string
+          company_id: string
+          content_type: string
+          data_base64: string
+          updated_at?: string
+        }
+        Update: {
+          product_id?: string
+          company_id?: string
+          content_type?: string
+          data_base64?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      catalog_orders: {
+        Row: {
+          id: string
+          company_id: string
+          number: number
+          source: string
+          customer_name: string
+          customer_phone: string
+          customer_address: Json
+          subtotal: number
+          delivery_fee: number
+          total: number
+          payment_method: string
+          ip_hash: string | null
+          consent_at: string
+          seen_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          number: number
+          source?: string
+          customer_name: string
+          customer_phone: string
+          customer_address: Json
+          subtotal: number
+          delivery_fee: number
+          total: number
+          payment_method: string
+          ip_hash?: string | null
+          consent_at: string
+          seen_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          number?: number
+          source?: string
+          customer_name?: string
+          customer_phone?: string
+          customer_address?: Json
+          subtotal?: number
+          delivery_fee?: number
+          total?: number
+          payment_method?: string
+          ip_hash?: string | null
+          consent_at?: string
+          seen_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      catalog_order_items: {
+        Row: {
+          id: string
+          order_id: string
+          company_id: string
+          product_id: string | null
+          name: string
+          unit: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          company_id: string
+          product_id?: string | null
+          name: string
+          unit: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          company_id?: string
+          product_id?: string | null
+          name?: string
+          unit?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_booking_settings: {
         Row: {
           company_id: string
@@ -2314,6 +2487,7 @@ export type Database = {
           minimum_stock: number
           name: string
           sale_price: number
+          show_in_catalog: boolean
           sku: string | null
           status: Database["public"]["Enums"]["product_status"]
           stock_quantity: number
@@ -2331,6 +2505,7 @@ export type Database = {
           minimum_stock?: number
           name: string
           sale_price?: number
+          show_in_catalog?: boolean
           sku?: string | null
           status?: Database["public"]["Enums"]["product_status"]
           stock_quantity?: number
@@ -2348,6 +2523,7 @@ export type Database = {
           minimum_stock?: number
           name?: string
           sale_price?: number
+          show_in_catalog?: boolean
           sku?: string | null
           status?: Database["public"]["Enums"]["product_status"]
           stock_quantity?: number
@@ -5643,6 +5819,39 @@ export type Database = {
           p_step_minutes: number
         }
         Returns: Database["public"]["Tables"]["company_booking_settings"]["Row"]
+      }
+      public_catalog_info: {
+        Args: { p_slug: string }
+        Returns: Json
+      }
+      public_catalog_order: {
+        Args: {
+          p_address: Json
+          p_consent: boolean
+          p_ip_hash: string | null
+          p_items: Json
+          p_name: string
+          p_neighborhood_id: string | null
+          p_payment: string
+          p_phone: string
+          p_slug: string
+        }
+        Returns: Json
+      }
+      public_catalog_photo: {
+        Args: { p_product_id: string; p_slug: string }
+        Returns: { content_type: string; data_base64: string }[]
+      }
+      save_catalog_settings: {
+        Args: {
+          p_delivery_fee_type: string
+          p_delivery_fee_value: number
+          p_enabled: boolean
+          p_neighborhoods: Json
+          p_slug: string
+          p_whatsapp: string
+        }
+        Returns: Database["public"]["Tables"]["catalog_settings"]["Row"]
       }
       public_booking_info: {
         Args: { p_slug: string }

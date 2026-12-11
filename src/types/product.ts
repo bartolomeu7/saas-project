@@ -47,6 +47,8 @@ export interface Product {
   stock_quantity: number;
   minimum_stock: number;
   status: ProductStatus;
+  /** Aparece no catálogo público (quando ativo e com preço). */
+  show_in_catalog: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -80,6 +82,7 @@ export type ProductFormFields = Pick<
   | "barcode"
   | "description"
   | "unit"
+  | "show_in_catalog"
   | "cost_price"
   | "sale_price"
   | "stock_quantity"

@@ -1,0 +1,56 @@
+import "server-only";
+
+import { createSessionClient } from "@/lib/supabase/server";
+import { required } from "@/lib/supabase/required";
+import type { OrderAddress } from "@/lib/catalog/order";
+
+export interface CatalogSettings {
+  enabled: boolean;
+  slug: string;
+  whatsapp: string | null;
+  delivery_fee_type: "fixed" | "by_neighborhood" | "disabled";
+  delivery_fee_value: number;
+  updated_at: string;
+  neighborhoods: { name: string; fee: number }[];
+}
+
+export async function getCatalogSettings(companyId: string): Promise<CatalogSettings | null> {
+  const supabase = await createSessionClient();
+  const [settings, neighborhoods] = await Promise.all([
+    supabase.from("catalog_settings").select("enabled,slug,whatsapp,delivery_fee_type,delivery_fee_value,updated_at").eq("company_id", companyId).maybeSingle(),
+    supabase.from("catalog_delivery_neighborhoods").select("neighborhood,fee").eq("company_id", companyId).order("neighborhood"),
+  ]);
+  if (settings.error) throw new Error(`Não foi possível carregar o catálogo: ${settings.error.message}`);
+  if (!settings.data) return null;
+  return {
+    ...(settings.data as Omit<CatalogSettings, "neighborhoods">),
+    neighborhoods: (neighborhoods.data ?? []).map((row) => ({ name: row.neighborhood, fee: Number(row.fee) })),
+  };
+}
+
+export interface CatalogOrder {
+  id: string;
+  number: number;
+  customer_name: string;
+  customer_phone: string;
+  customer_address: OrderAddress;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  payment_method: string;
+  seen_at: string | null;
+  created_at: string;
+  catalog_order_items: { id: string; name: string; unit: string; quantity: number; unit_price: number }[];
+}
+
+/** Os pedidos mais recentes. ponytail: só os 100 últimos; paginar quando alguém precisar do histórico. */
+export async function listCatalogOrders(companyId: string): Promise<CatalogOrder[]> {
+  const supabase = await createSessionClient();
+  const result = await supabase
+    .from("catalog_orders")
+    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,seen_at,created_at,catalog_order_items(id,name,unit,quantity,unit_price)")
+    .eq("company_id", companyId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  return required(result, "carregar os pedidos do catálogo") as unknown as CatalogOrder[];
+}
