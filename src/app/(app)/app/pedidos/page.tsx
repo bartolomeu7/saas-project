@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { OrderStatusButton } from "@/components/catalog/order-status-button";
-import { formatAddress, money, ORDER_STATUS, paymentLabel, whatsappLink, type OrderStatus } from "@/lib/catalog/order";
+import { formatAddress, hasNotify, money, notifyLink, ORDER_STATUS, validPhone, paymentLabel, whatsappLink, type OrderStatus } from "@/lib/catalog/order";
 import { listCatalogOrders } from "@/lib/catalog/queries";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { canEditCompany } from "@/lib/settings/nav";
@@ -33,6 +33,9 @@ export default async function CatalogOrdersPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Pedidos online</h1>
           <p className="text-sm text-muted-foreground">Pedidos feitos pelos clientes no seu catálogo. Os 100 mais recentes.</p>
+          <p className="mt-2 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm">
+            Para enviar as mensagens, o WhatsApp precisa estar conectado no navegador deste dispositivo.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {unseen > 1 ? <OrderStatusButton orderId={null} from="novo">Marcar todos como vistos</OrderStatusButton> : null}
@@ -81,6 +84,15 @@ export default async function CatalogOrdersPage() {
                 >
                   Falar no WhatsApp
                 </a>
+                {hasNotify(order.status) ? (
+                  validPhone(order.customer_phone) ? (
+                    <a href={notifyLink(order.status, order.number, order.customer_phone)!} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+                      Avisar cliente
+                    </a>
+                  ) : (
+                    <span aria-disabled="true" title="Pedido sem telefone do cliente" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "pointer-events-none opacity-50")}>Avisar cliente</span>
+                  )
+                ) : null}
                 {step.action ? <OrderStatusButton key={order.status} orderId={order.id} from={order.status}>{step.action}</OrderStatusButton> : null}
               </div>
             </li>

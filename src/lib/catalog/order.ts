@@ -88,6 +88,22 @@ export const ORDER_STATUS = {
 } as const;
 
 export type OrderStatus = keyof typeof ORDER_STATUS;
+/** Aviso pronto para o lojista mandar ao cliente em cada etapa (só abre o WhatsApp, nada sai sozinho). */
+const NOTIFY_TEXT: Partial<Record<OrderStatus, (number: number) => string>> = {
+  em_producao: (n) => `🍳 Seu pedido #${n} entrou em produção! Já estamos preparando.`,
+  pronto: (n) => `✅ Seu pedido #${n} está pronto! Em breve sairá para entrega.`,
+  saiu_entrega: (n) => `🛵 Seu pedido #${n} saiu para entrega! Logo chega aí.`,
+  concluido: (n) => `🎉 Seu pedido #${n} foi concluído. Obrigado pela preferência!`,
+};
+
+/** Link "Avisar cliente"; null quando a etapa não tem aviso ou o telefone não serve (55 + DDD + número). */
+export const notifyLink = (status: OrderStatus, number: number, phone: string) => {
+  const text = NOTIFY_TEXT[status];
+  return text ? whatsappLink(phone, text(number)) : null;
+};
+export const hasNotify = (status: OrderStatus) => status in NOTIFY_TEXT;
+export const validPhone = (phone: string) => phone.replace(/\D/g, "").length >= 12;
+
 export const isOrderStatus = (value: unknown): value is OrderStatus => typeof value === "string" && Object.hasOwn(ORDER_STATUS, value);
 
 const SERVICE_NICHES = ["estetica", "lava_rapido", "estetica_automotiva"];
