@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { visibleNavGroups } from "@/components/app/visible-nav";
 import type { CompanyRole } from "@/types/company";
 import { UserMenu } from "@/components/app/user-menu";
+import { useUnseenOrders } from "@/components/app/notification-button";
 import { Badge } from "@/components/ui/badge";
 import {
   Sidebar,
@@ -41,6 +42,7 @@ export function AppSidebar({
   disabledModules?: string[];
 }) {
   const pathname = usePathname();
+  const unseenOrders = useUnseenOrders();
   const { isMobile, setOpenMobile } = useSidebar();
 
   return (
@@ -121,6 +123,12 @@ export function AppSidebar({
                         >
                           <Icon strokeWidth={1.75} />
                           <span>{item.label}</span>
+                          {item.href === "/app/pedidos" && unseenOrders > 0 ? (
+                            <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-semibold text-white group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:right-0 group-data-[collapsible=icon]:top-0 group-data-[collapsible=icon]:h-3.5 group-data-[collapsible=icon]:min-w-3.5 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-[9px]">
+                              {unseenOrders > 99 ? "99+" : unseenOrders}
+                              <span className="sr-only"> não vistos</span>
+                            </span>
+                          ) : null}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -37,11 +37,11 @@ export default async function CatalogOrdersPage() {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {orders.map((order) => (
-            <li key={order.id} className={cn("grid content-start gap-2 rounded-lg border bg-card p-4 [overflow-wrap:anywhere]", !order.seen_at && "border-primary")}>
+            <li key={order.id} className={cn("grid content-start gap-2 rounded-lg border p-4 [overflow-wrap:anywhere]", order.seen_at ? "bg-muted/20 text-muted-foreground" : "border-2 border-primary bg-primary/10")}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">
                   Pedido #{order.number}
-                  {!order.seen_at ? <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium uppercase text-primary">Novo</span> : null}
+                  {!order.seen_at ? <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">Novo</span> : null}
                 </h2>
                 <span className="text-xs text-muted-foreground">{when.format(new Date(order.created_at))} · Catálogo online</span>
               </div>

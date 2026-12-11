@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
@@ -18,6 +18,19 @@ const EVERY_MS = 20_000;
 /** A tela de pedidos avisa o sino para conferir de novo na hora. */
 export const ORDERS_SEEN_EVENT = "primeges:pedidos-vistos";
 
+// O sino pergunta ao servidor; o menu lateral só lê o número (no celular ele monta depois, por isso o valor fica guardado).
+let unseen = 0;
+const listeners = new Set<() => void>();
+function setUnseen(count: number) {
+  unseen = count;
+  listeners.forEach((listener) => listener());
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+export const useUnseenOrders = () => useSyncExternalStore(subscribe, () => unseen, () => 0);
+
 /**
  * Sino do painel: hoje só avisa de pedido novo do catálogo online. Pergunta ao servidor a cada 20 s enquanto o catálogo
  * está ligado ou há pedido sem ver; o navegador só toca o som depois que a pessoa clicou em algo na página.
@@ -25,7 +38,7 @@ export const ORDERS_SEEN_EVENT = "primeges:pedidos-vistos";
 export function NotificationButton() {
   const router = useRouter();
   const pathname = usePathname();
-  const [count, setCount] = useState(0);
+  const count = useUnseenOrders();
   const [open, setOpen] = useState(false);
   const latest = useRef<number | null>(null);
   const path = useRef(pathname);
@@ -42,13 +55,13 @@ export function NotificationButton() {
         const response = await fetch("/api/catalogo/novos", { cache: "no-store" });
         if (!response.ok || stopped) return;
         const data = (await response.json()) as { enabled: boolean; count?: number; latest?: number };
-        setCount(data.count ?? 0);
+        setUnseen(data.count ?? 0);
         // catálogo desligado e nada pendente: não há o que esperar (a próxima carga da página confere de novo)
         if (!data.enabled && !data.count) clearInterval(timer);
         const number = data.latest ?? 0;
         if (latest.current !== null && number > latest.current) {
           void new Audio(SOUND).play().catch(() => {});
-          toast.info(`Novo pedido online #${number}`, { duration: 15_000, action: { label: "Ver", onClick: () => router.push("/app/pedidos") } });
+          toast.info(`Novo pedido online #${number}`, { position: "top-center", duration: 15_000, action: { label: "Ver", onClick: () => router.push("/app/pedidos") } });
           if (path.current === "/app/pedidos") router.refresh();
         }
         latest.current = Math.max(latest.current ?? 0, number);
@@ -79,7 +92,7 @@ export function NotificationButton() {
         >
           <Bell className="!size-[18px]" strokeWidth={1.75} />
           {count > 0 && (
-            <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+            <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">
               {count > 9 ? "9+" : count}
             </span>
           )}
