@@ -8,12 +8,14 @@ import {
   defaultModules,
   disabledModules,
   toggleModule,
+  usesVehicles,
   getNicheProfile,
   nicheFromBusinessType,
   onboardingStepPath,
   sortByShortcuts,
 } from "../../src/config/niches.ts";
 
+const { normalizePlate, plateSearchTerm } = await import("../../src/lib/customers/plate.ts");
 const read = (path) => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
 const menu = read("src/components/app/nav-items.ts");
 
@@ -92,5 +94,19 @@ describe("módulos por ramo", () => {
     assert.deepEqual(toggleModule(["servicos", "chat", "caixa"], "agenda", false), ["servicos", "caixa"]);
     assert.deepEqual(toggleModule(["estoque", "fornecedores", "compras"], "produtos", false), ["fornecedores"]);
     assert.deepEqual(toggleModule(["caixa"], "chat", true), ["caixa", "servicos", "agenda", "chat"]);
+  });
+});
+
+describe("veículos do cliente", () => {
+  it("a placa é guardada sem traço e a busca só tenta o que parece placa", () => {
+    assert.equal(normalizePlate(" abc-1d23 "), "ABC1D23");
+    assert.equal(plateSearchTerm("1d23"), "1D23");
+    for (const term of ["maria", "ab", "11999998888", ""]) assert.equal(plateSearchTerm(term), null, term);
+  });
+
+  it("aparece só nos ramos automotivos", () => {
+    assert.ok(usesVehicles({ niche: "lava_rapido", business_type: "other" }));
+    assert.ok(usesVehicles({ niche: "generico", business_type: "car_wash" }));
+    assert.ok(!usesVehicles({ niche: "padaria", business_type: "bakery" }));
   });
 });

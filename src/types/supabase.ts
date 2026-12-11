@@ -1101,6 +1101,48 @@ export type Database = {
         Update: { company_id?: string; data_base64?: string; document_id?: string }
         Relationships: []
       }
+      customer_vehicles: {
+        Row: {
+          company_id: string
+          created_at: string
+          customer_id: string
+          id: string
+          model: string | null
+          plate: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          model?: string | null
+          plate: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          model?: string | null
+          plate?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_vehicles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_vehicles_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_documents: {
         Row: {
           company_id: string
