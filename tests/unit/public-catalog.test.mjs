@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const { isCatalogSlug, suggestSlug, parseCart, orderMessage, whatsappLink, catalogError, CATALOG_ERRORS, catalogLayout, sectionOf, catalogBackground, CATALOG_BACKGROUNDS, ORDER_STATUS, isOrderStatus } = await import("../../src/lib/catalog/order.ts");
+const { isCatalogSlug, suggestSlug, parseCart, orderMessage, whatsappLink, catalogError, CATALOG_ERRORS, catalogLayout, sectionOf, catalogBackground, CATALOG_BACKGROUNDS, ORDER_STATUS, isOrderStatus, notifyLink, hasNotify, validPhone } = await import("../../src/lib/catalog/order.ts");
 const read = (path) => readFileSync(path, "utf8");
 const plain = (text) => text.replace(/\u00a0/g, " ");
 
@@ -56,6 +56,18 @@ describe("catálogo público: regras puras", () => {
     assert.deepEqual(path, ["novo", "visto", "em_producao", "pronto", "saiu_entrega", "concluido"]);
     assert.deepEqual(path, Object.keys(ORDER_STATUS));
     for (const bad of ["cancelado", "toString", "", null]) assert.equal(isOrderStatus(bad), false, String(bad));
+  });
+
+  it("avisar cliente: texto por etapa, só de produção em diante, telefone conferido", () => {
+    const text = (status) => decodeURIComponent(notifyLink(status, 7, "5511999998888").split("?text=")[1]);
+    assert.ok(notifyLink("pronto", 7, "5511999998888").startsWith("https://wa.me/5511999998888?text="));
+    assert.equal(text("em_producao"), "🍳 Seu pedido #7 entrou em produção! Já estamos preparando.");
+    assert.equal(text("pronto"), "✅ Seu pedido #7 está pronto! Em breve sairá para entrega.");
+    assert.equal(text("saiu_entrega"), "🛵 Seu pedido #7 saiu para entrega! Logo chega aí.");
+    assert.equal(text("concluido"), "🎉 Seu pedido #7 foi concluído. Obrigado pela preferência!");
+    for (const status of ["novo", "visto"]) assert.equal(hasNotify(status) || notifyLink(status, 7, "5511999998888") !== null, false, status);
+    assert.equal(validPhone("5511999998888"), true);
+    for (const bad of ["", "11999998888", "abc"]) assert.equal(validPhone(bad), false, bad);
   });
 
   it("cor de fundo: só as da lista; qualquer outra volta ao padrão", () => {
