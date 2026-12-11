@@ -23,7 +23,7 @@ begin
   insert into r(label, got, ok) values (l, left(got, 220), case when e like 'ERR=%' then got like 'ERR=%' and position(substr(e, 5) in got) > 0 else got = e end);
 end $$;
 create or replace function pg_temp.visita(v text, p text, s text, d text default 'celular', ping boolean default false) returns void language plpgsql as $$
-begin perform public.record_site_visit(repeat(v, 32), p, s, 'BR', d, ping); end $$;
+begin perform public.record_site_visit(repeat(v, 32), repeat(v, 32), p, s, 'BR', d, ping); end $$;
 
 -- visitante a: veio do Instagram e navegou (interna); b: entrou direto; c: direto e depois voltou pelo Google
 select pg_temp.visita('a', '/', 'Instagram');
@@ -41,19 +41,19 @@ select pg_temp.chk('continuo aqui nao conta pagina', $q$select count(*)::text fr
 select pg_temp.chk('um registro de online por visitante', $q$select count(*)::text from public.site_online$q$, 'OK=3');
 
 -- visita de outro ano nao entra nos totais
-insert into public.site_visits (created_at, day, visitor, path, source, country, device)
-values (now() - interval '400 days', current_date - 400, repeat('d', 32), '/', 'Bing', 'BR', 'computador');
+insert into public.site_visits (created_at, day, visitor, network, path, source, country, device)
+values (now() - interval '400 days', current_date - 400, repeat('d', 32), repeat('d', 32), '/', 'Bing', 'BR', 'computador');
 insert into public.user_presence (user_id, last_seen_at) values ('cacacaca-0000-0000-0000-000000000012', now());
 
 -- ---------------------------------------------------------------- quem pode
 set local role anon;
 select pg_temp.chk('anon nao le visitas', $q$select count(*)::text from public.site_visits$q$, 'ERR=permission denied');
-select pg_temp.chk('anon nao grava', $q$select public.record_site_visit(repeat('e', 32), '/', 'Direto', 'BR', 'celular', false)::text$q$, 'ERR=permission denied');
+select pg_temp.chk('anon nao grava', $q$select public.record_site_visit(repeat('e', 32), repeat('e', 32), '/', 'Direto', 'BR', 'celular', false)::text$q$, 'ERR=permission denied');
 select pg_temp.chk('anon nao le metricas', $q$select public.get_platform_metrics('hoje')::text$q$, 'ERR=permission denied');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"mt_user"}', true);
 select pg_temp.chk('usuario comum nao ve metricas', $q$select public.get_platform_metrics('hoje')::text$q$, 'ERR=Acesso negado');
-select pg_temp.chk('usuario comum nao grava', $q$select public.record_site_visit(repeat('e', 32), '/', 'Direto', 'BR', 'celular', false)::text$q$, 'ERR=permission denied');
+select pg_temp.chk('usuario comum nao grava', $q$select public.record_site_visit(repeat('e', 32), repeat('e', 32), '/', 'Direto', 'BR', 'celular', false)::text$q$, 'ERR=permission denied');
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"mt_admin"}', true);
 
 select pg_temp.chk('hoje: 3 visitantes, 5 paginas', $q$select (m -> 'totals' -> 'today' ->> 'visitors') || '/' || (m -> 'totals' -> 'today' ->> 'views') from (select public.get_platform_metrics('hoje') m) x$q$, 'OK=3/5');
@@ -72,6 +72,9 @@ reset role;
 -- teto por visitante
 select pg_temp.visita('f', '/', 'Direto') from generate_series(1, 130);
 select pg_temp.chk('teto de 120 por hora por visitante', $q$select count(*)::text from public.site_visits where visitor = repeat('f', 32)$q$, 'OK=120');
+-- mesma conexao trocando de navegador: o teto da conexao segura
+select public.record_site_visit(md5(g::text), repeat('9', 32), '/', 'Direto', 'BR', 'celular', false) from generate_series(1, 320) g;
+select pg_temp.chk('teto de 300 por hora por conexao', $q$select count(*)::text from public.site_visits where network = repeat('9', 32)$q$, 'OK=300');
 
 do $$
 declare total int; falhas int; lista text;

@@ -56,12 +56,13 @@ export interface SourceInput {
 /** De onde a pessoa veio. null = estava navegando dentro do próprio site. */
 export function classifySource({ entry, utm, gclid, fbclid, referrerHost, ownHost, userAgent }: SourceInput): string | null {
   if (!entry) return null;
-  const tag = (utm ?? "").trim().toLowerCase().replace(/[^a-z0-9 ._-]/g, "").slice(0, 40);
-  if (tag) return UTM[tag] ?? tag;
+  // o endereço é escrito por quem quiser: só entra o que tem cara de marca de campanha ou de nome de site
+  const tag = (utm ?? "").trim().toLowerCase();
+  if (/^[a-z0-9][a-z0-9._-]{0,29}$/.test(tag)) return UTM[tag] ?? tag;
   if (gclid) return "Google (anúncio)";
 
-  const host = (referrerHost ?? "").trim().toLowerCase().replace(/^www\./, "").slice(0, 60);
-  if (host) {
+  const host = (referrerHost ?? "").trim().toLowerCase().replace(/^www\./, "");
+  if (host.length <= 60 && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) {
     if (host === ownHost || host.endsWith(`.${ownHost}`) || LOGIN_HOSTS.test(host)) return null;
     return HOSTS.find(([pattern]) => pattern.test(host))?.[1] ?? host;
   }

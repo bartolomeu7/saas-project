@@ -5824,6 +5824,7 @@ export type Database = {
         Args: {
           p_country: string | null
           p_device: string
+          p_network: string
           p_path: string
           p_ping: boolean
           p_source: string | null

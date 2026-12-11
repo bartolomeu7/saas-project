@@ -46,6 +46,20 @@ describe("métricas do site: regras puras", () => {
     assert.equal(from({ referrerHost: "falsoprimeges.com.br" }), "falsoprimeges.com.br");
   });
 
+  it("texto inventado no endereço não vira origem", () => {
+    assert.equal(from({ utm: "<script>alert(1)</script>" }), "Direto");
+    assert.equal(from({ utm: "compre agora aqui" }), "Direto");
+    assert.equal(from({ utm: "x".repeat(31) }), "Direto");
+    assert.equal(from({ utm: "panfleto-natal" }), "panfleto-natal");
+    assert.equal(from({ referrerHost: "um texto qualquer" }), "Direto");
+  });
+
+  it("o limite vale por conexão e o pedido precisa ser do próprio site", () => {
+    const route = read("src/app/api/visita/route.ts");
+    assert.ok(route.includes("p_network: network"));
+    assert.ok(route.includes('headers.get("origin")'));
+  });
+
   it("separa robôs e aparelhos", () => {
     for (const bot of ["", "Googlebot/2.1 (+http://www.google.com/bot.html)", "facebookexternalhit/1.1", "curl/8.0", "Mozilla/5.0 HeadlessChrome/120"]) assert.ok(isBot(bot), bot);
     assert.ok(!isBot(iphone));

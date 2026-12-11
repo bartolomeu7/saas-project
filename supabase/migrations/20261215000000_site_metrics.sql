@@ -6,6 +6,7 @@ create table public.site_visits (
   created_at timestamptz not null default now(),
   day date not null default ((now() at time zone 'America/Sao_Paulo')::date),
   visitor text not null check (visitor ~ '^[0-9a-f]{32}$'),
+  network text not null check (network ~ '^[0-9a-f]{32}$'), -- só da conexão (também muda a cada dia), para o limite
   path text not null check (char_length(path) between 1 and 200),
   source text check (char_length(source) between 1 and 60), -- null = navegação dentro do próprio site
   country text check (country ~ '^[A-Z]{2}$'),
@@ -14,6 +15,7 @@ create table public.site_visits (
 create index site_visits_day_idx on public.site_visits (day);
 create index site_visits_created_idx on public.site_visits (created_at);
 create index site_visits_visitor_idx on public.site_visits (visitor, created_at);
+create index site_visits_network_idx on public.site_visits (network, created_at);
 
 create table public.site_online (
   visitor text primary key check (visitor ~ '^[0-9a-f]{32}$'),
@@ -28,7 +30,7 @@ grant all on public.site_visits, public.site_online to service_role;
 
 -- Só o servidor do site grava. p_ping = "continuo aqui" (não conta como página vista).
 create function public.record_site_visit(
-  p_visitor text, p_path text, p_source text, p_country text, p_device text, p_ping boolean
+  p_visitor text, p_network text, p_path text, p_source text, p_country text, p_device text, p_ping boolean
 ) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -40,13 +42,14 @@ begin
     return;
   end if;
 
-  -- tetos contra enxurrada: por visitante e no total
+  -- tetos contra enxurrada: por visitante, por conexão (trocar o navegador muda o visitante, não a conexão) e no total
   if (select count(*) from public.site_visits v where v.visitor = p_visitor and v.created_at > now() - interval '1 hour') >= 120
+     or (select count(*) from public.site_visits v where v.network = p_network and v.created_at > now() - interval '1 hour') >= 300
      or (select count(*) from public.site_visits v where v.created_at > now() - interval '1 hour') >= 5000 then
     return;
   end if;
-  insert into public.site_visits (visitor, path, source, country, device)
-  values (p_visitor, left(p_path, 200), left(p_source, 60), p_country, p_device);
+  insert into public.site_visits (visitor, network, path, source, country, device)
+  values (p_visitor, p_network, left(p_path, 200), left(p_source, 60), p_country, p_device);
 
   insert into public.site_online (visitor, path) values (p_visitor, left(p_path, 200))
   on conflict (visitor) do update set last_seen = now(), path = excluded.path;
@@ -58,8 +61,8 @@ begin
   end if;
 end $$;
 
-revoke all on function public.record_site_visit(text, text, text, text, text, boolean) from public, anon, authenticated;
-grant execute on function public.record_site_visit(text, text, text, text, text, boolean) to service_role;
+revoke all on function public.record_site_visit(text, text, text, text, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.record_site_visit(text, text, text, text, text, text, boolean) to service_role;
 
 -- Tudo o que a aba Métricas mostra, numa consulta só. p_period: hoje | semana | mes | ano.
 -- shortcut: soma direto nas visitas; criar resumo diário se passar de alguns milhões de linhas.

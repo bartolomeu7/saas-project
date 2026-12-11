@@ -18,8 +18,11 @@ const text = (value: unknown) => (typeof value === "string" ? value : null);
 export async function POST(request: Request) {
   try {
     const headers = request.headers;
+    // só o próprio site; navegadores antigos não mandam sec-fetch-site, mas mandam origin
+    const ownHost = new URL(siteConfig.url).hostname.replace(/^www\./, "");
     const fetchSite = headers.get("sec-fetch-site");
-    if (fetchSite && fetchSite !== "same-origin") return done();
+    const sameSite = fetchSite ? fetchSite === "same-origin" : new URL(headers.get("origin") ?? "").hostname.replace(/^www\./, "") === ownHost;
+    if (!sameSite) return done();
     const userAgent = (headers.get("user-agent") ?? "").slice(0, 400);
     if (isBot(userAgent)) return done();
 
@@ -32,11 +35,14 @@ export async function POST(request: Request) {
     if (!path || !ip || !secret) return done();
 
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-    const visitor = createHmac("sha256", secret).update(`visit:v1:${day}:${normalizeIp(ip)}:${userAgent}`).digest("hex").slice(0, 32);
+    const daily = (value: string) => createHmac("sha256", secret).update(`visit:v1:${day}:${value}`).digest("hex").slice(0, 32);
+    const network = daily(normalizeIp(ip));
+    const visitor = daily(`${normalizeIp(ip)}:${userAgent}`);
     const country = (headers.get("cf-ipcountry") ?? "").toUpperCase();
 
     const { error } = await createAdminClient().rpc("record_site_visit", {
       p_visitor: visitor,
+      p_network: network,
       p_path: path,
       p_source: classifySource({
         entry: body.entry === true,
@@ -44,7 +50,7 @@ export async function POST(request: Request) {
         gclid: body.gclid === true,
         fbclid: body.fbclid === true,
         referrerHost: text(body.referrer),
-        ownHost: new URL(siteConfig.url).hostname.replace(/^www\./, ""),
+        ownHost,
         userAgent,
       }),
       // XX = desconhecido e T1 = rede Tor, na marcação da Cloudflare
