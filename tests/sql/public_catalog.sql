@@ -1,5 +1,5 @@
 -- =============================================================================
--- Bateria SQL — catálogo público (20261214000000_public_catalog + 20261216000000_catalog_look). Rodar em uma CÓPIA do banco. Transação que termina em
+-- Bateria SQL — catálogo público (20261214000000_public_catalog + 20261216000000_catalog_look + 20261217000000_catalog_order_status). Rodar em uma CÓPIA do banco. Transação que termina em
 -- erro proposital (RESULT: ...): nada persiste.
 -- Empresa A: catálogo com 2 produtos visíveis, 1 oculto, 1 inativo, 1 sem preço. Empresa B: produto alheio.
 -- =============================================================================
@@ -134,6 +134,23 @@ select pg_temp.chk('visitante nao executa o pedido direto', $q$select public.pub
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select pg_temp.chk('foto publica do produto', $q$select content_type from public.public_catalog_photo('padaria-ct', 'cacacaca-2000-0000-0000-000000000001')$q$, 'OK=image/jpeg');
+
+-- ---------------------------------------------------------------- etapa do pedido (20261217000000_catalog_order_status)
+select pg_temp.chk('nao visto = novo', $q$select count(*)::text from public.catalog_orders where (status = 'novo') <> (seen_at is null)$q$, 'OK=0');
+select pg_temp.chk('visto antigo vira visto', $q$select status from public.catalog_orders where number = 1 and company_id = 'cacacaca-1000-0000-0000-00000000000a'$q$, 'OK=visto');
+set local role authenticated;
+select pg_temp.como(2);
+select pg_temp.chk('funcionario avanca a etapa', $q$with u as (update public.catalog_orders set status = 'em_producao' where number = 1 and status = 'visto' returning status) select status from u$q$, 'OK=em_producao');
+select pg_temp.chk('sair de novo marca como visto', $q$with u as (update public.catalog_orders set status = 'pronto' where number = 2 returning seen_at) select (seen_at is not null)::text from u$q$, 'OK=true');
+select pg_temp.chk('nao volta para novo', $q$with u as (update public.catalog_orders set status = 'novo' where number = 2 returning status) select status from u$q$, 'OK=visto');
+select pg_temp.chk('etapa invalida', $q$update public.catalog_orders set status = 'cancelado' where number = 1$q$, 'ERR=catalog_orders_status_check');
+select pg_temp.chk('nao muda o total', $q$update public.catalog_orders set total = 0 where number = 1$q$, 'ERR=permission denied');
+select pg_temp.como(3);
+select pg_temp.chk('outra empresa nao muda etapa', $q$with u as (update public.catalog_orders set status = 'concluido' returning 1) select count(*)::text from u$q$, 'OK=0');
+set local role anon;
+select pg_temp.chk('visitante nao muda etapa', $q$update public.catalog_orders set status = 'concluido'$q$, 'ERR=permission denied');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 -- ---------------------------------------------------------------- aparência: cor, logo, ramo e categoria
 insert into public.company_logos (company_id, content_type, size_bytes, data_base64)

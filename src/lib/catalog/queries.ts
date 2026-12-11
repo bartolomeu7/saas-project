@@ -2,7 +2,7 @@ import "server-only";
 
 import { createSessionClient } from "@/lib/supabase/server";
 import { required } from "@/lib/supabase/required";
-import type { OrderAddress } from "@/lib/catalog/order";
+import type { OrderAddress, OrderStatus } from "@/lib/catalog/order";
 
 export interface CatalogSettings {
   enabled: boolean;
@@ -39,6 +39,7 @@ export interface CatalogOrder {
   delivery_fee: number;
   total: number;
   payment_method: string;
+  status: OrderStatus;
   seen_at: string | null;
   created_at: string;
   catalog_order_items: { id: string; name: string; unit: string; quantity: number; unit_price: number }[];
@@ -49,7 +50,7 @@ export async function listCatalogOrders(companyId: string): Promise<CatalogOrder
   const supabase = await createSessionClient();
   const result = await supabase
     .from("catalog_orders")
-    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,seen_at,created_at,catalog_order_items(id,name,unit,quantity,unit_price)")
+    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,status,seen_at,created_at,catalog_order_items(id,name,unit,quantity,unit_price)")
     .eq("company_id", companyId)
     .order("created_at", { ascending: false })
     .limit(100);

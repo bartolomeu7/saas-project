@@ -62,8 +62,9 @@ export function NotificationButton() {
         if (latest.current !== null && number > latest.current) {
           void new Audio(SOUND).play().catch(() => {});
           toast.info(`Novo pedido online #${number}`, { position: "top-center", duration: 15_000, action: { label: "Ver", onClick: () => router.push("/app/pedidos") } });
-          if (path.current === "/app/pedidos") router.refresh();
         }
+        // a tela de pedidos acompanha o que outra pessoa mudou (etapa ou pedido novo)
+        if (path.current === "/app/pedidos" && document.visibilityState === "visible") router.refresh();
         latest.current = Math.max(latest.current ?? 0, number);
       } catch {
         // sem rede: tenta no próximo ciclo
