@@ -80,8 +80,9 @@ export function orderMessage(order: OrderSummary): string {
 const SERVICE_NICHES = ["estetica", "lava_rapido", "estetica_automotiva"];
 /** A primeira seção recebe tudo que não tem categoria com o nome de outra. */
 const SECTIONS: Record<string, string[]> = {
-  lanchonete: ["Produtos", "Adicionais", "Bebidas", "Porções", "Sobremesas"],
+  lanchonete: ["Lanches", "Bebidas", "Porções", "Sobremesas", "Adicionais"],
   acai: ["Açaí", "Adicionais", "Bebidas", "Sobremesas"],
+  ...Object.fromEntries(SERVICE_NICHES.map((niche) => [niche, ["Serviços", "Pacotes", "Adicionais"]])),
 };
 
 /** Como o catálogo fala e se divide em cada ramo. */

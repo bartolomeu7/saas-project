@@ -40,11 +40,11 @@ describe("catálogo público: regras puras", () => {
   });
 
   it("ramo: serviço troca os textos; lanchonete e açaí têm seções pela categoria do produto", () => {
-    for (const niche of ["estetica", "lava_rapido", "estetica_automotiva"]) assert.ok(catalogLayout(niche).service, niche);
+    for (const niche of ["estetica", "lava_rapido", "estetica_automotiva"]) assert.deepEqual(catalogLayout(niche), { service: true, sections: ["Serviços", "Pacotes", "Adicionais"] }, niche);
     for (const niche of [null, "generico", "padaria"]) assert.deepEqual(catalogLayout(niche), { service: false, sections: [] });
     const { sections } = catalogLayout("lanchonete");
-    assert.deepEqual(sections, ["Produtos", "Adicionais", "Bebidas", "Porções", "Sobremesas"]);
-    for (const [category, section] of [["bebida", "Bebidas"], ["PORCOES", "Porções"], [" Porção ", "Porções"], ["adicional", "Adicionais"], ["Lanches", "Produtos"], [null, "Produtos"]]) {
+    assert.deepEqual(sections, ["Lanches", "Bebidas", "Porções", "Sobremesas", "Adicionais"]);
+    for (const [category, section] of [["bebida", "Bebidas"], ["PORCOES", "Porções"], [" Porção ", "Porções"], ["adicional", "Adicionais"], ["Lanche", "Lanches"], ["Produtos", "Lanches"], [null, "Lanches"]]) {
       assert.equal(sectionOf(category, sections), section, String(category));
     }
     assert.equal(sectionOf("Açaí", catalogLayout("acai").sections), "Açaí");
