@@ -11,6 +11,8 @@
    * abaixo); estes valores só aparecem quando a pessoa escolhe "Claro" (ou "Automático" num aparelho claro) e o <html>
    * perde a classe .dark. Contrastes conferidos para texto de corpo (≥ 4,5:1) e bordas de campos (≥ 3:1).
    */
+  /* .light: trecho claro dentro da página escura (cor de fundo do catálogo público) */
+  .light,
   :root {
     --background: 210 40% 98%; /* #F8FAFC */
     --foreground: 222 47% 11%;

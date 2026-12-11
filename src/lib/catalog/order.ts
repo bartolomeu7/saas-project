@@ -60,23 +60,57 @@ export interface OrderSummary {
 /** Texto que o cliente envia ao estabelecimento pelo WhatsApp. */
 export function orderMessage(order: OrderSummary): string {
   return [
-    `Novo pedido - ${order.company}`,
+    `🆕 Novo pedido #${order.number}`,
+    `🏪 ${order.company}`,
     "",
-    `Cliente: ${order.name}`,
-    `Telefone: ${order.phone.replace(/^55/, "")}`,
-    `Endereço: ${formatAddress(order.address)}`,
+    `👤 Cliente: ${order.name}`,
+    `📞 Telefone: ${order.phone.replace(/^55/, "")}`,
+    `📍 Endereço: ${formatAddress(order.address)}`,
     "",
-    "Itens:",
-    ...order.items.map((item) => `- ${item.quantity}x ${item.name} - ${money(item.unit_price * item.quantity)}`),
+    "🛒 Itens:",
+    ...order.items.map((item) => `• ${item.quantity}x ${item.name} - ${money(item.unit_price * item.quantity)}`),
     "",
-    ...(order.delivery_type === "disabled" ? [] : [`Taxa de entrega: ${money(order.delivery_fee)}`]),
-    `Total: ${money(order.total)}`,
+    ...(order.delivery_type === "disabled" ? [] : [`🚚 Taxa de entrega: ${money(order.delivery_fee)}`]),
+    `💰 Total: ${money(order.total)}`,
     "",
-    `Forma de pagamento: ${paymentLabel(order.payment_method)}`,
-    "",
-    `Pedido #${order.number}`,
+    `💳 Forma de pagamento: ${paymentLabel(order.payment_method)}`,
   ].join("\n");
 }
+
+const SERVICE_NICHES = ["estetica", "lava_rapido", "estetica_automotiva"];
+/** A primeira seção recebe tudo que não tem categoria com o nome de outra. */
+const SECTIONS: Record<string, string[]> = {
+  lanchonete: ["Produtos", "Adicionais", "Bebidas", "Porções", "Sobremesas"],
+  acai: ["Açaí", "Adicionais", "Bebidas", "Sobremesas"],
+};
+
+/** Como o catálogo fala e se divide em cada ramo. */
+export const catalogLayout = (niche: string | null) => ({
+  service: SERVICE_NICHES.includes(niche ?? ""),
+  sections: SECTIONS[niche ?? ""] ?? [],
+});
+
+// "Porção", "porções" e "PORCOES" são a mesma seção
+const sectionKey = (name: string) =>
+  name.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/oes$/, "ao").replace(/ais$/, "al").replace(/s$/, "");
+
+export const sectionOf = (category: string | null, sections: string[]) =>
+  sections.find((section) => sectionKey(section) === sectionKey(category ?? "")) ?? sections[0] ?? "";
+
+/** Cores de fundo do catálogo. Lista fechada para o texto continuar legível; `hsl` é o formato das cores do tema. */
+export const CATALOG_BACKGROUNDS = [
+  { hex: "", label: "Azul marinho (padrão)", hsl: "212 31% 10%", light: false },
+  { hex: "#0a0a0a", label: "Preto", hsl: "0 0% 4%", light: false },
+  { hex: "#222428", label: "Grafite", hsl: "220 8% 15%", light: false },
+  { hex: "#0f2a1d", label: "Verde escuro", hsl: "151 47% 11%", light: false },
+  { hex: "#2b0f18", label: "Vinho", hsl: "341 48% 11%", light: false },
+  { hex: "#22103a", label: "Roxo", hsl: "266 57% 15%", light: false },
+  { hex: "#2b1a10", label: "Café", hsl: "22 46% 12%", light: false },
+  { hex: "#ffffff", label: "Branco", hsl: "0 0% 100%", light: true },
+  { hex: "#fdf6e3", label: "Creme", hsl: "44 87% 94%", light: true },
+];
+
+export const catalogBackground = (hex: string | null) => CATALOG_BACKGROUNDS.find((option) => option.hex === hex) ?? CATALOG_BACKGROUNDS[0]!;
 
 /** `digits` já vem com o 55 (é como o banco guarda). */
 export const whatsappLink = (digits: string, text: string) => `https://wa.me/${digits.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
@@ -85,8 +119,8 @@ export const CATALOG_ERRORS: Record<string, string> = {
   closed: "Este catálogo não está recebendo pedidos agora.",
   invalid: "Confira o nome, o telefone (com DDD) e o endereço.",
   consent: "Marque o aceite para enviar o pedido.",
-  empty: "Adicione pelo menos um produto ao carrinho.",
-  product_unavailable: "Um produto do carrinho não está mais disponível. Atualize a página e monte o pedido de novo.",
+  empty: "Adicione pelo menos um item ao carrinho.",
+  product_unavailable: "Um item do carrinho não está mais disponível. Atualize a página e monte o pedido de novo.",
   neighborhood: "Escolha o bairro da entrega.",
   rate_limit: "Muitos pedidos em pouco tempo. Aguarde alguns minutos e tente de novo.",
 };

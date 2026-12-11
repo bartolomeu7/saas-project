@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { BusinessType } from "@/types/company";
 
 /**
  * Catálogo público: o único caminho do visitante até o banco. As funções "public_catalog_*" são fechadas ao visitante
@@ -16,10 +17,12 @@ export interface CatalogProduct {
   price: number;
   /** Versão da foto (para o cache do navegador); null = sem foto. */
   photo: number | null;
+  category: string | null;
 }
 
 export interface CatalogInfo {
-  company: { name: string; city: string | null };
+  company: { name: string; city: string | null; niche: string | null; business_type: BusinessType; logo: number | null };
+  background: string | null;
   whatsapp: string | null;
   delivery: { type: "fixed" | "by_neighborhood" | "disabled"; value: number; neighborhoods: { id: string; name: string; fee: number }[] };
   products: CatalogProduct[];
@@ -32,8 +35,33 @@ export const getCatalogInfo = cache(async (slug: string): Promise<CatalogInfo | 
   return (data as unknown as CatalogInfo | null) ?? null;
 });
 
-export async function getCatalogPhoto(slug: string, productId: string): Promise<{ contentType: string; bytes: Buffer } | null> {
-  const { data } = await createAdminClient().rpc("public_catalog_photo", { p_slug: slug, p_product_id: productId });
-  const row = Array.isArray(data) ? data[0] : null;
+type CatalogImage = { contentType: string; bytes: Buffer } | null;
+type ImageRow = { content_type: string; data_base64: string };
+
+const toImage = (data: unknown): CatalogImage => {
+  const row = Array.isArray(data) ? (data[0] as ImageRow | undefined) : undefined;
   return row ? { contentType: row.content_type, bytes: Buffer.from(row.data_base64, "base64") } : null;
+};
+
+export async function getCatalogPhoto(slug: string, productId: string): Promise<CatalogImage> {
+  const { data } = await createAdminClient().rpc("public_catalog_photo", { p_slug: slug, p_product_id: productId });
+  return toImage(data);
+}
+
+export async function getCatalogLogo(slug: string): Promise<CatalogImage> {
+  const { data } = await createAdminClient().rpc("public_catalog_logo", { p_slug: slug });
+  return toImage(data);
+}
+
+/** O endereço muda quando a imagem muda (?v=), por isso pode ficar em cache. */
+export function imageResponse(image: CatalogImage): Response {
+  if (!image) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
+  return new Response(new Uint8Array(image.bytes), {
+    headers: {
+      "content-type": image.contentType,
+      "cache-control": "public, max-age=3600",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; sandbox",
+    },
+  });
 }

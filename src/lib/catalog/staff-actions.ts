@@ -10,7 +10,7 @@ import { cleanText } from "@/lib/validations/common";
 
 const text = (value: FormDataEntryValue | null) => (typeof value === "string" ? cleanText(value).trim() : "");
 
-/** Dono e administrador: liga o catálogo, o endereço, o WhatsApp e a taxa de entrega. O banco confere o papel. */
+/** Dono e administrador: liga o catálogo, o endereço, o WhatsApp, a taxa de entrega e a cor. O banco confere o papel. */
 export async function saveCatalogSettingsAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const feeType = text(formData.get("feeType"));
   const rawFee = text(formData.get("feeValue"));
@@ -35,6 +35,7 @@ export async function saveCatalogSettingsAction(_prev: ActionResult, formData: F
     p_delivery_fee_type: feeType,
     p_delivery_fee_value: feeType === "fixed" ? (fee ?? 0) : 0,
     p_neighborhoods: neighborhoods,
+    p_background: text(formData.get("background")) || null,
   });
   if (error) return { error: error.message || "Não foi possível salvar." };
 
