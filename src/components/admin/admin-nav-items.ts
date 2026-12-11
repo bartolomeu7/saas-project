@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/types/profile";
 import {
   Building2,
+  ChartColumn,
   Construction,
   CreditCard,
   LayoutDashboard,
@@ -42,6 +43,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Visão geral",
     items: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+      { label: "Métricas", href: "/admin/metrics", icon: ChartColumn },
       { label: "Suporte", href: "/admin/support", icon: LifeBuoy },
     ],
   },
