@@ -94,11 +94,10 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
             ))}
           </nav>
         ) : null}
-        {layout.service ? <h2 className="text-lg font-semibold">Serviços</h2> : null}
         {info.products.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há {word}s neste catálogo.</p> : null}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {shown.map((product) => (
-          <li key={product.id} className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card/40 p-3">
+          <li key={product.id} className={`flex min-w-0 flex-col gap-2 rounded-lg border bg-card/40 p-3 ${cart[product.id] ? "border-primary ring-1 ring-primary" : ""}`}>
             <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md bg-muted/40">
               {product.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -109,7 +108,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
             </div>
             <h2 className="text-sm font-medium [overflow-wrap:anywhere]">{product.name}</h2>
             {product.description ? <p className="line-clamp-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">{product.description}</p> : null}
-            <p className="mt-auto text-sm font-semibold">
+            <p className="mt-auto text-base font-bold">
               {money(product.price)}
               {product.unit !== "un" ? <span className="font-normal text-muted-foreground"> / {product.unit}</span> : null}
             </p>
@@ -133,7 +132,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
           <ul className="grid gap-2">
             {lines.map((line) => (
               <li key={line.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-                <div className="min-w-0 flex-1 basis-40">
+                <div className="min-w-0 flex-1 basis-24">
                   <p className="text-sm font-medium [overflow-wrap:anywhere]">{line.name}</p>
                   <p className="text-xs text-muted-foreground">{money(line.price * line.quantity)}</p>
                 </div>
@@ -145,6 +144,12 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
             ))}
           </ul>
         )}
+        {lines.length ? (
+          <p className="flex justify-between gap-3 text-base font-semibold">
+            <span>Subtotal ({count})</span>
+            <span>{money(subtotal)}</span>
+          </p>
+        ) : null}
       </section>
 
       {/* escondido (e não removido) para o que já foi digitado não se perder se o carrinho esvaziar */}
@@ -220,7 +225,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
               <dd>{delivery.type === "by_neighborhood" && !neighborhoodId ? "escolha o bairro" : money(fee)}</dd>
             </div>
           )}
-          <div className="flex justify-between gap-3 border-t pt-1 text-base font-semibold"><dt>Total</dt><dd>{money(subtotal + fee)}</dd></div>
+          <div className="flex justify-between gap-3 border-t pt-2 text-lg font-bold"><dt>Total</dt><dd>{money(subtotal + fee)}</dd></div>
         </dl>
 
         <label className="flex items-start gap-2 text-sm">
@@ -234,6 +239,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
         <SubmitButton state={state} pendingLabel="Enviando..." className="h-12 w-full">
           Finalizar pedido
         </SubmitButton>
+        <p className="text-center text-xs text-muted-foreground">O pedido vai direto para {info.company.name}.</p>
       </form>
 
       {count > 0 ? (
