@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { MarkSeenButton } from "@/components/catalog/mark-seen-button";
-import { formatAddress, money, paymentLabel, whatsappLink } from "@/lib/catalog/order";
+import { OrderStatusButton } from "@/components/catalog/order-status-button";
+import { formatAddress, money, ORDER_STATUS, paymentLabel, whatsappLink, type OrderStatus } from "@/lib/catalog/order";
 import { listCatalogOrders } from "@/lib/catalog/queries";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { canEditCompany } from "@/lib/settings/nav";
@@ -12,10 +12,20 @@ export const metadata: Metadata = { title: "Pedidos online" };
 
 const when = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
+/** Cor do card e da etiqueta em cada etapa; o nome da etapa vai escrito para não depender só da cor. */
+const LOOK: Record<OrderStatus, { card: string; tag: string }> = {
+  novo: { card: "border-2 border-primary bg-primary/10", tag: "bg-primary text-primary-foreground" },
+  visto: { card: "bg-muted/20 text-muted-foreground", tag: "bg-muted text-muted-foreground" },
+  em_producao: { card: "border-2 border-amber-500 bg-amber-500/10", tag: "bg-amber-500 text-black" },
+  pronto: { card: "border-2 border-cyan-500 bg-cyan-500/10", tag: "bg-cyan-500 text-black" },
+  saiu_entrega: { card: "border-2 border-violet-500 bg-violet-500/15", tag: "bg-violet-600 text-white" },
+  concluido: { card: "border-green-600/50 bg-green-500/5 text-muted-foreground", tag: "bg-green-700 text-white" },
+};
+
 export default async function CatalogOrdersPage() {
   const { company, role } = (await getCurrentCompany())!;
   const orders = await listCatalogOrders(company.id);
-  const unseen = orders.filter((order) => !order.seen_at).length;
+  const unseen = orders.filter((order) => order.status === "novo").length;
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
@@ -25,7 +35,7 @@ export default async function CatalogOrdersPage() {
           <p className="text-sm text-muted-foreground">Pedidos feitos pelos clientes no seu catálogo. Os 100 mais recentes.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {unseen > 1 ? <MarkSeenButton orderId={null}>Marcar todos como vistos</MarkSeenButton> : null}
+          {unseen > 1 ? <OrderStatusButton orderId={null} from="novo">Marcar todos como vistos</OrderStatusButton> : null}
           {canEditCompany(role) ? (
             <Link href="/app/configuracoes/catalogo" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Configurar o catálogo</Link>
           ) : null}
@@ -36,12 +46,14 @@ export default async function CatalogOrdersPage() {
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum pedido ainda. Ligue o catálogo e divulgue o link para os seus clientes.</p>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {orders.map((order) => (
-            <li key={order.id} className={cn("grid content-start gap-2 rounded-lg border p-4 [overflow-wrap:anywhere]", order.seen_at ? "bg-muted/20 text-muted-foreground" : "border-2 border-primary bg-primary/10")}>
+          {orders.map((order) => {
+            const step = ORDER_STATUS[order.status];
+            return (
+            <li key={order.id} className={cn("grid content-start gap-2 rounded-lg border p-4 [overflow-wrap:anywhere]", LOOK[order.status].card)}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">
                   Pedido #{order.number}
-                  {!order.seen_at ? <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">Novo</span> : null}
+                  <span className={cn("ml-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase", LOOK[order.status].tag)}>{step.label}</span>
                 </h2>
                 <span className="text-xs text-muted-foreground">{when.format(new Date(order.created_at))} · Catálogo online</span>
               </div>
@@ -69,10 +81,11 @@ export default async function CatalogOrdersPage() {
                 >
                   Falar no WhatsApp
                 </a>
-                {!order.seen_at ? <MarkSeenButton orderId={order.id}>Marcar como visto</MarkSeenButton> : null}
+                {step.action ? <OrderStatusButton key={order.status} orderId={order.id} from={order.status}>{step.action}</OrderStatusButton> : null}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>

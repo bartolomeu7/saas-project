@@ -77,6 +77,19 @@ export function orderMessage(order: OrderSummary): string {
   ].join("\n");
 }
 
+/** Etapas do pedido online, na ordem. Cada uma só avança para a seguinte. */
+export const ORDER_STATUS = {
+  novo: { label: "Novo", next: "visto", action: "Marcar como visto" },
+  visto: { label: "Visto", next: "em_producao", action: "Em produção" },
+  em_producao: { label: "Em produção", next: "pronto", action: "Pedido pronto" },
+  pronto: { label: "Pronto", next: "saiu_entrega", action: "Saiu para entrega" },
+  saiu_entrega: { label: "Saiu para entrega", next: "concluido", action: "Concluído" },
+  concluido: { label: "Concluído", next: null, action: null },
+} as const;
+
+export type OrderStatus = keyof typeof ORDER_STATUS;
+export const isOrderStatus = (value: unknown): value is OrderStatus => typeof value === "string" && Object.hasOwn(ORDER_STATUS, value);
+
 const SERVICE_NICHES = ["estetica", "lava_rapido", "estetica_automotiva"];
 /** A primeira seção recebe tudo que não tem categoria com o nome de outra. */
 const SECTIONS: Record<string, string[]> = {

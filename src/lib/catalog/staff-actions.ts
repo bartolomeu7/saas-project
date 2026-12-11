@@ -5,6 +5,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import type { ActionResult } from "@/lib/auth/actions";
 import { isUuid } from "@/lib/booking/validate";
+import { isOrderStatus, ORDER_STATUS } from "@/lib/catalog/order";
 import { parseMoneyInput } from "@/lib/parse-money";
 import { cleanText } from "@/lib/validations/common";
 
@@ -43,15 +44,24 @@ export async function saveCatalogSettingsAction(_prev: ActionResult, formData: F
   return { success: "Catálogo salvo." };
 }
 
-/** Marca como vistos os pedidos até agora (um só ou todos). */
-export async function markCatalogOrdersSeenAction(orderId: string | null): Promise<ActionResult> {
+/** Avança um pedido para a etapa seguinte a `from`. Sem pedido: marca todos os novos como vistos. */
+export async function advanceCatalogOrderAction(orderId: string | null, from: string): Promise<ActionResult> {
   const current = await getCurrentCompany();
-  if (!current || (orderId !== null && !isUuid(orderId))) return { error: "Pedido inválido." };
+  if (!current || !isOrderStatus(from) || (orderId === null ? from !== "novo" : !isUuid(orderId))) return { error: "Pedido inválido." };
+  const to = ORDER_STATUS[from].next;
+  if (!to) return { error: "Este pedido já foi concluído." };
+
   const supabase = await createSessionClient();
-  let query = supabase.from("catalog_orders").update({ seen_at: new Date().toISOString() }).eq("company_id", current.company.id).is("seen_at", null);
+  // o filtro pela etapa de origem impede que um clique repetido (ou outra pessoa) pule uma etapa
+  let query = supabase
+    .from("catalog_orders")
+    .update({ status: to, ...(from === "novo" && { seen_at: new Date().toISOString() }) })
+    .eq("company_id", current.company.id)
+    .eq("status", from);
   if (orderId) query = query.eq("id", orderId);
-  const { error } = await query;
-  if (error) return { error: "Não foi possível marcar como visto." };
+  const { data, error } = await query.select("id");
+  if (error) return { error: "Não foi possível atualizar o pedido." };
   revalidatePath("/app/pedidos");
-  return { success: "Marcado como visto." };
+  if (orderId && !data?.length) return { error: "Este pedido já tinha mudado de etapa. Confira a tela." };
+  return { success: "Pedido atualizado." };
 }

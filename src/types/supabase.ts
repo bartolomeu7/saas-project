@@ -563,6 +563,7 @@ export type Database = {
           ip_hash: string | null
           consent_at: string
           seen_at: string | null
+          status: string
           created_at: string
         }
         Insert: {
@@ -580,6 +581,7 @@ export type Database = {
           ip_hash?: string | null
           consent_at: string
           seen_at?: string | null
+          status?: string
           created_at?: string
         }
         Update: {
@@ -597,6 +599,7 @@ export type Database = {
           ip_hash?: string | null
           consent_at?: string
           seen_at?: string | null
+          status?: string
           created_at?: string
         }
         Relationships: []

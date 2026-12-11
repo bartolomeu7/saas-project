@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const { isCatalogSlug, suggestSlug, parseCart, orderMessage, whatsappLink, catalogError, CATALOG_ERRORS, catalogLayout, sectionOf, catalogBackground, CATALOG_BACKGROUNDS } = await import("../../src/lib/catalog/order.ts");
+const { isCatalogSlug, suggestSlug, parseCart, orderMessage, whatsappLink, catalogError, CATALOG_ERRORS, catalogLayout, sectionOf, catalogBackground, CATALOG_BACKGROUNDS, ORDER_STATUS, isOrderStatus } = await import("../../src/lib/catalog/order.ts");
 const read = (path) => readFileSync(path, "utf8");
 const plain = (text) => text.replace(/\u00a0/g, " ");
 
@@ -48,6 +48,14 @@ describe("catálogo público: regras puras", () => {
       assert.equal(sectionOf(category, sections), section, String(category));
     }
     assert.equal(sectionOf("Açaí", catalogLayout("acai").sections), "Açaí");
+  });
+
+  it("etapas do pedido: uma depois da outra, de novo até concluído", () => {
+    const path = ["novo"];
+    while (ORDER_STATUS[path.at(-1)].next) path.push(ORDER_STATUS[path.at(-1)].next);
+    assert.deepEqual(path, ["novo", "visto", "em_producao", "pronto", "saiu_entrega", "concluido"]);
+    assert.deepEqual(path, Object.keys(ORDER_STATUS));
+    for (const bad of ["cancelado", "toString", "", null]) assert.equal(isOrderStatus(bad), false, String(bad));
   });
 
   it("cor de fundo: só as da lista; qualquer outra volta ao padrão", () => {
