@@ -1,0 +1,93 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useFormState } from "react-dom";
+import { Trash2 } from "lucide-react";
+import type { ActionResult } from "@/lib/auth/actions";
+import { saveCatalogSettingsAction } from "@/lib/catalog/staff-actions";
+import type { CatalogSettings } from "@/lib/catalog/queries";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/shared/auth/form-message";
+import { SubmitButton } from "@/components/shared/auth/submit-button";
+import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { toastOnSuccess } from "@/lib/toast-on-success";
+
+const initialState: ActionResult = {};
+const save = toastOnSuccess(saveCatalogSettingsAction);
+const field = "h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm";
+const label = "grid gap-1 text-xs text-muted-foreground";
+const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+
+export type CatalogSettingsValues = Omit<CatalogSettings, "updated_at">;
+
+/** Liga o catálogo público, define o endereço, o WhatsApp e a taxa de entrega. A página remonta o formulário (key) ao salvar. */
+export function CatalogSettingsForm({ values }: { values: CatalogSettingsValues }) {
+  const [state, formAction] = useFormState(save, initialState);
+  const keepInput = useKeepInputOnError(state);
+  const [feeType, setFeeType] = useState(values.delivery_fee_type);
+  const nextKey = useRef(values.neighborhoods.length);
+  const [rows, setRows] = useState(() => values.neighborhoods.map((row, key) => ({ key, name: row.name, fee: decimal(row.fee) })));
+
+  return (
+    <form action={formAction} onReset={keepInput} className="grid max-w-xl gap-5 [overflow-wrap:anywhere]">
+      <label className="flex items-start gap-3 rounded-lg border p-3">
+        <input type="checkbox" name="enabled" defaultChecked={values.enabled} className="mt-1 h-4 w-4" />
+        <span className="grid gap-0.5 text-sm">
+          <span className="font-medium">Catálogo público ligado</span>
+          <span className="text-xs text-muted-foreground">Desligado, o endereço mostra &ldquo;catálogo indisponível&rdquo;.</span>
+        </span>
+      </label>
+
+      <label className={label}>
+        Endereço do catálogo (letras minúsculas, números e hífen)
+        <span className="flex items-center gap-1">
+          <span className="shrink-0 text-sm">/loja/</span>
+          <input name="slug" defaultValue={values.slug} required minLength={3} maxLength={60} autoCapitalize="none" spellCheck={false} className={field} />
+        </span>
+      </label>
+
+      <label className={label}>
+        WhatsApp que recebe os pedidos (com DDD)
+        <input name="whatsapp" inputMode="tel" defaultValue={values.whatsapp?.replace(/^55/, "") ?? ""} maxLength={20} className={field} />
+      </label>
+
+      <fieldset className="grid gap-3">
+        <legend className="mb-1 text-sm font-medium">Taxa de entrega</legend>
+        <NativeSelect name="feeType" aria-label="Tipo de taxa de entrega" value={feeType} onChange={(event) => setFeeType(event.target.value as CatalogSettings["delivery_fee_type"])} className={field}>
+          <option value="disabled">Desativada</option>
+          <option value="fixed">Fixa</option>
+          <option value="by_neighborhood">Por bairro</option>
+        </NativeSelect>
+
+        {feeType === "fixed" ? (
+          <label className={label}>
+            Valor da taxa (R$)
+            <input name="feeValue" inputMode="decimal" defaultValue={decimal(values.delivery_fee_value)} maxLength={10} className={field} />
+          </label>
+        ) : null}
+
+        {/* escondida (e não removida) para a lista não se perder ao alternar o tipo */}
+        <div className={feeType === "by_neighborhood" ? "grid gap-2" : "hidden"}>
+          {rows.map((row) => (
+            <div key={row.key} className="flex items-center gap-2">
+              <input name="neighborhoodName" defaultValue={row.name} placeholder="Bairro" aria-label="Nome do bairro" maxLength={80} className={field} />
+              <input name="neighborhoodFee" defaultValue={row.fee} placeholder="R$" aria-label="Taxa do bairro em reais" inputMode="decimal" maxLength={10} className={`${field} max-w-24`} />
+              <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${row.name || "bairro"}`} onClick={() => setRows((current) => current.filter((other) => other.key !== row.key))}>
+                <Trash2 aria-hidden="true" />
+              </Button>
+            </div>
+          ))}
+          <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setRows((current) => [...current, { key: nextKey.current++, name: "", fee: "" }])}>
+            Adicionar bairro
+          </Button>
+        </div>
+      </fieldset>
+
+      <FormMessage state={state} />
+      <SubmitButton state={state} pendingLabel="Salvando..." className="w-full sm:w-fit">
+        Salvar catálogo
+      </SubmitButton>
+    </form>
+  );
+}

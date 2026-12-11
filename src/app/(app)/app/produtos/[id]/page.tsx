@@ -6,7 +6,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { can } from "@/lib/permissions/matrix";
-import { getProductById } from "@/lib/products/queries";
+import { getProductById, getProductPhotoSrc } from "@/lib/products/queries";
+import { ProductPhotoCard } from "@/components/app/product-photo-card";
 import { listAuditLogsForEntity } from "@/lib/audit/queries";
 import { calculateMargin, PRODUCT_UNIT_LABELS } from "@/types/product";
 import { ProductStatusBadge } from "@/components/app/product-status-badge";
@@ -41,6 +42,7 @@ export default async function ProductDetailPage({
     notFound();
   }
 
+  const photo = await getProductPhotoSrc(current.company.id, product.id);
   const auditLogs = await listAuditLogsForEntity(current.company.id, "product", product.id);
   const margin = calculateMargin(product.cost_price, product.sale_price);
 
@@ -138,6 +140,7 @@ export default async function ProductDetailPage({
         </div>
 
         <div className="flex flex-col gap-4">
+          <ProductPhotoCard productId={product.id} src={photo} />
           <div className="rounded-lg border border-border bg-card p-6">
             <h2 className="mb-4 text-sm font-semibold text-foreground">Ajustar estoque</h2>
             {product.status === "active" ? (

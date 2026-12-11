@@ -125,6 +125,10 @@ export function ProductForm({
               <option value="inactive">Inativo</option>
             </NativeSelect>
           </div>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" name="showInCatalog" defaultChecked={defaultValues?.show_in_catalog ?? true} className="h-4 w-4" />
+            Mostrar no catálogo online
+          </label>
           <div className="flex flex-col gap-2 sm:col-span-2">
             <Label htmlFor="description">Descrição</Label>
             <textarea

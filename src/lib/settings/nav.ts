@@ -23,6 +23,7 @@ export function appSettingsNav(role: CompanyRole): SettingsNavItem[] {
           { href: "/app/configuracoes/mensagens", label: "Mensagens" },
           { href: "/app/configuracoes/anamnese", label: "Anamnese" },
           { href: "/app/configuracoes/agendamento-online", label: "Agendamento online" },
+          { href: "/app/configuracoes/catalogo", label: "Catálogo online" },
           { href: "/app/configuracoes/empresa", label: "Empresa" },
         ]
       : []),

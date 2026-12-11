@@ -10,6 +10,6 @@ import type { CompanyRole } from "@/types/company";
 export function visibleNavGroups(role: CompanyRole | null | undefined, disabled: string[] = []): NavGroup[] {
   return NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => canAccessPath(role, item.href) && !disabled.includes(item.href.replace("/app/", ""))),
+    items: group.items.filter((item) => canAccessPath(role, item.href) && !disabled.includes(item.href.replace("/app/", "")) && !(item.requires && disabled.includes(item.requires))),
   })).filter((group) => group.items.length > 0);
 }

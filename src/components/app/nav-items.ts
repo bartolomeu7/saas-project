@@ -5,6 +5,7 @@ import {
   Package,
   Wrench,
   ShoppingCart,
+  ShoppingBag,
   ClipboardList,
   Warehouse,
   Wallet,
@@ -25,6 +26,8 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   enabled: boolean;
+  /** Módulo opcional do qual a tela depende: desligado ele, o item também some do menu. */
+  requires?: string;
 }
 
 export interface NavGroup {
@@ -49,6 +52,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Serviços", href: "/app/servicos", icon: Wrench, enabled: true },
       { label: "Vendas", href: "/app/vendas", icon: ShoppingCart, enabled: true },
       { label: "Orçamentos", href: "/app/orcamentos", icon: FileSignature, enabled: true },
+      { label: "Pedidos online", href: "/app/pedidos", icon: ShoppingBag, enabled: true, requires: "produtos" },
       { label: "Fidelidade", href: "/app/fidelidade", icon: Gift, enabled: true },
       { label: "RH", href: "/app/rh", icon: BriefcaseBusiness, enabled: true },
     ],

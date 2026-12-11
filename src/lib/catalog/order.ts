@@ -1,0 +1,112 @@
+/**
+ * Catálogo público: textos e conferências puras (sem banco, sem imports), usados pela página, pelo servidor e pelos testes.
+ * O banco confere tudo de novo e é quem calcula preço, taxa e total.
+ */
+
+export const PAYMENT_METHODS = [
+  { id: "pix", label: "Pix" },
+  { id: "dinheiro", label: "Dinheiro" },
+  { id: "cartao_entrega", label: "Cartão na entrega" },
+] as const;
+
+export const paymentLabel = (id: string) => PAYMENT_METHODS.find((method) => method.id === id)?.label ?? id;
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const isCatalogSlug = (value: unknown): value is string => typeof value === "string" && value.length >= 3 && value.length <= 60 && SLUG.test(value);
+
+/** Nome da empresa → sugestão de endereço. Nome sem letra nem número vira "loja". */
+export function suggestSlug(name: string): string {
+  const slug = name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50)
+    .replace(/-+$/, "");
+  return slug.length >= 3 ? slug : `loja-${slug || "online"}`;
+}
+
+export const money = (value: number) => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export interface OrderAddress {
+  street: string;
+  number: string;
+  neighborhood: string;
+  complement?: string | null;
+  reference?: string | null;
+}
+
+export function formatAddress(address: OrderAddress): string {
+  const base = `${address.street}, ${address.number} - ${address.neighborhood}`;
+  const complement = address.complement ? ` (${address.complement})` : "";
+  const reference = address.reference ? ` | Ref.: ${address.reference}` : "";
+  return base + complement + reference;
+}
+
+export interface OrderSummary {
+  number: number;
+  company: string;
+  name: string;
+  phone: string;
+  address: OrderAddress;
+  items: { name: string; quantity: number; unit_price: number }[];
+  delivery_type: string;
+  delivery_fee: number;
+  total: number;
+  payment_method: string;
+}
+
+/** Texto que o cliente envia ao estabelecimento pelo WhatsApp. */
+export function orderMessage(order: OrderSummary): string {
+  return [
+    `Novo pedido - ${order.company}`,
+    "",
+    `Cliente: ${order.name}`,
+    `Telefone: ${order.phone.replace(/^55/, "")}`,
+    `Endereço: ${formatAddress(order.address)}`,
+    "",
+    "Itens:",
+    ...order.items.map((item) => `- ${item.quantity}x ${item.name} - ${money(item.unit_price * item.quantity)}`),
+    "",
+    ...(order.delivery_type === "disabled" ? [] : [`Taxa de entrega: ${money(order.delivery_fee)}`]),
+    `Total: ${money(order.total)}`,
+    "",
+    `Forma de pagamento: ${paymentLabel(order.payment_method)}`,
+    "",
+    `Pedido #${order.number}`,
+  ].join("\n");
+}
+
+/** `digits` já vem com o 55 (é como o banco guarda). */
+export const whatsappLink = (digits: string, text: string) => `https://wa.me/${digits.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+
+export const CATALOG_ERRORS: Record<string, string> = {
+  closed: "Este catálogo não está recebendo pedidos agora.",
+  invalid: "Confira o nome, o telefone (com DDD) e o endereço.",
+  consent: "Marque o aceite para enviar o pedido.",
+  empty: "Adicione pelo menos um produto ao carrinho.",
+  product_unavailable: "Um produto do carrinho não está mais disponível. Atualize a página e monte o pedido de novo.",
+  neighborhood: "Escolha o bairro da entrega.",
+  rate_limit: "Muitos pedidos em pouco tempo. Aguarde alguns minutos e tente de novo.",
+};
+
+export const catalogError = (code: unknown) => CATALOG_ERRORS[String(code)] ?? "Não foi possível enviar o pedido. Tente de novo em instantes.";
+
+/** Itens do carrinho como chegam do formulário: só id e quantidade inteira de 1 a 99. null = não dá para ler. */
+export function parseCart(raw: string): { product_id: string; quantity: number }[] | null {
+  let list: unknown;
+  try {
+    list = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(list) || list.length > 50) return null;
+  const items: { product_id: string; quantity: number }[] = [];
+  for (const entry of list) {
+    const { product_id, quantity } = (entry ?? {}) as Record<string, unknown>;
+    if (typeof product_id !== "string" || !Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 99) return null;
+    items.push({ product_id, quantity: quantity as number });
+  }
+  return items;
+}

@@ -167,6 +167,13 @@ export async function getProductById(
   return mapRow(data as ProductRow);
 }
 
+/** Foto do produto como "data:" para a própria equipe (o catálogo público tem o endereço dele). */
+export async function getProductPhotoSrc(companyId: string, productId: string): Promise<string | null> {
+  const supabase = await createSessionClient();
+  const { data } = await supabase.from("product_photos").select("content_type,data_base64").eq("company_id", companyId).eq("product_id", productId).maybeSingle();
+  return data ? `data:${data.content_type};base64,${data.data_base64}` : null;
+}
+
 export interface ProductStats {
   total: number;
   active: number;
