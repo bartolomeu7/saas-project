@@ -468,6 +468,7 @@ export type Database = {
       }
       catalog_settings: {
         Row: {
+          background_color: string | null
           company_id: string
           enabled: boolean
           slug: string
@@ -478,6 +479,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          background_color?: string | null
           company_id: string
           enabled?: boolean
           slug: string
@@ -488,6 +490,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          background_color?: string | null
           company_id?: string
           enabled?: boolean
           slug?: string
@@ -5854,12 +5857,17 @@ export type Database = {
         }
         Returns: Json
       }
+      public_catalog_logo: {
+        Args: { p_slug: string }
+        Returns: { content_type: string; data_base64: string }[]
+      }
       public_catalog_photo: {
         Args: { p_product_id: string; p_slug: string }
         Returns: { content_type: string; data_base64: string }[]
       }
       save_catalog_settings: {
         Args: {
+          p_background?: string | null
           p_delivery_fee_type: string
           p_delivery_fee_value: number
           p_enabled: boolean

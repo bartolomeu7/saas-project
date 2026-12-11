@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const { isCatalogSlug, suggestSlug, parseCart, orderMessage, whatsappLink, catalogError, CATALOG_ERRORS } = await import("../../src/lib/catalog/order.ts");
+const { isCatalogSlug, suggestSlug, parseCart, orderMessage, whatsappLink, catalogError, CATALOG_ERRORS, catalogLayout, sectionOf, catalogBackground, CATALOG_BACKGROUNDS } = await import("../../src/lib/catalog/order.ts");
 const read = (path) => readFileSync(path, "utf8");
 const plain = (text) => text.replace(/\u00a0/g, " ");
 
@@ -31,11 +31,31 @@ describe("catálogo público: regras puras", () => {
 
   it("mensagem do WhatsApp no formato pedido, com itens, taxa, total e número", () => {
     const text = plain(orderMessage(order));
-    for (const part of ["Novo pedido - Padaria Boa", "Cliente: Maria", "Telefone: 11988887777", "Endereço: Rua A, 10 - Centro (ap 2)", "- 2x Bolo - R$ 51,00", "Taxa de entrega: R$ 7,50", "Total: R$ 58,50", "Forma de pagamento: Cartão na entrega", "Pedido #7"]) {
+    assert.ok(text.startsWith("🆕 Novo pedido #7\n🏪 Padaria Boa\n\n👤 Cliente: Maria\n"));
+    for (const part of ["📞 Telefone: 11988887777", "📍 Endereço: Rua A, 10 - Centro (ap 2)", "🛒 Itens:\n• 2x Bolo - R$ 51,00", "🚚 Taxa de entrega: R$ 7,50\n💰 Total: R$ 58,50", "💳 Forma de pagamento: Cartão na entrega"]) {
       assert.ok(text.includes(part), part);
     }
     assert.ok(!plain(orderMessage({ ...order, delivery_type: "disabled", delivery_fee: 0 })).includes("Taxa de entrega"));
     assert.equal(whatsappLink("5511977776666", "a b&c"), "https://wa.me/5511977776666?text=a%20b%26c");
+  });
+
+  it("ramo: serviço troca os textos; lanchonete e açaí têm seções pela categoria do produto", () => {
+    for (const niche of ["estetica", "lava_rapido", "estetica_automotiva"]) assert.ok(catalogLayout(niche).service, niche);
+    for (const niche of [null, "generico", "padaria"]) assert.deepEqual(catalogLayout(niche), { service: false, sections: [] });
+    const { sections } = catalogLayout("lanchonete");
+    assert.deepEqual(sections, ["Produtos", "Adicionais", "Bebidas", "Porções", "Sobremesas"]);
+    for (const [category, section] of [["bebida", "Bebidas"], ["PORCOES", "Porções"], [" Porção ", "Porções"], ["adicional", "Adicionais"], ["Lanches", "Produtos"], [null, "Produtos"]]) {
+      assert.equal(sectionOf(category, sections), section, String(category));
+    }
+    assert.equal(sectionOf("Açaí", catalogLayout("acai").sections), "Açaí");
+  });
+
+  it("cor de fundo: só as da lista; qualquer outra volta ao padrão", () => {
+    assert.equal(catalogBackground("#ffffff").light, true);
+    for (const bad of [null, "", "red", "#123456"]) assert.equal(catalogBackground(bad), CATALOG_BACKGROUNDS[0]);
+    assert.equal(new Set(CATALOG_BACKGROUNDS.map((option) => option.hex)).size, CATALOG_BACKGROUNDS.length);
+    for (const option of CATALOG_BACKGROUNDS.slice(1)) assert.match(option.hex, /^#[0-9a-f]{6}$/);
+    assert.ok(existsSync("supabase/rollback/20261216000000_catalog_look.down.sql"));
   });
 
   it("todo código de erro do banco tem mensagem", () => {

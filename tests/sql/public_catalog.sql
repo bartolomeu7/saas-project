@@ -1,5 +1,5 @@
 -- =============================================================================
--- Bateria SQL — catálogo público (20261214000000_public_catalog). Rodar em uma CÓPIA do banco. Transação que termina em
+-- Bateria SQL — catálogo público (20261214000000_public_catalog + 20261216000000_catalog_look). Rodar em uma CÓPIA do banco. Transação que termina em
 -- erro proposital (RESULT: ...): nada persiste.
 -- Empresa A: catálogo com 2 produtos visíveis, 1 oculto, 1 inativo, 1 sem preço. Empresa B: produto alheio.
 -- =============================================================================
@@ -134,6 +134,31 @@ select pg_temp.chk('visitante nao executa o pedido direto', $q$select public.pub
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select pg_temp.chk('foto publica do produto', $q$select content_type from public.public_catalog_photo('padaria-ct', 'cacacaca-2000-0000-0000-000000000001')$q$, 'OK=image/jpeg');
+
+-- ---------------------------------------------------------------- aparência: cor, logo, ramo e categoria
+insert into public.company_logos (company_id, content_type, size_bytes, data_base64)
+  values ('cacacaca-1000-0000-0000-00000000000a', 'image/png', 150, repeat('A', 200));
+insert into public.product_categories (id, company_id, name) values ('cacacaca-3000-0000-0000-000000000001', 'cacacaca-1000-0000-0000-00000000000a', 'Bebidas');
+update public.products set category_id = 'cacacaca-3000-0000-0000-000000000001' where id = 'cacacaca-2000-0000-0000-000000000002';
+update public.companies set niche = 'lanchonete' where id = 'cacacaca-1000-0000-0000-00000000000a';
+set local role authenticated;
+select pg_temp.como(1);
+select pg_temp.chk('cor invalida', $q$select (public.save_catalog_settings(true, 'padaria-ct', '', 'disabled', 0, '[]', 'red')).slug$q$, 'ERR=Cor de fundo');
+select pg_temp.chk('salva a cor', $q$select (public.save_catalog_settings(true, 'padaria-ct', '', 'disabled', 0, '[]', '#2b0f18')).background_color$q$, 'OK=#2b0f18');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select pg_temp.chk('catalogo informa cor, ramo, logo e categoria', $q$select (i ->> 'background') || ' ' || (i -> 'company' ->> 'niche') || ' ' || (i -> 'company' ->> 'logo' is not null)::text || ' ' ||
+  (select p ->> 'category' from jsonb_array_elements(i -> 'products') p where p ->> 'name' = 'CT Pao') from public.public_catalog_info('padaria-ct') i$q$, 'OK=#2b0f18 lanchonete true Bebidas');
+select pg_temp.chk('logo publica', $q$select content_type from public.public_catalog_logo('padaria-ct')$q$, 'OK=image/png');
+set local role anon;
+select pg_temp.chk('visitante nao executa a logo direto', $q$select content_type from public.public_catalog_logo('padaria-ct')$q$, 'ERR=permission denied');
+reset role;
+set local role authenticated;
+select pg_temp.como(1);
+select pg_temp.chk('salvar sem cor', $q$select pg_temp.salvar(true, 'padaria-ct', '', 'disabled', 0, '[]')$q$, 'OK=padaria-ct');
+select pg_temp.chk('sem cor volta ao padrao', $q$select coalesce((select background_color from public.catalog_settings), 'nulo')$q$, 'OK=nulo');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 -- ---------------------------------------------------------------- desligado e sem assinatura
 update public.catalog_settings set enabled = false where company_id = 'cacacaca-1000-0000-0000-00000000000a';

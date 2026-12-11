@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 import type { ActionResult } from "@/lib/auth/actions";
 import { saveCatalogSettingsAction } from "@/lib/catalog/staff-actions";
 import type { CatalogSettings } from "@/lib/catalog/queries";
+import { catalogBackground, CATALOG_BACKGROUNDS } from "@/lib/catalog/order";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/shared/auth/form-message";
@@ -81,6 +82,19 @@ export function CatalogSettingsForm({ values }: { values: CatalogSettingsValues 
           <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setRows((current) => [...current, { key: nextKey.current++, name: "", fee: "" }])}>
             Adicionar bairro
           </Button>
+        </div>
+      </fieldset>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Cor de fundo do catálogo</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {CATALOG_BACKGROUNDS.map((option) => (
+            <label key={option.label} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+              <input type="radio" name="background" value={option.hex} defaultChecked={catalogBackground(values.background_color) === option} className="h-4 w-4 shrink-0" />
+              <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded border" style={{ backgroundColor: `hsl(${option.hsl})` }} />
+              {option.label}
+            </label>
+          ))}
         </div>
       </fieldset>
 

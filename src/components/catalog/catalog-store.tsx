@@ -9,14 +9,19 @@ import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 import { submitCatalogOrderAction, type CatalogOrderState } from "@/lib/catalog/actions";
-import { money, PAYMENT_METHODS } from "@/lib/catalog/order";
+import { catalogLayout, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
 import type { CatalogInfo } from "@/lib/catalog/public";
 
 const initialState: CatalogOrderState = {};
 const field = "h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base sm:text-sm";
 const label = "grid gap-1 text-sm";
 
-export function CatalogStore({ slug, info, openedAt }: { slug: string; info: CatalogInfo; openedAt: number }) {
+export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; info: CatalogInfo; layout: ReturnType<typeof catalogLayout>; openedAt: number }) {
+  const word = layout.service ? "serviço" : "produto";
+  const { sections } = layout;
+  const hasItems = (name: string) => info.products.some((product) => sectionOf(product.category, sections) === name);
+  const [section, setSection] = useState(() => sections.find(hasItems) ?? sections[0]);
+  const shown = sections.length ? info.products.filter((product) => sectionOf(product.category, sections) === section) : info.products;
   const [state, formAction] = useFormState(submitCatalogOrderAction, initialState);
   const keepInput = useKeepInputOnError(state);
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -79,9 +84,20 @@ export function CatalogStore({ slug, info, openedAt }: { slug: string; info: Cat
 
   return (
     <div className="grid gap-8">
-      {info.products.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há produtos neste catálogo.</p> : null}
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {info.products.map((product) => (
+      <div className="grid gap-3">
+        {sections.length ? (
+          <nav aria-label="Seções do catálogo" className="flex flex-wrap gap-2">
+            {sections.map((name) => (
+              <Button key={name} type="button" size="sm" variant={name === section ? "default" : "outline"} aria-pressed={name === section} disabled={!hasItems(name)} onClick={() => setSection(name)}>
+                {name}
+              </Button>
+            ))}
+          </nav>
+        ) : null}
+        {layout.service ? <h2 className="text-lg font-semibold">Serviços</h2> : null}
+        {info.products.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há {word}s neste catálogo.</p> : null}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {shown.map((product) => (
           <li key={product.id} className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card/40 p-3">
             <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md bg-muted/40">
               {product.photo ? (
@@ -106,12 +122,13 @@ export function CatalogStore({ slug, info, openedAt }: { slug: string; info: Cat
             )}
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
 
       <section id="carrinho" aria-label="Carrinho" className="grid scroll-mt-4 gap-3">
         <h2 className="text-lg font-semibold">Seu carrinho</h2>
         {lines.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione um produto para fazer o pedido.</p>
+          <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione um {word} para fazer o pedido.</p>
         ) : (
           <ul className="grid gap-2">
             {lines.map((line) => (

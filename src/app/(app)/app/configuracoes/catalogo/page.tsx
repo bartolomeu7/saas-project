@@ -4,7 +4,8 @@ import { BookingLinkBox } from "@/components/booking/booking-link-box";
 import { CatalogSettingsForm } from "@/components/catalog/catalog-settings-form";
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { siteConfig } from "@/config/site";
-import { suggestSlug } from "@/lib/catalog/order";
+import { nicheFromBusinessType } from "@/config/niches";
+import { catalogLayout, suggestSlug } from "@/lib/catalog/order";
 import { getCatalogSettings } from "@/lib/catalog/queries";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
@@ -15,6 +16,7 @@ export default async function CatalogSettingsPage() {
   const { company, role } = (await getCurrentCompany())!;
   if (!canEditCompany(role)) return <NoAccess area="o Catálogo online" />;
   const settings = await getCatalogSettings(company.id);
+  const { sections } = catalogLayout(company.niche ?? nicheFromBusinessType(company.business_type));
 
   return (
     <SettingsPageShell
@@ -26,6 +28,11 @@ export default async function CatalogSettingsPage() {
         {settings ? (
           <BookingLinkBox url={`${siteConfig.url}/loja/${settings.slug}`} enabled={settings.enabled} label="Endereço do catálogo" shareText="Faça o seu pedido" />
         ) : null}
+        {sections.length ? (
+          <p className="text-sm text-muted-foreground">
+            O seu catálogo tem as seções {sections.join(", ")}. Para um item aparecer em uma delas, dê a ele em Produtos uma categoria com o mesmo nome; os demais ficam em {sections[0]}.
+          </p>
+        ) : null}
         <CatalogSettingsForm
           key={settings?.updated_at ?? "novo"}
           values={{
@@ -35,6 +42,7 @@ export default async function CatalogSettingsPage() {
             delivery_fee_type: settings?.delivery_fee_type ?? "disabled",
             delivery_fee_value: Number(settings?.delivery_fee_value ?? 0),
             neighborhoods: settings?.neighborhoods ?? [],
+            background_color: settings?.background_color ?? null,
           }}
         />
       </div>
