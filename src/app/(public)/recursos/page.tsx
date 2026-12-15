@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { publicOpenGraph, siteConfig } from "@/config/site";
+import { getPublicPlans } from "@/lib/billing/queries";
+import { trialLabelOf } from "@/lib/billing/pricing-display";
 import { MarketingShell } from "@/components/marketing/shell";
 import { Reveal } from "@/components/marketing/motion";
 import { FinalCta, Heading, PageHero, modulesByName } from "@/components/marketing/sections";
@@ -9,7 +11,7 @@ import { MODULE_DETAILS, MODULE_GROUPS, type ScreenId } from "@/config/marketing
 
 const TITLE = "Recursos do sistema de gestão";
 const DESCRIPTION =
-  "Os módulos do Prime Ges: vendas, agenda, orçamentos, estoque, compras, caixa, financeiro, relatórios, equipe e RH, e o que cada um faz.";
+  "Os módulos do Prime Ges: vendas, catálogo e pedidos online, agenda, orçamentos, estoque, caixa, financeiro, equipe e RH.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -18,12 +20,15 @@ export const metadata: Metadata = {
   openGraph: publicOpenGraph("/recursos"),
 };
 
-const GROUP_SCREEN: Record<string, ScreenId> = { atendimento: "orcamento", mercadoria: "compra", dinheiro: "relatorios", pessoas: "agenda" };
+const GROUP_SCREEN: Record<string, ScreenId> = { atendimento: "orcamento", online: "pedidos", mercadoria: "compra", dinheiro: "relatorios", pessoas: "agenda" };
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const trialLabel = trialLabelOf(await getPublicPlans());
+
   return (
     <MarketingShell>
       <PageHero
+        trialLabel={trialLabel}
         title="Cada módulo resolve uma parte da rotina."
         lead="Veja o que dá para fazer hoje em cada um. Eles usam os mesmos cadastros, então a informação entra uma vez."
         photo="tablet"
@@ -78,7 +83,7 @@ export default function FeaturesPage() {
         </section>
       ))}
 
-      <FinalCta trialLabel={null} />
+      <FinalCta trialLabel={trialLabel} />
     </MarketingShell>
   );
 }

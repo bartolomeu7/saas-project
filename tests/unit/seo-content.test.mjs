@@ -93,9 +93,9 @@ describe("Conteúdo comercial: só o que o produto comprovadamente faz", () => {
     }
   });
 
-  it("só divulga módulos que o sistema tem (lista autorizada pelo dono em 25/11/2026)", () => {
+  it("só divulga módulos que o sistema tem (lista autorizada pelo dono em 25/11/2026; catálogo, pedidos e agendamento online em 15/12/2026)", () => {
     const available = [...marketing.matchAll(/\{ name: "([^"]+)", description: "[^"]+", icon: \w+, available: true \}/g)].map((m) => m[1]);
-    assert.deepEqual(available, ["Clientes", "Produtos", "Serviços", "Vendas", "Fidelidade", "Caixa", "Estoque", "Financeiro", "Agenda", "Orçamentos", "Assistente de agenda", "Compras", "Fornecedores", "Relatórios", "Equipe", "RH"]);
+    assert.deepEqual(available, ["Clientes", "Produtos", "Serviços", "Vendas", "Fidelidade", "Caixa", "Estoque", "Financeiro", "Agenda", "Orçamentos", "Assistente de agenda", "Catálogo online", "Pedidos online", "Agendamento online", "Compras", "Fornecedores", "Relatórios", "Equipe", "RH"]);
     for (const name of available) assert.ok(marketing.includes(name.includes(" ") ? `"${name}": [` : `  ${name}: [`), "detalhes de " + name);
   });
 

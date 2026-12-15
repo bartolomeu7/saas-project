@@ -3,6 +3,7 @@ import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import { SUPPORT_EMAIL } from "@/config/support";
 import { MARKETING_PHOTOS } from "@/config/marketing-photos";
 
 interface FooterLink {
@@ -97,10 +98,15 @@ export function SiteFooter() {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Prime Ges é operado pela Nexora Group ·{" "}
-          <a href="mailto:suporte@primeges.com.br" className="underline underline-offset-4 hover:text-foreground">
-            suporte@primeges.com.br
-          </a>
+          Prime Ges é operado pela Nexora Group
+          {SUPPORT_EMAIL && (
+            <>
+              {" · "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-4 hover:text-foreground">
+                {SUPPORT_EMAIL}
+              </a>
+            </>
+          )}
         </p>
 
         <p className="border-t border-border pt-6 text-xs text-muted-foreground">

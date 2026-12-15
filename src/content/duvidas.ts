@@ -76,7 +76,7 @@ export const DOUBTS: Doubt[] = [
       points: [
         "Abre no navegador e pode ser adicionado à tela inicial do celular como aplicativo.",
         "Reúne vendas, clientes, agenda, orçamentos, estoque, caixa, financeiro e equipe na mesma conta.",
-        "Pagamento por Pix, por período e sem renovação automática: nada é cobrado sozinho.",
+        "Pagamento por período e sem renovação automática: nada é cobrado sozinho.",
         "Cada empresa tem o seu ambiente, e o acesso das pessoas é definido por função.",
       ],
     },
@@ -195,7 +195,7 @@ export const DOUBTS: Doubt[] = [
     prime: {
       intro: "No Prime Ges você vê o preço antes de criar a conta.",
       points: [
-        "Planos por período, pagos por Pix gerado dentro da plataforma.",
+        "Planos por período, com o preço visível antes de criar a conta.",
         "Sem renovação automática: para continuar, você faz um novo pagamento.",
         "Cada cobrança tem um número de ordem e um botão de ajuda ligado a ela.",
         "Teste grátis antes de assinar.",
@@ -233,11 +233,11 @@ export const DOUBTS: Doubt[] = [
       intro: "O teste grátis do Prime Ges serve para decidir com a sua rotina de verdade.",
       points: [
         "Experimente os módulos antes de pagar.",
-        "Planos pagos incluem usuários adicionais e suporte por e-mail.",
+        "Planos pagos incluem usuários adicionais.",
         "Sem cobrança automática ao fim do teste ou do plano.",
       ],
     },
-    limit: "O teste é concedido uma vez por pessoa e não inclui suporte nem usuários adicionais.",
+    limit: "O teste é concedido uma vez por pessoa e não inclui usuários adicionais.",
     related: ["quanto-custa-um-sistema-para-pequenas-empresas", "planilha-ou-sistema", "sistema-de-gestao-para-mei"],
   },
   {

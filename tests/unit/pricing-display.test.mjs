@@ -125,7 +125,7 @@ describe("visão de exibição do plano (site público e app)", () => {
 
   it("linhas automáticas só prometem o que existe: usuários e suporte (tickets/grupos/acesso antecipado NÃO aparecem)", () => {
     const lines = buildPricingLines(plan());
-    assert.deepEqual(lines.map((l) => l.text), ["1 proprietário + até 2 usuários adicionais", "Suporte por e-mail"]);
+    assert.deepEqual(lines.map((l) => l.text), ["1 proprietário + até 2 usuários adicionais"]);
     assert.ok(!lines.some((l) => /ticket|grupo|antecipado/i.test(l.text)));
   });
 
@@ -134,7 +134,6 @@ describe("visão de exibição do plano (site público e app)", () => {
     assert.deepEqual(lines, [
       { text: "Conhecer o sistema", included: true, highlighted: true },
       { text: "Usuários adicionais", included: false, highlighted: false },
-      { text: "Suporte por e-mail", included: false, highlighted: false },
     ]);
   });
 

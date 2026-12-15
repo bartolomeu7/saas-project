@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { publicOpenGraph, siteConfig } from "@/config/site";
+import { getPublicPlans } from "@/lib/billing/queries";
+import { trialLabelOf } from "@/lib/billing/pricing-display";
 import { MarketingShell } from "@/components/marketing/shell";
 import { Reveal } from "@/components/marketing/motion";
 import { FinalCta, PageHero, modulesByName } from "@/components/marketing/sections";
@@ -16,10 +18,13 @@ export const metadata: Metadata = {
   openGraph: publicOpenGraph("/para-quem-e"),
 };
 
-export default function AudiencePage() {
+export default async function AudiencePage() {
+  const trialLabel = trialLabelOf(await getPublicPlans());
+
   return (
     <MarketingShell>
       <PageHero
+        trialLabel={trialLabel}
         title="Feito para quem atende o cliente e cuida das contas."
         lead="MEIs, microempresas e pequenos negócios que vendem produtos, prestam serviços ou fazem os dois."
         photo="fechamento"
@@ -74,7 +79,7 @@ export default function AudiencePage() {
         </div>
       </section>
 
-      <FinalCta trialLabel={null} />
+      <FinalCta trialLabel={trialLabel} />
     </MarketingShell>
   );
 }

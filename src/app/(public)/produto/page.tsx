@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { publicOpenGraph, siteConfig } from "@/config/site";
+import { getPublicPlans } from "@/lib/billing/queries";
+import { trialLabelOf } from "@/lib/billing/pricing-display";
 import { MarketingShell } from "@/components/marketing/shell";
 import { Reveal } from "@/components/marketing/motion";
 import { MarketingPhoto } from "@/components/marketing/photo";
@@ -11,7 +13,7 @@ import { CREDIBILITY_ITEMS, OTHER_FLOWS } from "@/config/marketing";
 
 const TITLE = "Como funciona o sistema de gestão";
 const DESCRIPTION =
-  "Veja por dentro como o Prime Ges liga venda, estoque, caixa, financeiro, agenda, compras e orçamentos, no computador ou no celular.";
+  "Veja por dentro como o Prime Ges liga venda, estoque, caixa e financeiro, recebe pedidos online e organiza agenda e orçamentos.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -20,10 +22,13 @@ export const metadata: Metadata = {
   openGraph: publicOpenGraph("/produto"),
 };
 
-export default function ProductPage() {
+export default async function ProductPage() {
+  const trialLabel = trialLabelOf(await getPublicPlans());
+
   return (
     <MarketingShell>
       <PageHero
+        trialLabel={trialLabel}
         title="Você lança uma vez. O sistema leva adiante."
         lead="O que acontece no balcão aparece no estoque, no caixa e no financeiro, sem copiar de um lugar para outro."
         photo="pagamento"
@@ -91,7 +96,7 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <FinalCta trialLabel={null} />
+      <FinalCta trialLabel={trialLabel} />
     </MarketingShell>
   );
 }

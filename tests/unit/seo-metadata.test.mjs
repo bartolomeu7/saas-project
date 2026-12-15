@@ -124,11 +124,11 @@ describe("S01 — FAQ renderizado no servidor", () => {
     assert.match(acc, /props\.forceMount && "data-\[state=closed\]:hidden"/);
   });
 
-  it("o FAQ mantém as 9 perguntas originais e as novas (público, agenda e orçamentos, RH, ordem de pagamento), todas únicas", () => {
+  it("o FAQ mantém as perguntas originais (menos a de suporte, até o e-mail funcionar) e as novas (público, agenda e orçamentos, RH, ordem de pagamento), todas únicas", () => {
     const questions = [...read("src/config/marketing.ts").matchAll(/question:\s*"([^"]+)"/g)].map((m) => m[1]);
     assert.equal(questions.length, 13);
     assert.equal(new Set(questions).size, 13);
-    for (const original of ["O que é o Prime Ges?", "Preciso instalar algum programa?", "Como funciona o teste grátis?", "Como é feito o pagamento?", "O que acontece quando o período do plano termina?", "Posso ter outras pessoas usando a minha empresa?", "Os dados da minha empresa ficam separados dos de outras?", "Há suporte?", "Onde leio os Termos de Uso e a Política de Privacidade?"]) {
+    for (const original of ["O que é o Prime Ges?", "Preciso instalar algum programa?", "Como funciona o teste grátis?", "Como é feito o pagamento?", "O que acontece quando o período do plano termina?", "Posso ter outras pessoas usando a minha empresa?", "Os dados da minha empresa ficam separados dos de outras?", "Onde leio os Termos de Uso e a Política de Privacidade?"]) {
       assert.ok(questions.includes(original), original);
     }
   });

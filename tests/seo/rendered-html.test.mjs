@@ -23,7 +23,7 @@ const hasBuild = existsSync(new URL(".next/BUILD_ID", root));
 const BASE = process.env.SEO_BASE_URL?.replace(/\/$/, "");
 
 /** Páginas que leem o catálogo de planos: rota → nome que teriam no build. */
-const ON_DEMAND = { "/": "index.html", "/precos": "precos.html", "/duvidas": "duvidas.html" };
+const ON_DEMAND = { "/": "index.html", "/precos": "precos.html", "/duvidas": "duvidas.html", "/recursos": "recursos.html", "/produto": "produto.html", "/para-quem-e": "para-quem-e.html" };
 
 async function renderOnDemand() {
   let base = BASE;
@@ -403,7 +403,7 @@ describe("Dados estruturados JSON-LD (Etapa 5) — HTML gerado", { skip: !hasBui
     assert.equal(byType.WebSite.inLanguage, "pt-BR");
     const visible = text(home.replace(/<script[\s\S]*?<\/script>/g, ""));
     for (const feature of byType.SoftwareApplication.featureList) assert.ok(visible.includes(feature), "módulo exibido na home: " + feature);
-    assert.equal(byType.SoftwareApplication.featureList.length, 16);
+    assert.equal(byType.SoftwareApplication.featureList.length, 19);
   });
 
   it("referências entre objetos apontam para entidades existentes (publisher, isPartOf)", () => {
