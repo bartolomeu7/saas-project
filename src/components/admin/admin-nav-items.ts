@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Layers,
   LifeBuoy,
+  Newspaper,
   Plug,
   ReceiptText,
   ScrollText,
@@ -66,6 +67,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Operação",
     items: [
       { label: "Manutenção", href: "/admin/maintenance", icon: Construction, superAdminOnly: true },
+      { label: "Blog", href: "/admin/blog", icon: Newspaper },
       { label: "Integrações", href: "/admin/integrations", icon: Plug },
       { label: "Ferramentas", href: "/admin/tools", icon: Wrench },
       { label: "Auditoria", href: "/admin/audit", icon: ScrollText },

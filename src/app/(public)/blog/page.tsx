@@ -4,7 +4,8 @@ import { publicOpenGraph, siteConfig } from "@/config/site";
 import { MarketingShell } from "@/components/marketing/shell";
 import { BlogCard } from "@/components/marketing/blog";
 import { FinalCta, PrimaryCta } from "@/components/marketing/sections";
-import { BLOG_CATEGORIES, getCategory, latestPosts } from "@/content/blog";
+import { BLOG_CATEGORIES, getCategory } from "@/content/blog";
+import { getAllPosts } from "@/lib/blog/queries";
 import { getPublicPlans } from "@/lib/billing/queries";
 import { trialLabelOf } from "@/lib/billing/pricing-display";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ type Props = { searchParams: Promise<{ categoria?: string }> };
 export default async function BlogPage({ searchParams }: Props) {
   const category = getCategory((await searchParams).categoria);
   const trialLabel = trialLabelOf(await getPublicPlans());
-  const posts = latestPosts().filter((post) => !category || post.category === category.slug);
+  const posts = (await getAllPosts()).filter((post) => !category || post.category === category.slug);
   const chip = (active: boolean) => cn("site-chip", active && "border-primary text-foreground");
 
   return (
