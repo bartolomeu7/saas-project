@@ -29,6 +29,7 @@ const COLUMNS: FooterColumn[] = [
       { label: "Para quem é", href: "/para-quem-e" },
       { label: "Preços", href: "/precos" },
       { label: "Dúvidas", href: "/duvidas" },
+      { label: "Conteúdo", href: "/blog" },
     ],
   },
   {

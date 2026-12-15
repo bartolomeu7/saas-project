@@ -17,7 +17,7 @@ describe("cabeçalho público (Onda 1)", () => {
   it("cada item do menu tem a sua própria página e a atual fica marcada", () => {
     const marketing = read("src/config/marketing.ts");
     const hrefs = [...marketing.matchAll(/\{ label: "[^"]+", href: "\/([a-z-]+)" \}/g)].map((m) => m[1]);
-    assert.equal(hrefs.length, 5);
+    assert.equal(hrefs.length, 6);
     for (const slug of hrefs) assert.ok(read(`src/app/(public)/${slug}/page.tsx`).includes("<MarketingShell>"), slug);
     assert.match(header, /aria-current=\{pathname === item\.href \? "page" : undefined\}/);
   });

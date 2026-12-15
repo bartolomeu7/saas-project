@@ -41,6 +41,8 @@ function coveringLayouts(page) {
 const WITHOUT_CLERK = [
   // página pública de agendamento de uma empresa: o visitante não tem conta nem login
   "src/app/(public)/agendar/[slug]/page.tsx",
+  "src/app/(public)/blog/[slug]/page.tsx",
+  "src/app/(public)/blog/page.tsx",
   "src/app/(public)/direitos-do-titular/page.tsx",
   "src/app/(public)/duvidas/[slug]/page.tsx",
   "src/app/(public)/duvidas/page.tsx",

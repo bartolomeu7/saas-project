@@ -134,7 +134,7 @@ describe("Onde o JSON-LD é usado (código-fonte)", () => {
 
   it("só a home e as páginas de dúvidas importam o componente JsonLd; ele não está no layout raiz, em páginas privadas, login ou cadastro", () => {
     const users = sourceFiles.filter((f) => /seo\/json-ld/.test(readFileSync(f, "utf8"))).map(rel);
-    assert.deepEqual(users.sort(), ["app/(public)/duvidas/[slug]/page.tsx", "app/(public)/duvidas/page.tsx", "app/(public)/page.tsx"]);
+    assert.deepEqual(users.sort(), ["app/(public)/blog/[slug]/page.tsx", "app/(public)/duvidas/[slug]/page.tsx", "app/(public)/duvidas/page.tsx", "app/(public)/page.tsx"]);
     const scripts = sourceFiles.filter((f) => /<script type="application\/ld\+json" dangerouslySetInnerHTML/.test(readFileSync(f, "utf8"))).map(rel);
     assert.deepEqual(scripts, ["components/seo/json-ld.tsx"]);
   });

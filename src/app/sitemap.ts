@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import type { LegalDocument } from "@/content/legal/types";
 import { siteConfig } from "@/config/site";
+import { POSTS, blogPath, latestPosts } from "@/content/blog";
 import { DOUBTS, DOUBTS_UPDATED_AT, doubtPath } from "@/content/duvidas";
 import {
   findLegalMarkers,
@@ -32,6 +33,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/precos" },
     { path: "/duvidas", lastModified: DOUBTS_UPDATED_AT },
     ...DOUBTS.map((doubt) => ({ path: doubtPath(doubt.slug), lastModified: DOUBTS_UPDATED_AT })),
+    { path: "/blog", lastModified: latestPosts(1)[0]!.publishedAt },
+    ...POSTS.map((post) => ({ path: blogPath(post.slug), lastModified: post.publishedAt })),
     legalPage("/termos-de-uso", getLegalDocument("TERMS_OF_USE")),
     legalPage("/politica-de-privacidade", getLegalDocument("PRIVACY_POLICY")),
     legalPage("/politica-de-reembolso", getRefundPolicyDocument()),

@@ -10,7 +10,7 @@ const from = (extra) => classifySource({ entry: true, ownHost: "primeges.com.br"
 
 describe("métricas do site: regras puras", () => {
   it("só conta as páginas públicas do próprio site", () => {
-    for (const path of ["/", "/precos", "/duvidas", "/duvidas/como-funciona", "/login", "/register"]) assert.ok(sitePath(path), path);
+    for (const path of ["/", "/precos", "/duvidas", "/blog", "/blog/como-fazer-inventario-de-estoque", "/duvidas/como-funciona", "/login", "/register"]) assert.ok(sitePath(path), path);
     assert.equal(sitePath("/login/factor-one"), "/login");
     for (const path of ["/app", "/admin/metrics", "/loja/padaria", "/agendar/salao", "/login/sso-callback", "/precos?x=1", "/qualquer", 7]) {
       assert.equal(sitePath(path), null, String(path));

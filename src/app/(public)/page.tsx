@@ -14,6 +14,8 @@ import { ProductScreen } from "@/components/marketing/screens";
 import { FaqList, FinalCta, Heading, ModuleTabs, PricingGrid, PrimaryCta, modulesByName } from "@/components/marketing/sections";
 import { DIFFERENTIALS, FEATURES, HOW_IT_WORKS_STEPS, MODULE_DETAILS, OTHER_FLOWS, PROBLEMS, SEGMENTS, buildFaq } from "@/config/marketing";
 import { getPublicPlans } from "@/lib/billing/queries";
+import { latestPosts } from "@/content/blog";
+import { BlogCard } from "@/components/marketing/blog";
 import { DOUBTS, doubtPath } from "@/content/duvidas";
 import { faqFacts, offerInputs, toPricingView } from "@/lib/billing/pricing-display";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -302,6 +304,25 @@ export default async function HomePage() {
           </Heading>
           <PricingGrid views={views} />
           <MoreLink href="/precos">Entender o pagamento e a ordem de pagamento</MoreLink>
+        </div>
+      </section>
+
+      {/* CONTEÚDO — os artigos mais recentes do blog */}
+      <section id="materiais" className="site-section site-band" aria-labelledby="materiais-title">
+        <div className="container">
+          <Heading id="materiais-title" title="Materiais para organizar seu negócio.">
+            Textos curtos e práticos sobre estoque, caixa, orçamentos, agenda e gestão.
+          </Heading>
+          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {latestPosts(3).map((post) => (
+              <li key={post.slug} className="flex">
+                <div className="flex w-full [&>article]:w-full">
+                  <BlogCard post={post} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <MoreLink href="/blog">Ver todos os conteúdos</MoreLink>
         </div>
       </section>
 

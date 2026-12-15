@@ -8,7 +8,7 @@ const PAGES = ["/precos", "/recursos", "/produto", "/para-quem-e", "/termos-de-u
 export function sitePath(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 200) return null;
   if (value === "/" || PAGES.includes(value)) return value;
-  if (/^\/duvidas(\/[a-z0-9-]+)?$/.test(value)) return value;
+  if (/^\/(duvidas|blog)(\/[a-z0-9-]+)?$/.test(value)) return value;
   // as etapas do login e do cadastro viram uma página só; a volta do login social não é uma visita
   const auth = /^\/(login|register)(\/[^?#]*)?$/.exec(value);
   return auth && !value.includes("sso-callback") ? `/${auth[1]}` : null;
