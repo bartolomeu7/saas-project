@@ -10,8 +10,9 @@ import { Reveal } from "@/components/marketing/motion";
 import { MarketingPhoto } from "@/components/marketing/photo";
 import { HeroLive } from "@/components/marketing/hero-live";
 import { SaleFlow } from "@/components/marketing/sale-flow";
+import { ProductScreen } from "@/components/marketing/screens";
 import { FaqList, FinalCta, Heading, ModuleTabs, PricingGrid, PrimaryCta, modulesByName } from "@/components/marketing/sections";
-import { DIFFERENTIALS, FEATURES, HOW_IT_WORKS_STEPS, PROBLEMS, SEGMENTS, buildFaq } from "@/config/marketing";
+import { DIFFERENTIALS, FEATURES, HOW_IT_WORKS_STEPS, MODULE_DETAILS, OTHER_FLOWS, PROBLEMS, SEGMENTS, buildFaq } from "@/config/marketing";
 import { getPublicPlans } from "@/lib/billing/queries";
 import { DOUBTS, doubtPath } from "@/content/duvidas";
 import { faqFacts, offerInputs, toPricingView } from "@/lib/billing/pricing-display";
@@ -80,7 +81,7 @@ export default async function HomePage() {
     offers: offerInputs(catalog),
     faq,
   });
-  const facts = [trialLabel ? "Teste grátis de " + trialLabel : null, "Pagamento por Pix", "Sem instalar nada"].filter(
+  const facts = [trialLabel ? "Teste grátis de " + trialLabel : null, "Sem renovação automática", "Sem instalar nada"].filter(
     (fact): fact is string => Boolean(fact),
   );
 
@@ -105,12 +106,12 @@ export default async function HomePage() {
             </h1>
 
             <p className="site-lead prime-enter max-w-xl" style={{ animationDelay: "260ms" }}>
-              O Prime Ges reúne vendas, clientes, agenda, orçamentos, estoque, caixa e financeiro em um só lugar. Feito para a
-              rotina de padarias, mercadinhos, lanchonetes, lava-rápidos e estética automotiva.
+              O Prime Ges reúne vendas, clientes, agenda, orçamentos, estoque, caixa e financeiro em um só lugar, com catálogo online
+              para receber pedidos. Feito para a rotina de padarias, mercadinhos, lanchonetes, lava-rápidos e estética automotiva.
             </p>
 
             <div className="prime-enter flex flex-wrap items-center gap-3" style={{ animationDelay: "340ms" }}>
-              <PrimaryCta />
+              <PrimaryCta trialLabel={trialLabel} />
               <a href="#produto" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6 text-base")}>
                 Ver como funciona
               </a>
@@ -174,6 +175,29 @@ export default async function HomePage() {
             <SaleFlow />
           </div>
           <MoreLink href="/produto">Conhecer o produto por dentro</MoreLink>
+        </div>
+      </section>
+
+      {/* CATÁLOGO E PEDIDOS — os limites vão escritos junto, para ninguém entender mais do que o produto faz */}
+      <section id="pedidos-online" className="site-section" aria-labelledby="pedidos-title">
+        <div className="container grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="flex flex-col items-start gap-6">
+            <Heading id="pedidos-title" title="Receba pedidos por um link seu.">
+              Catálogo online com carrinho, pedidos organizados por etapas e aviso de pedido novo dentro do sistema.
+            </Heading>
+            <ul className="flex flex-col gap-2">
+              {[...MODULE_DETAILS["Catálogo online"]!, ...MODULE_DETAILS["Pedidos online"]!].map((detail) => (
+                <li key={detail} className="flex items-start gap-2 text-sm text-foreground">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                  {detail}
+                </li>
+              ))}
+            </ul>
+            <PrimaryCta trialLabel={trialLabel} />
+          </div>
+          <div className="site-grow">
+            <ProductScreen id={OTHER_FLOWS[0]!.screen} />
+          </div>
         </div>
       </section>
 

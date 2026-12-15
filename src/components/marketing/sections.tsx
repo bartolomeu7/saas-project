@@ -33,17 +33,18 @@ export function Heading({ id, title, children, className }: { id?: string; title
   );
 }
 
-export function PrimaryCta({ className }: { className?: string }) {
+/** Com o teste no catálogo, o botão diz o prazo (que vem do banco); sem ele, só "Criar conta". */
+export function PrimaryCta({ className, trialLabel }: { className?: string; trialLabel?: string | null }) {
   return (
     <Link href={siteConfig.links.register} className={cn(buttonVariants({ size: "lg" }), "site-cta h-12 px-6 text-base", className)}>
-      Criar conta
+      {trialLabel ? "Testar grátis por " + trialLabel : "Criar conta"}
       <ArrowRight className="site-cta__arrow h-4 w-4" aria-hidden="true" />
     </Link>
   );
 }
 
 /** Topo das páginas internas: título, resumo e a foto (ou a tela do sistema) ao lado. */
-export function PageHero({ title, lead, photo, screen }: { title: string; lead: string; photo: PhotoSlot; screen: ScreenId }) {
+export function PageHero({ title, lead, photo, screen, trialLabel }: { title: string; lead: string; photo: PhotoSlot; screen: ScreenId; trialLabel?: string | null }) {
   return (
     <section className="site-section border-b border-border" aria-labelledby="pagina-titulo">
       <div className="container grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
@@ -55,7 +56,7 @@ export function PageHero({ title, lead, photo, screen }: { title: string; lead: 
           </h1>
           <p className="site-lead prime-enter max-w-xl">{lead}</p>
           <div className="prime-enter flex flex-wrap items-center gap-4" style={{ animationDelay: "120ms" }}>
-            <PrimaryCta />
+            <PrimaryCta trialLabel={trialLabel} />
             <Link href="/precos" className="site-link text-sm font-medium text-foreground">
               Ver planos e preços
             </Link>
@@ -126,7 +127,7 @@ export function PricingGrid({ views }: { views: PricingView[] }) {
       )}
 
       <p className="mt-8 text-sm text-muted-foreground">
-        Pagamento por Pix, sem renovação automática. Veja as regras de cancelamento e reembolso na{" "}
+        Sem renovação automática. Veja as regras de cancelamento e reembolso na{" "}
         <Link href="/politica-de-reembolso" className="font-medium text-foreground underline underline-offset-4">
           Política de Reembolso
         </Link>{" "}
@@ -213,7 +214,7 @@ export function FaqList({ items }: { items: FaqItem[] }) {
 }
 
 export function FinalCta({ trialLabel }: { trialLabel: string | null }) {
-  const facts = [trialLabel ? "Teste grátis de " + trialLabel : null, "Pagamento por Pix", "Sem renovação automática"].filter(
+  const facts = [trialLabel ? "Teste grátis de " + trialLabel : null, "Sem renovação automática", "Sem instalar nada"].filter(
     (fact): fact is string => Boolean(fact),
   );
   return (
@@ -230,7 +231,7 @@ export function FinalCta({ trialLabel }: { trialLabel: string | null }) {
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link href={siteConfig.links.register} className={cn(buttonVariants({ size: "lg" }), "site-cta h-12 bg-white px-6 text-base text-slate-900 hover:bg-white/90")}>
-                  Criar conta
+                  {trialLabel ? "Testar grátis por " + trialLabel : "Criar conta"}
                   <ArrowRight className="site-cta__arrow h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link

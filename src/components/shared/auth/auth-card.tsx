@@ -14,7 +14,7 @@ const HIGHLIGHTS = [
 ];
 
 /** Fatos já publicados na Home (hero e chamada final), repetidos aqui como selos. */
-const TRUST = ["Pagamento por Pix", "Sem renovação automática", "Sem instalar nada"];
+const TRUST = ["Teste grátis para conhecer", "Sem renovação automática", "Sem instalar nada"];
 
 const LEGAL_LINKS = [
   { label: "Termos de Uso", href: "/termos-de-uso" },

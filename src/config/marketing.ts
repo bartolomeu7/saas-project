@@ -28,6 +28,7 @@ import {
   Building2,
   CalendarCheck,
   CalendarDays,
+  CalendarPlus,
   ClipboardList,
   FileSignature,
   FileText,
@@ -35,8 +36,9 @@ import {
   Globe,
   KeyRound,
   MessagesSquare,
-  QrCode,
   ShieldCheck,
+  ShoppingBag,
+  Store,
   Truck,
   UserCog,
 } from "lucide-react";
@@ -65,66 +67,72 @@ export const SEGMENTS: Segment[] = [
     name: "Padarias",
     description: "Controle produtos, estoque, vendas e caixa da sua padaria.",
     icon: Croissant,
-    modules: ["Produtos", "Estoque", "Vendas", "Caixa", "Compras", "Fornecedores"],
+    modules: ["Produtos", "Estoque", "Vendas", "Caixa", "Compras", "Fornecedores", "Catálogo online", "Pedidos online"],
     routine: [
       "Abra o caixa no começo do turno e registre cada venda com os itens e a forma de pagamento.",
       "A venda concluída baixa o estoque, e o saldo baixo de um produto aparece em destaque.",
       "Faça o pedido ao fornecedor: no recebimento o estoque sobe e a conta a pagar é criada.",
+      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
     ],
   },
   {
     name: "Mercadinhos e mercearias",
     description: "Organize produtos, estoque, vendas e caixa do dia a dia.",
     icon: ShoppingBasket,
-    modules: ["Produtos", "Estoque", "Vendas", "Caixa", "Financeiro", "Relatórios"],
+    modules: ["Produtos", "Estoque", "Vendas", "Caixa", "Financeiro", "Relatórios", "Catálogo online", "Pedidos online"],
     routine: [
       "Organize o catálogo por categorias, com preço de venda e custo de cada produto.",
       "Acompanhe o saldo por produto e registre a entrada de mercadoria.",
       "Veja nos relatórios o faturamento por dia e os itens que mais faturaram.",
+      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
     ],
   },
   {
     name: "Restaurantes",
     description: "Controle clientes, vendas e operação do seu negócio.",
     icon: UtensilsCrossed,
-    modules: ["Clientes", "Vendas", "Produtos", "Caixa", "Equipe", "RH"],
+    modules: ["Clientes", "Vendas", "Produtos", "Caixa", "Equipe", "RH", "Catálogo online", "Pedidos online"],
     routine: [
       "Registre as vendas com itens, descontos e pagamentos e confira o caixa no fechamento.",
       "Dê acesso à equipe por função: proprietário, administrador ou funcionário.",
       "Acompanhe presença, vales e pagamentos dos funcionários no RH.",
+      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
     ],
   },
   {
     name: "Lanchonetes",
     description: "Organize vendas, clientes e operação no dia a dia.",
     icon: Sandwich,
-    modules: ["Clientes", "Vendas", "Produtos", "Caixa", "Fidelidade", "Estoque"],
+    modules: ["Clientes", "Vendas", "Produtos", "Caixa", "Fidelidade", "Estoque", "Catálogo online", "Pedidos online"],
     routine: [
       "Registre o pedido como venda e escolha a forma de pagamento.",
       "Identifique o cliente para que ele acumule pontos de fidelidade.",
       "No fim do dia, feche o caixa conferindo o saldo esperado.",
+      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
     ],
   },
   {
     name: "Lava-rápidos",
     description: "Cadastre clientes e serviços, registre as vendas e acompanhe o caixa.",
     icon: Car,
-    modules: ["Clientes", "Serviços", "Agenda", "Vendas", "Caixa", "Fidelidade"],
+    modules: ["Clientes", "Serviços", "Agenda", "Vendas", "Caixa", "Fidelidade", "Agendamento online"],
     routine: [
       "Marque o horário na agenda, escolhendo cliente, serviço e profissional.",
       "Ao concluir o atendimento, a venda é gerada sem digitar tudo de novo.",
       "O cliente identificado acumula pontos e tem um motivo para voltar.",
+      "Divulgue o link de agendamento: o cliente pede um horário livre e você aprova.",
     ],
   },
   {
     name: "Estética automotiva",
     description: "Acompanhe clientes, serviços e fidelização em um só lugar.",
     icon: Sparkles,
-    modules: ["Clientes", "Serviços", "Orçamentos", "Agenda", "Fidelidade", "Caixa"],
+    modules: ["Clientes", "Serviços", "Orçamentos", "Agenda", "Fidelidade", "Caixa", "Agendamento online"],
     routine: [
       "Monte o orçamento do serviço, baixe o PDF e marque se o cliente aprovou.",
       "Agende o atendimento por profissional e acompanhe o dia.",
       "Veja o histórico e o ranking de clientes para saber quem volta mais.",
+      "Divulgue o link de agendamento: o cliente pede um horário livre e você aprova.",
     ],
   },
 ];
@@ -149,6 +157,9 @@ export const FEATURES: FeatureModule[] = [
   { name: "Agenda", description: "Horários por profissional, com o atendimento virando venda ao ser concluído.", icon: CalendarDays, available: true },
   { name: "Orçamentos", description: "Monte a proposta, baixe o PDF e acompanhe se o cliente aprovou.", icon: FileSignature, available: true },
   { name: "Assistente de agenda", description: "Marque um horário por conversa, escrevendo ou ditando, e confirme o resumo.", icon: MessagesSquare, available: true },
+  { name: "Catálogo online", description: "Um link com os seus produtos para o cliente montar o carrinho e pedir entrega.", icon: Store, available: true },
+  { name: "Pedidos online", description: "Acompanhe cada pedido do catálogo por etapas e avise o cliente no WhatsApp.", icon: ShoppingBag, available: true },
+  { name: "Agendamento online", description: "Um link para o cliente pedir um horário livre, que você aprova antes de reservar.", icon: CalendarPlus, available: true },
   { name: "Compras", description: "Pedido ao fornecedor, recebimento, entrada no estoque e conta a pagar.", icon: ClipboardList, available: true },
   { name: "Fornecedores", description: "Cadastro de parceiros, custos e vínculos usados nas compras.", icon: Truck, available: true },
   { name: "Relatórios", description: "Faturamento, ticket médio, recebimentos e itens que mais faturaram.", icon: BarChart3, available: true },
@@ -169,6 +180,9 @@ export const MODULE_DETAILS: Record<string, string[]> = {
   Agenda: ["Atendimentos do dia e visão da semana", "Situação: agendado, confirmado e concluído", "Impressão da agenda do dia"],
   Orçamentos: ["Itens, desconto, validade e condições de pagamento", "PDF para enviar ao cliente", "Situação: enviado, aprovado ou recusado"],
   "Assistente de agenda": ["Entende pedidos como “agendar uma lavagem amanhã às 14h”", "Mostra o resumo antes de gravar", "O ditado usa o reconhecimento de voz do navegador"],
+  "Catálogo online": ["Link público com os seus produtos em seções e carrinho", "Taxa de entrega fixa, por bairro ou sem taxa", "Cor de fundo à sua escolha", "Sem cobrança online: o cliente informa como vai pagar na entrega"],
+  "Pedidos online": ["Etapas: novo, visto, em produção, pronto, saiu para entrega e concluído", "“Avisar cliente” abre o WhatsApp com o texto pronto; você decide se envia", "Selo, som e alerta de pedido novo com o sistema aberto", "O pedido não vira venda sozinho: estoque e caixa mudam quando você registra a venda"],
+  "Agendamento online": ["Você escolhe os serviços e profissionais que aparecem no link", "O cliente vê os horários livres e faz o pedido", "O horário só fica reservado depois da sua aprovação"],
   Compras: ["Pedido de compra por fornecedor", "O recebimento dá entrada no estoque", "Gera a conta a pagar"],
   Fornecedores: ["Dados de contato e custos", "Vínculo com produtos e pedidos de compra"],
   Relatórios: ["Períodos: hoje, 7 dias, 30 dias, mês e ano", "Faturamento por dia e recebimentos por forma de pagamento", "Valores em aberto e estoque crítico"],
@@ -187,13 +201,14 @@ export interface ModuleGroup {
 /** Os módulos agrupados pela rotina. */
 export const MODULE_GROUPS: ModuleGroup[] = [
   { id: "atendimento", title: "Atender e vender", description: "Do orçamento ao pagamento, com o cliente identificado.", modules: ["Vendas", "Clientes", "Serviços", "Agenda", "Assistente de agenda", "Orçamentos", "Fidelidade"] },
+  { id: "online", title: "Receber pela internet", description: "Um link para o cliente pedir ou marcar horário.", modules: ["Catálogo online", "Pedidos online", "Agendamento online"] },
   { id: "mercadoria", title: "Cuidar da mercadoria", description: "O que entra, o que sai e o que está acabando.", modules: ["Produtos", "Estoque", "Compras", "Fornecedores"] },
   { id: "dinheiro", title: "Acompanhar o dinheiro", description: "O caixa do dia e o resultado do mês.", modules: ["Caixa", "Financeiro", "Relatórios"] },
   { id: "pessoas", title: "Organizar a equipe", description: "Quem acessa o quê e quanto há para pagar.", modules: ["Equipe", "RH"] },
 ];
 
 /** Telas ilustrativas disponíveis (src/components/marketing/screens.tsx). */
-export type ScreenId = "venda" | "estoque" | "caixa" | "financeiro" | "fidelidade" | "agenda" | "orcamento" | "relatorios" | "compra";
+export type ScreenId = "venda" | "estoque" | "caixa" | "financeiro" | "fidelidade" | "agenda" | "orcamento" | "relatorios" | "compra" | "pedidos";
 
 export interface FlowStep {
   screen: ScreenId;
@@ -212,6 +227,7 @@ export const SALE_FLOW: FlowStep[] = [
 
 /** Outros caminhos que o sistema liga sozinho (/produto). */
 export const OTHER_FLOWS: { screen: ScreenId; title: string; text: string; steps: string[] }[] = [
+  { screen: "pedidos", title: "Do link ao pedido entregue", text: "O cliente pede pelo catálogo e você acompanha cada etapa. A venda é registrada por você, à parte.", steps: ["Catálogo online", "Pedido recebido", "Etapas e aviso no WhatsApp"] },
   { screen: "agenda", title: "Do horário marcado à venda", text: "Concluir o atendimento já gera a venda.", steps: ["Agendamento", "Atendimento concluído", "Venda gerada"] },
   { screen: "compra", title: "Da compra à conta a pagar", text: "O recebimento da mercadoria atualiza o estoque e o financeiro.", steps: ["Pedido ao fornecedor", "Recebimento", "Estoque e conta a pagar"] },
   { screen: "orcamento", title: "Da proposta à resposta", text: "O cliente recebe o PDF e você acompanha a situação.", steps: ["Orçamento", "PDF enviado", "Aprovado ou recusado"] },
@@ -290,7 +306,6 @@ export const CREDIBILITY_ITEMS: CredibilityItem[] = [
   { title: "Um ambiente por empresa", detail: "Os dados de cada empresa ficam separados das demais.", icon: Building2 },
   { title: "Login por provedor especializado", detail: "A autenticação é do Clerk; a Prime Ges não guarda a sua senha.", icon: KeyRound },
   { title: "100% online", detail: "Use no navegador, sem instalar nada. Se quiser, adicione à tela inicial como aplicativo.", icon: Globe },
-  { title: "Pagamento por Pix", detail: "Gere o Pix na plataforma e acompanhe a liberação do acesso.", icon: QrCode },
   { title: "Termos e privacidade públicos", detail: "Documentos versionados, com vigência e registro do seu aceite.", icon: FileText },
 ];
 
@@ -312,9 +327,9 @@ export const DIFFERENTIALS: Benefit[] = [
     icon: ShieldCheck,
   },
   {
-    title: "Pix sem sair da plataforma",
-    description: "Gere o Pix, pague e veja o acesso liberado depois da confirmação do pagamento.",
-    icon: QrCode,
+    title: "Catálogo e pedidos no mesmo sistema",
+    description: "Divulgue um link, receba pedidos de entrega e acompanhe cada etapa sem sair do Prime Ges.",
+    icon: Store,
   },
 ];
 
@@ -332,7 +347,12 @@ export function buildFaq({ trialLabel, extraUsers }: { trialLabel: string | null
     {
       question: "O que é o Prime Ges?",
       answer:
-        "É uma plataforma online de gestão para pequenos negócios. Reúne clientes, produtos, serviços, vendas, fidelidade, caixa, estoque, financeiro, agenda, orçamentos, compras e equipe em um único lugar.",
+        "É uma plataforma online de gestão para pequenos negócios. Reúne clientes, produtos, serviços, vendas, fidelidade, caixa, estoque, financeiro, agenda, orçamentos, compras e equipe em um único lugar, com catálogo, pedidos e agendamento online.",
+    },
+    {
+      question: "Dá para receber pedidos pela internet?",
+      answer:
+        "Sim. O catálogo online é um link com os seus produtos: o cliente monta o carrinho e o pedido de entrega chega no sistema, com aviso enquanto ele está aberto. Não há cobrança online, e o pedido não vira venda sozinho: a venda é registrada por você.",
     },
     {
       question: "Para quem o Prime Ges é indicado?",
@@ -346,7 +366,7 @@ export function buildFaq({ trialLabel, extraUsers }: { trialLabel: string | null
     {
       question: "Como funciona o teste grátis?",
       answer: trialLabel
-        ? "Ao criar a conta você tem " + trialLabel + " de acesso gratuito para conhecer a plataforma. O teste não inclui suporte por e-mail nem usuários adicionais. O teste é concedido uma vez por pessoa e há um limite de cadastros por conexão para evitar abuso."
+        ? "Ao criar a conta você tem " + trialLabel + " de acesso gratuito para conhecer a plataforma. O teste não inclui usuários adicionais. O teste é concedido uma vez por pessoa e há um limite de cadastros por conexão para evitar abuso."
         : "Ao criar a conta você pode conhecer a plataforma antes de assinar.",
     },
     {
@@ -383,10 +403,6 @@ export function buildFaq({ trialLabel, extraUsers }: { trialLabel: string | null
       question: "Como peço ajuda sobre um pagamento da assinatura?",
       answer:
         "Cada cobrança tem um número de ordem de pagamento. Na tela da ordem há um botão de ajuda, que abre um chamado ligado a ela, e a resposta aparece na mesma tela.",
-    },
-    {
-      question: "Há suporte?",
-      answer: "Os planos pagos incluem suporte por e-mail. O teste grátis não inclui suporte.",
     },
     {
       question: "Onde leio os Termos de Uso e a Política de Privacidade?",

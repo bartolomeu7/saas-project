@@ -148,7 +148,7 @@ describe("Onda C — login e cadastro: moldura nova, fluxo do Clerk e do aceite 
   });
 
   it("os selos do painel só repetem fatos já publicados na home", () => {
-    for (const fact of ["Pagamento por Pix", "Sem renovação automática", "Sem instalar nada"]) {
+    for (const fact of ["Teste grátis", "Sem renovação automática", "Sem instalar nada"]) {
       assert.ok(card.includes(fact), fact);
       assert.ok(read("src/app/(public)/page.tsx").includes(fact) || read("src/config/marketing.ts").includes(fact), fact + " deve existir na home");
     }

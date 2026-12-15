@@ -9,7 +9,7 @@ import { faqFacts, toPricingView } from "@/lib/billing/pricing-display";
 
 const TITLE = "Preços do sistema de gestão";
 const DESCRIPTION =
-  "Planos do Prime Ges por período, pagos por Pix e sem renovação automática. Veja como funciona a ordem de pagamento e a ajuda.";
+  "Planos do Prime Ges por período, com teste grátis e sem renovação automática. Veja como funciona o pagamento e a ajuda.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -33,7 +33,7 @@ export default async function PricingPage() {
             </span>
           </h1>
           <p className="site-lead prime-enter mt-6 max-w-2xl">
-            {trialLabel ? `Comece com o teste grátis de ${trialLabel}. ` : ""}Os planos pagos são pagos por Pix, gerado dentro da plataforma.
+            {trialLabel ? `Comece com o teste grátis de ${trialLabel}. ` : ""}Nos planos pagos você paga por período, sem renovação automática.
           </p>
           <PricingGrid views={views} />
         </div>

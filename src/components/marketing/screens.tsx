@@ -220,6 +220,17 @@ function PurchaseScreen() {
   );
 }
 
+function OrdersScreen() {
+  return (
+    <ScreenFrame module="Pedidos online">
+      <Line label="Pedido #12 · Ana" meta="Novo" value="R$ 42,00" tone="warning" />
+      <Line label="Pedido #11 · Bruno" meta="Em produção" value="R$ 28,00" />
+      <Line label="Pedido #10 · Carla" meta="Saiu para entrega" value="R$ 35,00" tone="success" />
+      <p className="rounded-lg border border-border px-3 py-2.5 text-center text-sm font-medium text-foreground">Avisar cliente no WhatsApp</p>
+    </ScreenFrame>
+  );
+}
+
 const SCREENS: Record<ScreenId, () => ReactNode> = {
   venda: () => <SaleScreen />,
   estoque: StockScreen,
@@ -230,6 +241,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   orcamento: QuoteScreen,
   relatorios: ReportScreen,
   compra: PurchaseScreen,
+  pedidos: OrdersScreen,
 };
 
 export function ProductScreen({ id }: { id: ScreenId }) {

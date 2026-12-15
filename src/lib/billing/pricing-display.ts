@@ -1,4 +1,5 @@
 import type { PublicPlan } from "@/types/billing";
+import { SUPPORT_EMAIL } from "../../config/support.ts";
 
 /**
  * Centavos inteiros — MESMA semântica de toCents() em amount.ts (há teste de paridade). Fica local para que este módulo
@@ -160,9 +161,9 @@ export function buildPricingLines(plan: PublicPlan): PricingLine[] {
   } else {
     lines.push({ text: "1 usuário (proprietário)", included: true, highlighted: false });
   }
-  if (plan.support_enabled) {
+  if (SUPPORT_EMAIL && plan.support_enabled) {
     lines.push({ text: "Suporte por e-mail", included: true, highlighted: false });
-  } else if (plan.kind === "trial") {
+  } else if (SUPPORT_EMAIL && plan.kind === "trial") {
     lines.push({ text: "Suporte por e-mail", included: false, highlighted: false });
   }
   return [...manual, ...lines];
@@ -176,6 +177,9 @@ function ctaOf(plan: PublicPlan): { label: string; href: string | null; external
   if (plan.kind === "trial") return { label: plan.cta_label ?? "Começar teste grátis", href: "/register", external: false };
   return { label: plan.cta_label ?? "Assinar", href: "/register", external: false };
 }
+
+/** "15 dias" do plano de teste do catálogo; null quando não há teste (nunca um prazo escrito no código). */
+export const trialLabelOf = (plans: PublicPlan[]) => (plans.some((plan) => plan.kind === "trial") ? faqFacts(plans).trialLabel : null);
 
 /** Converte a linha do catálogo público (get_public_plans) no modelo de exibição. Nenhum campo administrativo passa por aqui. */
 export function toPricingView(plan: PublicPlan): PricingView {
