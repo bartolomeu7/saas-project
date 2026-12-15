@@ -14,7 +14,7 @@ import { ProductScreen } from "@/components/marketing/screens";
 import { FaqList, FinalCta, Heading, ModuleTabs, PricingGrid, PrimaryCta, modulesByName } from "@/components/marketing/sections";
 import { DIFFERENTIALS, FEATURES, HOW_IT_WORKS_STEPS, MODULE_DETAILS, OTHER_FLOWS, PROBLEMS, SEGMENTS, buildFaq } from "@/config/marketing";
 import { getPublicPlans } from "@/lib/billing/queries";
-import { latestPosts } from "@/content/blog";
+import { getAllPosts } from "@/lib/blog/queries";
 import { BlogCard } from "@/components/marketing/blog";
 import { DOUBTS, doubtPath } from "@/content/duvidas";
 import { faqFacts, offerInputs, toPricingView } from "@/lib/billing/pricing-display";
@@ -67,6 +67,7 @@ function MoreLink({ href, children }: { href: string; children: string }) {
 
 export default async function HomePage() {
   const catalog = await getPublicPlans();
+  const latestThree = (await getAllPosts()).slice(0, 3);
   const views = catalog.map(toPricingView);
   const trialPlan = catalog.find((plan) => plan.kind === "trial");
   const trialLabel = trialPlan ? faqFacts(catalog).trialLabel : null;
@@ -314,7 +315,7 @@ export default async function HomePage() {
             Textos curtos e práticos sobre estoque, caixa, orçamentos, agenda e gestão.
           </Heading>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {latestPosts(3).map((post) => (
+            {latestThree.map((post) => (
               <li key={post.slug} className="flex">
                 <div className="flex w-full [&>article]:w-full">
                   <BlogCard post={post} />

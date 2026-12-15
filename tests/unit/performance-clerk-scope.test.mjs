@@ -43,6 +43,8 @@ const WITHOUT_CLERK = [
   "src/app/(public)/agendar/[slug]/page.tsx",
   "src/app/(public)/blog/[slug]/page.tsx",
   "src/app/(public)/blog/page.tsx",
+  // pré-visualização para o administrador: só confere o acesso no servidor, não usa o login no navegador
+  "src/app/(public)/blog/previa/[id]/page.tsx",
   "src/app/(public)/direitos-do-titular/page.tsx",
   "src/app/(public)/duvidas/[slug]/page.tsx",
   "src/app/(public)/duvidas/page.tsx",

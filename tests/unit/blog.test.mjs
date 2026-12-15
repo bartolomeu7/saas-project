@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, splitLinks } from "../../src/content/blog.ts";
+import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
+import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
+import { bodyText, faqOf, parseMarkdown, readingMinutes, slugify } from "../../src/lib/blog/markdown.ts";
+import { MAX_IMAGE_BYTES, detectImageType, parsePostFields } from "../../src/lib/blog/post-form.ts";
 
 /** Blog: cada artigo precisa ser único, honesto e ligado ao resto do site. */
 const read = (file) => readFileSync(new URL("../../" + file, import.meta.url), "utf8");
 const everyPage = ["/", "/recursos", "/produto", "/para-quem-e", "/precos", "/duvidas", "/blog", "/termos-de-uso", "/politica-de-privacidade", "/politica-de-reembolso", "/direitos-do-titular"];
-const textOf = (post) => post.body.flatMap((block) => ("h2" in block ? [block.h2] : "p" in block ? [block.p] : block.ul)).join(" ");
+const textOf = (post) => bodyText(post.body);
 
 describe("conteúdo do blog", () => {
   it("endereços, títulos e descrições são únicos; categorias existem; tamanhos de resultado de busca", () => {
@@ -57,12 +60,120 @@ describe("conteúdo do blog", () => {
     const [first, second] = latestPosts();
     assert.ok(first.publishedAt >= second.publishedAt);
     assert.equal(latestPosts(3).length, 3);
-    assert.match(read("src/app/(public)/page.tsx"), /latestPosts\(3\)/);
+    assert.match(read("src/app/(public)/page.tsx"), /getAllPosts\(\)\)\.slice\(0, 3\)/);
   });
 
   it("menu, rodapé e sitemap apontam para /blog", () => {
     assert.match(read("src/config/marketing.ts"), /label: "Conteúdo", href: "\/blog"/);
     assert.match(read("src/components/marketing/site-footer.tsx"), /label: "Conteúdo", href: "\/blog"/);
-    assert.match(read("src/app/sitemap.ts"), /POSTS\.map/);
+    assert.match(read("src/app/sitemap.ts"), /posts\.map/);
+  });
+
+  it("relacionados: até 3, sem o próprio artigo, indicados primeiro e depois a mesma categoria", () => {
+    for (const p of POSTS) {
+      const rel = relatedPosts(p);
+      assert.equal(rel.length, 3, p.slug);
+      assert.ok(!rel.includes(p));
+      assert.equal(new Set(rel).size, 3);
+    }
+    const [first] = POSTS;
+    assert.equal(relatedPosts(first)[0].slug, first.related[0]);
+  });
+});
+
+describe("formato do texto dos artigos", () => {
+  it("lê subtítulo, lista, mensagem pronta, tabela e imagem", () => {
+    const blocks = parseMarkdown("## Um título?\n\nTexto **forte** [link](/recursos).\n\n- a\n- b\n\n1. um\n2. dois\n\n> oi {nome}\n> tudo bem?\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n![alt](img:2)\n\n### Pergunta?");
+    assert.deepEqual(blocks[0], { h2: "Um título?", id: "um-titulo" });
+    assert.deepEqual(blocks.slice(1).map((b) => Object.keys(b)[0]), ["p", "ul", "ol", "quote", "table", "img", "h3"]);
+    assert.deepEqual(blocks[4], { quote: ["oi {nome}", "tudo bem?"] });
+    assert.deepEqual(blocks[5], { table: { head: ["A", "B"], rows: [["1", "2"]] } });
+    assert.deepEqual(blocks[6], { img: 2 });
+  });
+
+  it("ids dos subtítulos são únicos e sem acento; slugify limpa o texto", () => {
+    const ids = parseMarkdown("## Ação\n\nx\n\n## Ação").filter((b) => "h2" in b).map((b) => b.id);
+    assert.deepEqual(ids, ["acao", "acao-2"]);
+    assert.equal(slugify("  Mensagem de lembrete: já pronto! "), "mensagem-de-lembrete-ja-pronto");
+  });
+
+  it("o FAQ vem da seção Perguntas frequentes", () => {
+    const faq = faqOf(parseMarkdown("## Perguntas frequentes\n\n### Posso?\n\nPode.\n\n### Devo?\n\nTalvez.\n\n## Fim\n\n### Fora?\n\nNão."));
+    assert.deepEqual(faq, [{ question: "Posso?", answer: "Pode." }, { question: "Devo?", answer: "Talvez." }]);
+  });
+});
+
+describe("artigo de lembrete e confirmação", () => {
+  const post = getPost("mensagem-de-lembrete-e-confirmacao-de-horario");
+
+  it("tem de 6.000 a 9.000 letras, resumo, FAQ, tabela, modelos para copiar e 3 imagens que existem com texto alternativo", () => {
+    assert.ok(post);
+    assert.ok(LEMBRETE_MD.length >= 6000 && LEMBRETE_MD.length <= 9000, "tamanho " + LEMBRETE_MD.length);
+    assert.ok(post.highlights.length >= 3);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.ok(post.body.some((b) => "table" in b));
+    assert.ok(post.body.filter((b) => "quote" in b).length >= 6);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) {
+      assert.ok(image.alt.length >= 15);
+      assert.ok(existsSync(new URL("../../public" + image.src, import.meta.url)), image.src);
+    }
+    assert.deepEqual(post.body.filter((b) => "img" in b).map((b) => b.img), [2, 3]);
+    assert.ok(readingMinutes(post.body) >= 3);
+  });
+
+  it("não promete envio automático nem integração", () => {
+    const text = bodyText(post.body);
+    assert.match(text, /Nada é enviado sozinho/);
+    assert.match(text, /Não\. O Prime Ges abre o WhatsApp/);
+    assert.doesNotMatch(text, /envia (as mensagens )?automaticamente|disparo automático|WhatsApp Business API|integra[çc][ãa]o oficial/i);
+  });
+});
+
+describe("formulário do painel", () => {
+  const ok = {
+    slug: "meu-artigo-novo", category: "caixa", title: "Um título com mais de dez letras", metaTitle: "Título da aba",
+    summary: "Resumo do card com mais de vinte letras.", description: "d".repeat(100), highlights: "- um\n- dois", bodyMd: "t".repeat(300), status: "published",
+  };
+
+  it("aceita um artigo completo e transforma o resumo rápido em lista", () => {
+    const r = parsePostFields(ok);
+    assert.ok("data" in r, JSON.stringify(r));
+    assert.deepEqual(r.data.highlights, ["um", "dois"]);
+  });
+
+  it("recusa endereço reservado, repetido do código, categoria fora da lista, tamanhos e imagem fora de 1 a 3", () => {
+    for (const bad of [{ slug: "img" }, { slug: "previa" }, { slug: "Com Espaço" }, { category: "outra" }, { title: "curto" }, { description: "curta" }, { bodyMd: "curto" }, { bodyMd: "t".repeat(300) + "\n![x](img:4)" }, { status: "x" }]) {
+      assert.ok("error" in parsePostFields({ ...ok, ...bad }), JSON.stringify(bad));
+    }
+    assert.ok("error" in parsePostFields({ ...ok, slug: POSTS[0].slug }, { staticSlugs: POSTS.map((p) => p.slug) }));
+  });
+
+  it("detecta a imagem pelos primeiros bytes e não pelo nome", () => {
+    assert.equal(detectImageType(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0, 0])), "image/png");
+    assert.equal(detectImageType(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0])), "image/jpeg");
+    assert.equal(detectImageType(Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])), "image/webp");
+    assert.equal(detectImageType(new TextEncoder().encode("<svg onload=alert(1)>")), null);
+    assert.equal(MAX_IMAGE_BYTES, 1_000_000);
+  });
+});
+
+describe("painel e banco do blog", () => {
+  it("o menu do painel tem Blog, a migração tem a volta e só o banco (funções) mexe nas tabelas", () => {
+    assert.match(read("src/components/admin/admin-nav-items.ts"), /label: "Blog", href: "\/admin\/blog"/);
+    const up = read("supabase/migrations/20261218000000_blog_posts.sql");
+    assert.ok(existsSync(new URL("../../supabase/rollback/20261218000000_blog_posts.down.sql", import.meta.url)));
+    assert.match(up, /alter table public\.blog_posts enable row level security/);
+    assert.match(up, /revoke all on public\.blog_posts, public\.blog_post_images from public, anon, authenticated/);
+    for (const fn of up.match(/create function public\.admin_\w+/g)) assert.ok(up.includes(fn), fn);
+    assert.equal((up.match(/is_platform_admin\(\)/g) ?? []).length, 7, "toda função admin_ confere o administrador");
+    assert.doesNotMatch(up, /grant execute on function[^;]*admin_[^;]*to[^;]*anon/);
+  });
+
+  it("a ação de salvar exige administrador e a pré-visualização não é indexada", () => {
+    assert.match(read("src/lib/admin/blog-actions.ts"), /await requirePlatformAdmin\(\)/);
+    const preview = read("src/app/(public)/blog/previa/[id]/page.tsx");
+    assert.match(preview, /await requirePlatformAdmin\(\)/);
+    assert.match(preview, /index: false/);
   });
 });

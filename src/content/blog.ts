@@ -10,6 +10,11 @@
  *  - o artigo termina com o botão do teste grátis (montado pela página, não escrito aqui).
  */
 
+import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
+import { LEMBRETE_MD } from "./blog-lembrete.ts";
+
+export type { BlogBlock };
+
 export interface BlogCategory {
   slug: string;
   name: string;
@@ -23,8 +28,12 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
   { slug: "gestao", name: "Gestão" },
 ];
 
-/** Um bloco do texto: subtítulo, parágrafo ou lista. */
-export type BlogBlock = { h2: string } | { p: string } | { ul: string[] };
+/** Imagem do artigo (1200 x 675). A primeira é a de destaque. */
+export interface BlogImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
 
 export interface BlogPost {
   slug: string;
@@ -42,8 +51,12 @@ export interface BlogPost {
   publishedAt: string;
   /** Descrição da imagem de destaque (alt text). */
   coverAlt: string;
-  /** Foto real, quando houver (arquivo em /public). Sem ela, a capa usa o ícone da categoria. */
-  image?: { src: string; width: number; height: number };
+  /** Imagens do artigo (a primeira é a de destaque). Sem elas, a capa usa o ícone da categoria. */
+  images?: BlogImage[];
+  /** "Resumo rápido" no topo do artigo. */
+  highlights?: string[];
+  /** AAAA-MM-DD da última revisão, quando difere da publicação. */
+  updatedAt?: string;
   body: BlogBlock[];
   /** Slugs de outros artigos. */
   related: string[];
@@ -51,6 +64,18 @@ export interface BlogPost {
 
 export const blogPath = (slug: string) => `/blog/${slug}`;
 export const getPost = (slug: string) => POSTS.find((post) => post.slug === slug);
+
+/** Até 3 artigos para "Continue lendo": primeiro os indicados, depois os da mesma categoria, depois os mais recentes. */
+export function relatedPosts(post: BlogPost, all: BlogPost[] = POSTS): BlogPost[] {
+  const others = all.filter((other) => other.slug !== post.slug);
+  const byDate = (a: BlogPost, b: BlogPost) => b.publishedAt.localeCompare(a.publishedAt);
+  const picked = [
+    ...post.related.flatMap((slug) => others.find((other) => other.slug === slug) ?? []),
+    ...others.filter((other) => other.category === post.category).sort(byDate),
+    ...[...others].sort(byDate),
+  ];
+  return [...new Set(picked)].slice(0, 3);
+}
 export const getCategory = (slug: string | undefined) => BLOG_CATEGORIES.find((category) => category.slug === slug);
 /** Os mais recentes primeiro (em empate de data, vale a ordem da lista). */
 export const latestPosts = (count?: number) => [...POSTS].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, count);
@@ -69,6 +94,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "mensagem-de-lembrete-e-confirmacao-de-horario",
+    category: "agenda",
+    title: "Mensagem de lembrete e confirmação: modelos prontos para reduzir faltas na agenda",
+    metaTitle: "Mensagem de lembrete de horário: modelos prontos",
+    summary: "Modelos prontos de confirmação e lembrete para salão, estética e lava-rápido, e como mandar sem perder tempo.",
+    description:
+      "Modelos prontos de mensagem de confirmação e lembrete de horário por ramo, quando enviar cada uma e como fazer isso pela Agenda do Prime Ges.",
+    publishedAt: "2026-12-16",
+    coverAlt: "Celular com mensagem de confirmação de horário e calendário marcando a quinta-feira às 14h30",
+    images: [
+      { src: "/blog/lembrete-1.png", alt: "Celular com mensagem de confirmação de horário e calendário marcando a quinta-feira às 14h30" },
+      { src: "/blog/lembrete-2.png", alt: "Agenda da semana com quatro horários vazios por falta de aviso", caption: "Exemplo: quatro faltas sem aviso em uma semana deixam quatro horários vazios." },
+      { src: "/blog/lembrete-3.png", alt: "Linha do tempo: confirmação ao marcar, lembrete na véspera e remarcação se o cliente faltar", caption: "Uma rotina simples: confirmar ao marcar, lembrar na véspera e remarcar quem faltar." },
+    ],
+    highlights: [
+      "Mensagem curta, com dia da semana, data, hora e serviço, deixa pouca margem para dúvida.",
+      "Mande a confirmação logo ao marcar e o lembrete na véspera (ou na manhã do dia, para horários à tarde).",
+      "Tenha uma resposta pronta para quem avisa que não vem e outra para quem falta sem avisar.",
+      "No Prime Ges, os botões da Agenda abrem o WhatsApp com a mensagem pronta e você decide enviar: nada sai sozinho.",
+    ],
+    body: parseMarkdown(LEMBRETE_MD),
+    related: ["como-organizar-a-agenda-do-seu-negocio", "como-montar-orcamento-que-o-cliente-aprova"],
+  },
   {
     slug: "como-fazer-inventario-de-estoque",
     category: "estoque",

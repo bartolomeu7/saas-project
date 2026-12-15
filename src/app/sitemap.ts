@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import type { LegalDocument } from "@/content/legal/types";
 import { siteConfig } from "@/config/site";
-import { POSTS, blogPath, latestPosts } from "@/content/blog";
+import { blogPath } from "@/content/blog";
+import { getAllPosts } from "@/lib/blog/queries";
 import { DOUBTS, DOUBTS_UPDATED_AT, doubtPath } from "@/content/duvidas";
 import {
   findLegalMarkers,
@@ -24,7 +25,11 @@ function legalPage(path: string, doc: LegalDocument): SitemapPageInput {
   return { path, lastModified: doc.effectiveAt, indexable: findLegalMarkers(doc).length === 0 };
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Os artigos do painel entram aqui: o build (sem banco) gera só os do código e o site refaz a lista a cada hora e a cada publicação.
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getAllPosts();
   return buildSitemapEntries(siteConfig.url, [
     { path: "/" },
     { path: "/recursos" },
@@ -33,8 +38,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/precos" },
     { path: "/duvidas", lastModified: DOUBTS_UPDATED_AT },
     ...DOUBTS.map((doubt) => ({ path: doubtPath(doubt.slug), lastModified: DOUBTS_UPDATED_AT })),
-    { path: "/blog", lastModified: latestPosts(1)[0]!.publishedAt },
-    ...POSTS.map((post) => ({ path: blogPath(post.slug), lastModified: post.publishedAt })),
+    { path: "/blog", lastModified: posts[0]?.publishedAt },
+    ...posts.map((post) => ({ path: blogPath(post.slug), lastModified: post.updatedAt ?? post.publishedAt })),
     legalPage("/termos-de-uso", getLegalDocument("TERMS_OF_USE")),
     legalPage("/politica-de-privacidade", getLegalDocument("PRIVACY_POLICY")),
     legalPage("/politica-de-reembolso", getRefundPolicyDocument()),
