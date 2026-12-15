@@ -290,8 +290,8 @@ describe("Home — título, descrição, H1, hierarquia e links (Etapa 4) — HT
     const anchors = hrefs.filter((h) => /^(\/)?#[\w-]+$/.test(h)).map((h) => h.replace(/^\//, "").slice(1));
     assert.ok(new Set(anchors).size >= 2, "âncoras distintas: " + [...new Set(anchors)].join(","));
     for (const id of new Set(anchors)) assert.ok(html.includes(`id="${id}"`), "id ausente: " + id);
-    const KNOWN = new Set(["/", "/recursos", "/produto", "/para-quem-e", "/precos", "/duvidas", "/login", "/register", "/termos-de-uso", "/politica-de-privacidade", "/politica-de-reembolso", "/direitos-do-titular"]);
-    for (const h of hrefs.filter((x) => x.startsWith("/") && !x.startsWith("/#") && !x.startsWith("/_next") && !/\.(png|ico|jpg|svg)/.test(x))) assert.ok(KNOWN.has(h) || /^\/duvidas\/[a-z0-9-]+$/.test(h), "rota interna desconhecida: " + h);
+    const KNOWN = new Set(["/", "/recursos", "/produto", "/para-quem-e", "/precos", "/duvidas", "/blog", "/login", "/register", "/termos-de-uso", "/politica-de-privacidade", "/politica-de-reembolso", "/direitos-do-titular"]);
+    for (const h of hrefs.filter((x) => x.startsWith("/") && !x.startsWith("/#") && !x.startsWith("/_next") && !/\.(png|ico|jpg|svg)/.test(x))) assert.ok(KNOWN.has(h) || /^\/(duvidas|blog)\/[a-z0-9-]+$/.test(h), "rota interna desconhecida: " + h);
     for (const must of ["#precos", "#produto", "/recursos", "/produto", "/para-quem-e", "/precos", "/duvidas", "/register", "/politica-de-reembolso", "/termos-de-uso", "/politica-de-privacidade", "/direitos-do-titular"]) {
       assert.ok(hrefs.some((h) => h === must || h === "/" + must), "link ausente: " + must);
     }
@@ -306,7 +306,7 @@ describe("Home — título, descrição, H1, hierarquia e links (Etapa 4) — HT
     for (const re of [/ve[íi]culos?\b/i, /\bplaca\b/i, /integra[çc][ãa]o|integrado com/i, /aumente (o )?(seu )?(faturamento|lucro)|garantid[oa]|menor pre[çc]o|mais barato/i, /depoimentos?|avalia[çc][õo]es/i]) {
       assert.ok(!re.test(visibleWithoutPlans), "texto proibido no HTML: " + re);
     }
-    const sentences = visibleWithoutPlans.split(/(?<=[.!?])\s+/).filter((x) => /nota fiscal|NF-?e|documentos? fiscais?/i.test(x));
+    const sentences = visibleWithoutPlans.split(/(?<=[.!?])\s+/).filter((x) => /nota fiscal|\bNF-?e\b|documentos? fiscais?/i.test(x));
     for (const sentence of sentences) assert.match(sentence, /não (emite|substitui)/i);
   });
 

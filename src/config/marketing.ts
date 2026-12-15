@@ -49,6 +49,7 @@ export const NAV_LINKS = [
   { label: "Para quem é", href: "/para-quem-e" },
   { label: "Preços", href: "/precos" },
   { label: "Dúvidas", href: "/duvidas" },
+  { label: "Conteúdo", href: "/blog" },
 ] as const;
 
 export interface Segment {

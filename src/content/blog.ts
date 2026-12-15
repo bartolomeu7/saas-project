@@ -1,0 +1,233 @@
+/**
+ * Conteúdo do blog (/blog e /blog/[slug]).
+ *
+ * Para publicar um artigo novo: acrescente um objeto no INÍCIO de POSTS (o primeiro é o mais recente) e rode os testes.
+ * Nada mais precisa mudar: a lista, as categorias, a home, o rodapé, o sitemap e a página do artigo leem este arquivo.
+ *
+ * Regras de redação (conferidas em tests/unit/blog.test.mjs):
+ *  - só o que o Prime Ges faz hoje; nota fiscal só como negação; sem preço escrito, número de cliente ou promessa de resultado;
+ *  - links dentro do texto: [texto](/caminho), só para páginas do próprio site;
+ *  - o artigo termina com o botão do teste grátis (montado pela página, não escrito aqui).
+ */
+
+export interface BlogCategory {
+  slug: string;
+  name: string;
+}
+
+export const BLOG_CATEGORIES: BlogCategory[] = [
+  { slug: "estoque", name: "Estoque" },
+  { slug: "caixa", name: "Caixa" },
+  { slug: "orcamentos", name: "Orçamentos" },
+  { slug: "agenda", name: "Agenda" },
+  { slug: "gestao", name: "Gestão" },
+];
+
+/** Um bloco do texto: subtítulo, parágrafo ou lista. */
+export type BlogBlock = { h2: string } | { p: string } | { ul: string[] };
+
+export interface BlogPost {
+  slug: string;
+  /** Slug de uma categoria de BLOG_CATEGORIES. */
+  category: string;
+  /** Título do artigo (H1) e do card. */
+  title: string;
+  /** Título da aba e do Google (o layout acrescenta " | Prime Ges"). */
+  metaTitle: string;
+  /** Resumo curto do card: até 140 caracteres. */
+  summary: string;
+  /** Meta description: 110 a 170 caracteres. */
+  description: string;
+  /** AAAA-MM-DD. */
+  publishedAt: string;
+  /** Descrição da imagem de destaque (alt text). */
+  coverAlt: string;
+  /** Foto real, quando houver (arquivo em /public). Sem ela, a capa usa o ícone da categoria. */
+  image?: { src: string; width: number; height: number };
+  body: BlogBlock[];
+  /** Slugs de outros artigos. */
+  related: string[];
+}
+
+export const blogPath = (slug: string) => `/blog/${slug}`;
+export const getPost = (slug: string) => POSTS.find((post) => post.slug === slug);
+export const getCategory = (slug: string | undefined) => BLOG_CATEGORIES.find((category) => category.slug === slug);
+/** Os mais recentes primeiro (em empate de data, vale a ordem da lista). */
+export const latestPosts = (count?: number) => [...POSTS].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, count);
+
+/** Separa um texto com [rótulo](/caminho) em pedaços de texto e de link. */
+export function splitLinks(text: string): ({ text: string } | { text: string; href: string })[] {
+  const parts: ({ text: string } | { text: string; href: string })[] = [];
+  let last = 0;
+  for (const match of text.matchAll(/\[([^\]]+)\]\((\/[^)\s]*)\)/g)) {
+    if (match.index > last) parts.push({ text: text.slice(last, match.index) });
+    parts.push({ text: match[1]!, href: match[2]! });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
+}
+
+export const POSTS: BlogPost[] = [
+  {
+    slug: "como-fazer-inventario-de-estoque",
+    category: "estoque",
+    title: "Como fazer o inventário de estoque do seu negócio em uma tarde",
+    metaTitle: "Como fazer inventário de estoque: passo a passo",
+    summary: "Um passo a passo simples para contar a mercadoria, achar diferenças e manter o saldo em dia.",
+    description:
+      "Passo a passo para fazer o inventário de estoque de uma pequena empresa: quando contar, como achar diferenças e como manter o saldo certo depois.",
+    publishedAt: "2026-12-15",
+    coverAlt: "Prateleiras de um estoque organizadas por categoria",
+    body: [
+      { h2: "Escolha o momento certo" },
+      { p: "O horário ideal para contar é quando o negócio está parado: antes de abrir, depois de fechar ou em um dia de pouco movimento. Avise a equipe e evite receber mercadoria no mesmo período." },
+      { h2: "Passo a passo" },
+      {
+        ul: [
+          "Separe uma folha ou uma lista por prateleira ou por categoria.",
+          "Conte item por item, sem olhar o saldo do sistema, para não se deixar influenciar.",
+          "Anote à parte o que está vencido, danificado ou sem etiqueta.",
+          "Compare o que você contou com o saldo registrado e circule as diferenças.",
+          "Conte de novo só os itens com diferença antes de ajustar qualquer valor.",
+        ],
+      },
+      { h2: "O que fazer com as diferenças" },
+      { p: "Diferença pequena costuma ser erro de lançamento ou de contagem. Diferença grande pede investigação: venda sem registro, entrada de mercadoria não lançada ou perda. Ajuste o saldo e anote o motivo para não repetir." },
+      { h2: "Como manter o saldo em dia depois" },
+      { p: "O inventário só funciona se o dia a dia também for registrado. Quando cada venda baixa o estoque e cada compra recebida dá entrada, a contagem passa a confirmar o saldo em vez de refazê-lo." },
+      { p: "No Prime Ges, a venda concluída [baixa o estoque](/recursos#mercadoria), o recebimento de uma compra dá entrada e o saldo baixo aparece em destaque. O ajuste manual de quantidade fica registrado no histórico de movimentações." },
+    ],
+    related: ["fechamento-de-caixa-passo-a-passo", "separar-dinheiro-da-empresa-e-da-casa"],
+  },
+  {
+    slug: "fechamento-de-caixa-passo-a-passo",
+    category: "caixa",
+    title: "Fechamento de caixa: passo a passo para conferir o dia sem sustos",
+    metaTitle: "Fechamento de caixa: passo a passo para pequenos negócios",
+    summary: "Como abrir, movimentar e fechar o caixa, e o que fazer quando o valor contado não bate.",
+    description:
+      "Aprenda a abrir, movimentar e fechar o caixa do dia em um pequeno negócio e o que conferir quando o dinheiro contado não bate com o esperado.",
+    publishedAt: "2026-12-15",
+    coverAlt: "Balcão de loja com gaveta de caixa e maquininha",
+    body: [
+      { h2: "Comece pela abertura" },
+      { p: "O caixa do dia começa com o valor inicial, o troco. Registre quanto há na gaveta antes da primeira venda: sem esse ponto de partida, o fechamento não tem como bater." },
+      { h2: "Registre tudo que entra e sai" },
+      {
+        ul: [
+          "Vendas por forma de pagamento: dinheiro, Pix e cartão.",
+          "Retiradas (sangrias) e reforços de troco, sempre com um motivo.",
+          "Pagamentos feitos com dinheiro do caixa, como uma compra pequena.",
+        ],
+      },
+      { h2: "Feche e confira" },
+      { p: "No fim do expediente, conte o dinheiro físico e compare com o saldo esperado: valor de abertura mais as entradas em dinheiro, menos as saídas. Os recebimentos em Pix e cartão você confere pelo extrato do banco e da maquininha." },
+      { h2: "Se o valor não bater" },
+      {
+        ul: [
+          "Refaça a contagem das notas e moedas.",
+          "Procure uma venda sem registro ou lançada duas vezes.",
+          "Veja se alguma retirada ficou sem anotação.",
+          "Anote a diferença e o motivo, mesmo que pequena.",
+        ],
+      },
+      { p: "Diferenças que se repetem apontam um hábito a corrigir, não falta de sorte." },
+      { h2: "No Prime Ges" },
+      { p: "O [caixa](/recursos#dinheiro) abre e fecha com o saldo esperado, recebe as vendas e aceita movimentações avulsas. O [financeiro](/recursos#dinheiro) mostra contas a pagar e a receber e o resultado do mês." },
+    ],
+    related: ["separar-dinheiro-da-empresa-e-da-casa", "como-fazer-inventario-de-estoque"],
+  },
+  {
+    slug: "como-montar-orcamento-que-o-cliente-aprova",
+    category: "orcamentos",
+    title: "Como montar um orçamento que o cliente aprova",
+    metaTitle: "Como montar um orçamento para o cliente aprovar",
+    summary: "O que colocar na proposta para o cliente entender o que está comprando e decidir mais rápido.",
+    description:
+      "Veja o que não pode faltar em um orçamento de serviços, como escrever de forma clara e como acompanhar a resposta do cliente depois do envio.",
+    publishedAt: "2026-12-15",
+    coverAlt: "Orçamento impresso sobre uma mesa ao lado de uma calculadora",
+    body: [
+      { h2: "O que não pode faltar" },
+      {
+        ul: [
+          "Nome do cliente e data.",
+          "Cada serviço ou produto com quantidade e valor.",
+          "Desconto, quando houver, mostrado em separado.",
+          "Validade da proposta.",
+          "Condições de pagamento e prazo de execução.",
+        ],
+      },
+      { h2: "Escreva para quem vai ler" },
+      { p: "Evite siglas e termos técnicos. Descreva o serviço pelo que o cliente recebe, como \"polimento e proteção da pintura\", e deixe claro o que está e o que não está incluído. Dúvida na proposta vira demora na resposta." },
+      { h2: "Validade e acompanhamento" },
+      { p: "Preço muda e agenda enche. Uma validade curta, como 7 dias, cria o momento de decidir. Depois de enviar, combine quando você vai perguntar se o cliente tem dúvidas: muitos orçamentos ficam parados só porque ninguém voltou a falar." },
+      { h2: "No Prime Ges" },
+      { p: "Monte o [orçamento](/recursos#atendimento) com itens, desconto, validade e condições, baixe o PDF para enviar ao cliente e marque como enviado, aprovado ou recusado. Assim você vê quais propostas ainda aguardam resposta." },
+    ],
+    related: ["como-organizar-a-agenda-do-seu-negocio", "separar-dinheiro-da-empresa-e-da-casa"],
+  },
+  {
+    slug: "como-organizar-a-agenda-do-seu-negocio",
+    category: "agenda",
+    title: "Como organizar a agenda e reduzir horários vazios",
+    metaTitle: "Como organizar a agenda de um negócio de serviços",
+    summary: "Boas práticas para marcar, confirmar e acompanhar atendimentos sem confusão.",
+    description:
+      "Boas práticas para organizar a agenda de um negócio de serviços: duração real de cada atendimento, confirmação, encaixes e acompanhamento de clientes.",
+    publishedAt: "2026-12-15",
+    coverAlt: "Agenda semanal com horários de atendimento preenchidos",
+    body: [
+      { h2: "Defina o tempo real de cada serviço" },
+      { p: "Uma agenda confiável começa com a duração verdadeira de cada serviço. Se uma lavagem leva 40 minutos e você reserva 30, o dia inteiro atrasa." },
+      { h2: "Confirme com antecedência" },
+      { p: "Mande uma mensagem de confirmação no dia anterior. É simples e dá ao cliente a chance de avisar que não vem, para você encaixar outra pessoa." },
+      { h2: "Cuide dos encaixes e dos buracos" },
+      {
+        ul: [
+          "Mantenha uma lista de clientes que aceitam horário de última hora.",
+          "Agrupe atendimentos parecidos para o profissional não ficar trocando de tarefa.",
+          "Reserve uma folga entre atendimentos longos.",
+        ],
+      },
+      { h2: "Acompanhe quem volta" },
+      { p: "Olhe o histórico de cada cliente: quem some há meses merece uma mensagem de retorno." },
+      { h2: "No Prime Ges" },
+      { p: "A [agenda](/recursos#atendimento) organiza os horários por profissional, com visão do dia e da semana, e o atendimento concluído gera a venda. Também dá para [receber pedidos de horário por um link](/recursos#online): você aprova cada um antes de o horário ser reservado." },
+    ],
+    related: ["como-montar-orcamento-que-o-cliente-aprova", "fechamento-de-caixa-passo-a-passo"],
+  },
+  {
+    slug: "separar-dinheiro-da-empresa-e-da-casa",
+    category: "gestao",
+    title: "Como separar o dinheiro da empresa do dinheiro de casa",
+    metaTitle: "Como separar o dinheiro da empresa do dinheiro pessoal",
+    summary: "O hábito mais simples para enxergar o resultado do negócio, principalmente para quem é MEI.",
+    description:
+      "Passos práticos para separar as finanças da empresa das finanças pessoais, definir uma retirada e enxergar o resultado do mês no pequeno negócio e no MEI.",
+    publishedAt: "2026-12-15",
+    coverAlt: "Duas pilhas de dinheiro separadas sobre uma mesa, uma para o negócio e outra para casa",
+    body: [
+      { h2: "Por que isso importa" },
+      { p: "Quando tudo sai da mesma conta, fica impossível saber se o negócio dá lucro ou se está sendo sustentado por outra renda. Separar é o primeiro passo para decidir com números." },
+      { h2: "Passos práticos" },
+      {
+        ul: [
+          "Use uma conta, ou ao menos um controle à parte, só para o negócio.",
+          "Defina uma retirada fixa para você, no mesmo dia todo mês.",
+          "Pague as contas do negócio só com o dinheiro do negócio.",
+          "Registre toda retirada como saída, e não como sobra do caixa.",
+          "Confira o resultado do mês antes de aumentar a retirada.",
+        ],
+      },
+      { h2: "Quanto retirar" },
+      { p: "Não existe número mágico: comece por um valor que o resultado do mês realmente cobre. Se o resultado varia, retire menos nos meses fortes e guarde uma reserva para os fracos." },
+      { h2: "O que este texto não substitui" },
+      { p: "Guia mensal e declaração anual do MEI seguem nos canais oficiais ou com o contador. O Prime Ges não emite nota fiscal e não substitui a contabilidade." },
+      { h2: "No Prime Ges" },
+      { p: "O [caixa](/recursos#dinheiro) e o [financeiro](/recursos#dinheiro) registram entradas, saídas, contas a pagar e a receber e mostram o resultado do mês, para você enxergar o que sobrou de verdade. Veja também [para quem o sistema foi feito](/para-quem-e)." },
+    ],
+    related: ["fechamento-de-caixa-passo-a-passo", "como-fazer-inventario-de-estoque"],
+  },
+];
