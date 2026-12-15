@@ -39,7 +39,7 @@ import {
 /**
  * Prefixos de rota que exigem usuário autenticado.
  */
-const PROTECTED_PREFIXES = ["/app", "/admin", "/onboarding", "/acesso-sessoes", "/conta", TWO_FACTOR_PATH];
+const PROTECTED_PREFIXES = ["/app", "/admin", "/onboarding", "/acesso-sessoes", "/conta", "/blog/previa", TWO_FACTOR_PATH];
 
 /**
  * Prefixo da área administrativa da plataforma — exige, além de

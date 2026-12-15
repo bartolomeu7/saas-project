@@ -133,7 +133,7 @@ describe("Escopo do ClerkProvider (Etapa 6)", () => {
     // O middleware exportado só adiciona o modo manutenção na frente; toda rota que passa dele cai no clerkMiddleware.
     assert.match(mw, /const clerkHandler = clerkMiddleware\(/);
     assert.match(mw, /export const middleware[^=]*=[^]*return clerkHandler\(request, event\)/);
-    assert.match(mw, /PROTECTED_PREFIXES = \["\/app", "\/admin", "\/onboarding", "\/acesso-sessoes", "\/conta", TWO_FACTOR_PATH\]/);
+    assert.match(mw, /PROTECTED_PREFIXES = \["\/app", "\/admin", "\/onboarding", "\/acesso-sessoes", "\/conta", "\/blog\/previa", TWO_FACTOR_PATH\]/);
   });
 });
 
