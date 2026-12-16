@@ -171,6 +171,19 @@ describe("artigo de salão e barbearia", () => {
   });
 });
 
+describe("imagens dos artigos", () => {
+  it("todo artigo do código tem 3 imagens que existem, com texto alternativo, e usa a 2 e a 3 no texto", () => {
+    for (const post of POSTS) {
+      assert.equal(post.images?.length, 3, post.slug);
+      for (const image of post.images) {
+        assert.ok(image.alt.length >= 15, post.slug);
+        assert.ok(existsSync(new URL("../../public" + image.src, import.meta.url)), image.src);
+      }
+      assert.deepEqual(post.body.filter((block) => "img" in block).map((block) => block.img), [2, 3], post.slug);
+    }
+  });
+});
+
 describe("datas dos artigos", () => {
   it("nenhum artigo do código tem data depois do próximo que o lista (mais novo primeiro)", () => {
     const dates = POSTS.map((post) => post.publishedAt);
