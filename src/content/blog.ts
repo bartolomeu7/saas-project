@@ -12,6 +12,7 @@
  */
 
 import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
+import { DORES_MEI_MD } from "./blog-dores-mei.ts";
 import { ERP_MD } from "./blog-erp.ts";
 import { ERP_MEI_MD } from "./blog-erp-mei.ts";
 import { ERP_PRECO_MD } from "./blog-erp-preco.ts";
@@ -19,6 +20,7 @@ import { ERP_VALE_A_PENA_MD } from "./blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
 import { PRECO_DE_VENDA_MD } from "./blog-preco-de-venda.ts";
+import { REFORMA_MD } from "./blog-reforma.ts";
 import { SALAO_MD } from "./blog-salao.ts";
 
 export type { BlogBlock };
@@ -102,6 +104,54 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "reforma-tributaria-mei-e-pequenas-empresas",
+    category: "gestao",
+    title: "Reforma Tributária 2026: como o MEI e as pequenas empresas serão afetados",
+    metaTitle: "Reforma Tributária 2026: MEI e pequenas empresas",
+    summary: "O que muda para MEI e pequenas empresas a partir de 2027, em palavras simples, e como se organizar desde já.",
+    description:
+      "Reforma tributária para MEI e pequenas empresas: o que muda a partir de 2027, o que fazer agora e como organizar vendas e caixa para errar menos na mudança.",
+    publishedAt: "2026-12-16",
+    coverAlt: "Cinco tributos antigos dando lugar a CBS, IBS e Imposto Seletivo",
+    images: [
+      { src: "/blog/reforma-1.png", alt: "Cinco tributos antigos dando lugar a CBS, IBS e Imposto Seletivo" },
+      { src: "/blog/reforma-2.png", alt: "Linha do tempo da reforma tributária: teste em 2026, CBS em 2027, transição do IBS de 2029 a 2032 e modelo completo em 2033", caption: "A mudança é gradual, mas 1º de janeiro de 2027 pede atenção." },
+      { src: "/blog/reforma-3.png", alt: "Lista de preparação para a reforma tributária: cadastro, vendas, compras, dinheiro separado, emissor e contador", caption: "O que dá para organizar antes de janeiro." },
+    ],
+    highlights: [
+      "CBS e IBS substituem aos poucos PIS, Cofins, IPI, ICMS e ISS, até 2033.",
+      "O MEI continua com valor fixo mensal, mas a rotina de documentos muda a partir de 2027.",
+      "No Simples Nacional, recolher CBS e IBS por dentro continua sendo o padrão.",
+      "O Prime Ges organiza vendas e caixa, mas não emite nota fiscal nem substitui o contador.",
+    ],
+    body: parseMarkdown(REFORMA_MD),
+    related: ["dores-do-mei-e-como-resolver", "erp-para-mei", "erp-para-pequenas-empresas"],
+  },
+  {
+    slug: "dores-do-mei-e-como-resolver",
+    category: "gestao",
+    title: "As 5 maiores dores do MEI em 2026 (e como resolver sem complicar)",
+    metaTitle: "As 5 maiores dores do MEI em 2026 e como resolver",
+    summary: "Dinheiro misturado, estoque, lucro, agenda e reforma tributária: como resolver cada dor com organização simples.",
+    description:
+      "Dores do MEI em 2026: dinheiro misturado, estoque sem controle, lucro invisível, agenda bagunçada e medo da reforma. Veja como resolver sem complicar nada.",
+    publishedAt: "2026-12-16",
+    coverAlt: "As cinco dores do MEI: dinheiro misturado, estoque, lucro, agenda e reforma tributária",
+    images: [
+      { src: "/blog/dores-1.png", alt: "As cinco dores do MEI: dinheiro misturado, estoque, lucro, agenda e reforma tributária" },
+      { src: "/blog/dores-2.png", alt: "Cada dor do MEI ao lado da primeira atitude para resolver", caption: "Uma primeira atitude para cada dor." },
+      { src: "/blog/dores-3.png", alt: "Plano de quatro semanas para organizar o negócio do MEI", caption: "Um passo por semana costuma pegar melhor que tudo de uma vez." },
+    ],
+    highlights: [
+      "Separar o dinheiro e registrar as vendas é o começo de quase toda solução.",
+      "Faturamento não é lucro: tire mercadoria, despesas e retirada antes de comemorar.",
+      "Estoque mínimo e agenda única evitam perda de venda e de horário.",
+      "Organize um problema por vez, em semanas, sem tentar arrumar tudo de uma vez.",
+    ],
+    body: parseMarkdown(DORES_MEI_MD),
+    related: ["reforma-tributaria-mei-e-pequenas-empresas", "erp-para-mei", "separar-dinheiro-da-empresa-e-da-casa"],
+  },
   {
     slug: "erp-para-pequenas-empresas-vale-a-pena",
     category: "gestao",
