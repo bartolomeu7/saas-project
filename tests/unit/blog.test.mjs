@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
+import { DORES_MEI_MD } from "../../src/content/blog-dores-mei.ts";
 import { ERP_MD } from "../../src/content/blog-erp.ts";
 import { ERP_MEI_MD } from "../../src/content/blog-erp-mei.ts";
 import { ERP_PRECO_MD } from "../../src/content/blog-erp-preco.ts";
 import { ERP_VALE_A_PENA_MD } from "../../src/content/blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
+import { REFORMA_MD } from "../../src/content/blog-reforma.ts";
 import { PRECO_DE_VENDA_MD } from "../../src/content/blog-preco-de-venda.ts";
 import { SALAO_MD } from "../../src/content/blog-salao.ts";
 import { bodyText, faqOf, parseMarkdown, readingMinutes, slugify } from "../../src/lib/blog/markdown.ts";
@@ -55,7 +57,10 @@ describe("conteúdo do blog", () => {
       // preço escrito só no artigo "quanto custa", com os valores publicados em /precos
       if (p.slug !== "quanto-custa-um-erp-para-pequenas-empresas") assert.doesNotMatch(all, /R\$\s*\d/, p.slug);
       assert.doesNotMatch(all, /o melhor|número 1|l[íi]der|garantid|mais barato|depoimento|integra[çc][ãa]o com|integrado (a|com)|aumente (o )?(seu )?(faturamento|lucro)/i, p.slug);
-      for (const sentence of all.split(/(?<=[.!?])\s+/).filter((s) => /nota fiscal|cupom fiscal/i.test(s))) assert.match(sentence, /não (emite|substitui)/i, sentence.slice(0, 100));
+      // o artigo da reforma fala de obrigação legal ("Nota Fiscal Fácil"): ali a regra vale para as frases sobre o sistema
+      const invoices = all.split(/(?<=[.!?])\s+/).filter((s) => /nota fiscal|cupom fiscal/i.test(s));
+      const aboutUs = p.slug === "reforma-tributaria-mei-e-pequenas-empresas" ? invoices.filter((s) => /prime ges|o sistema/i.test(s)) : invoices;
+      for (const sentence of aboutUs) assert.match(sentence, /não (emite|substitui)/i, sentence.slice(0, 100));
     }
   });
 
@@ -217,6 +222,30 @@ describe("artigos em torno de ERP para pequenas empresas", () => {
     assert.equal(price("Trimestral") / 3, 80);
     assert.equal(Math.round((price("Anual") * 31) / 365), 76);
     assert.ok(text.includes("por 80 reais") && text.includes("por cerca de 76"));
+  });
+});
+
+describe("artigos de reforma tributária e dores do MEI", () => {
+  it("cerca de 8.000 caracteres, descrição de 150 a 160, FAQ, palavra-chave e limites ditos", () => {
+    for (const [slug, md, keyword] of [
+      ["reforma-tributaria-mei-e-pequenas-empresas", REFORMA_MD, /reforma tributária/i],
+      ["dores-do-mei-e-como-resolver", DORES_MEI_MD, /dores do MEI/i],
+    ]) {
+      const post = getPost(slug);
+      assert.ok(md.length >= 8000 && md.length <= 9500, slug + ": " + md.length);
+      assert.ok(post.description.length >= 150 && post.description.length <= 160, `${slug}: ${post.description.length}`);
+      assert.ok(faqOf(post.body).length >= 4, slug);
+      for (const text of [post.title, post.description]) assert.match(text, keyword);
+      assert.ok(post.body.filter((block) => keyword.test(block.h2 ?? "")).length >= 3, slug + ": subtítulos");
+      assert.match(textOf(post), /não emite nota fiscal/);
+      assert.match(textOf(post), /não substitui o contador/);
+    }
+  });
+
+  it("as contas do artigo das dores fecham", () => {
+    const rows = getPost("dores-do-mei-e-como-resolver").body.find((block) => "table" in block).table.rows;
+    const [sales, goods, expenses, draw, left] = rows.map((row) => Number(row[1].replace(".", "")));
+    assert.equal(sales - goods - expenses - draw, left);
   });
 });
 
