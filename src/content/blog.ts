@@ -227,7 +227,12 @@ export const POSTS: BlogPost[] = [
     description:
       "Passo a passo para fazer o inventário de estoque de uma pequena empresa: quando contar, como achar diferenças e como manter o saldo certo depois.",
     publishedAt: "2026-12-15",
-    coverAlt: "Prateleiras de um estoque organizadas por categoria",
+    coverAlt: "Prateleiras de um estoque organizadas por categoria: bebidas, mercearia e limpeza",
+    images: [
+      { src: "/blog/inventario-1.png", alt: "Prateleiras de um estoque organizadas por categoria: bebidas, mercearia e limpeza" },
+      { src: "/blog/inventario-2.png", alt: "Tabela que compara o saldo registrado com o contado e destaca as diferenças", caption: "Exemplo: só os itens com diferença precisam de recontagem." },
+      { src: "/blog/inventario-3.png", alt: "Venda baixa o estoque, compra dá entrada, ajuste fica anotado e a contagem confirma o saldo", caption: "O saldo se mantém quando o dia a dia é registrado." },
+    ],
     body: [
       { h2: "Escolha o momento certo" },
       { p: "O horário ideal para contar é quando o negócio está parado: antes de abrir, depois de fechar ou em um dia de pouco movimento. Avise a equipe e evite receber mercadoria no mesmo período." },
@@ -241,10 +246,12 @@ export const POSTS: BlogPost[] = [
           "Conte de novo só os itens com diferença antes de ajustar qualquer valor.",
         ],
       },
+      { img: 2 },
       { h2: "O que fazer com as diferenças" },
       { p: "Diferença pequena costuma ser erro de lançamento ou de contagem. Diferença grande pede investigação: venda sem registro, entrada de mercadoria não lançada ou perda. Ajuste o saldo e anote o motivo para não repetir." },
       { h2: "Como manter o saldo em dia depois" },
       { p: "O inventário só funciona se o dia a dia também for registrado. Quando cada venda baixa o estoque e cada compra recebida dá entrada, a contagem passa a confirmar o saldo em vez de refazê-lo." },
+      { img: 3 },
       { p: "No Prime Ges, a venda concluída [baixa o estoque](/recursos#mercadoria), o recebimento de uma compra dá entrada e o saldo baixo aparece em destaque. O ajuste manual de quantidade fica registrado no histórico de movimentações." },
     ],
     related: ["fechamento-de-caixa-passo-a-passo", "separar-dinheiro-da-empresa-e-da-casa"],
@@ -258,7 +265,12 @@ export const POSTS: BlogPost[] = [
     description:
       "Aprenda a abrir, movimentar e fechar o caixa do dia em um pequeno negócio e o que conferir quando o dinheiro contado não bate com o esperado.",
     publishedAt: "2026-12-15",
-    coverAlt: "Balcão de loja com gaveta de caixa e maquininha",
+    coverAlt: "Gaveta de caixa com notas e moedas e o saldo esperado do dia",
+    images: [
+      { src: "/blog/caixa-1.png", alt: "Gaveta de caixa com notas e moedas e o saldo esperado do dia" },
+      { src: "/blog/caixa-2.png", alt: "Conta do saldo esperado: abertura de 100, mais 850 em dinheiro, menos 120 de saídas, igual a 830", caption: "Exemplo: o que deve estar na gaveta no fim do dia." },
+      { src: "/blog/caixa-3.png", alt: "Lista do que conferir quando o caixa não bate: contagem, vendas, retiradas e anotação", caption: "Quando o valor não bate, confira nesta ordem." },
+    ],
     body: [
       { h2: "Comece pela abertura" },
       { p: "O caixa do dia começa com o valor inicial, o troco. Registre quanto há na gaveta antes da primeira venda: sem esse ponto de partida, o fechamento não tem como bater." },
@@ -272,6 +284,7 @@ export const POSTS: BlogPost[] = [
       },
       { h2: "Feche e confira" },
       { p: "No fim do expediente, conte o dinheiro físico e compare com o saldo esperado: valor de abertura mais as entradas em dinheiro, menos as saídas. Os recebimentos em Pix e cartão você confere pelo extrato do banco e da maquininha." },
+      { img: 2 },
       { h2: "Se o valor não bater" },
       {
         ul: [
@@ -281,6 +294,7 @@ export const POSTS: BlogPost[] = [
           "Anote a diferença e o motivo, mesmo que pequena.",
         ],
       },
+      { img: 3 },
       { p: "Diferenças que se repetem apontam um hábito a corrigir, não falta de sorte." },
       { h2: "No Prime Ges" },
       { p: "O [caixa](/recursos#dinheiro) abre e fecha com o saldo esperado, recebe as vendas e aceita movimentações avulsas. O [financeiro](/recursos#dinheiro) mostra contas a pagar e a receber e o resultado do mês." },
@@ -296,7 +310,12 @@ export const POSTS: BlogPost[] = [
     description:
       "Veja o que não pode faltar em um orçamento de serviços, como escrever de forma clara e como acompanhar a resposta do cliente depois do envio.",
     publishedAt: "2026-12-15",
-    coverAlt: "Orçamento impresso sobre uma mesa ao lado de uma calculadora",
+    coverAlt: "Orçamento de serviços com itens, desconto, total e validade de 7 dias",
+    images: [
+      { src: "/blog/orcamento-1.png", alt: "Orçamento de serviços com itens, desconto, total e validade de 7 dias" },
+      { src: "/blog/orcamento-2.png", alt: "Comparação entre uma descrição de serviço que gera dúvida e outra clara", caption: "Diga o que está e o que não está incluído." },
+      { src: "/blog/orcamento-3.png", alt: "Depois de enviar o orçamento: combinar o retorno, voltar a falar e marcar a resposta", caption: "O acompanhamento depois do envio." },
+    ],
     body: [
       { h2: "O que não pode faltar" },
       {
@@ -310,8 +329,10 @@ export const POSTS: BlogPost[] = [
       },
       { h2: "Escreva para quem vai ler" },
       { p: "Evite siglas e termos técnicos. Descreva o serviço pelo que o cliente recebe, como \"polimento e proteção da pintura\", e deixe claro o que está e o que não está incluído. Dúvida na proposta vira demora na resposta." },
+      { img: 2 },
       { h2: "Validade e acompanhamento" },
       { p: "Preço muda e agenda enche. Uma validade curta, como 7 dias, cria o momento de decidir. Depois de enviar, combine quando você vai perguntar se o cliente tem dúvidas: muitos orçamentos ficam parados só porque ninguém voltou a falar." },
+      { img: 3 },
       { h2: "No Prime Ges" },
       { p: "Monte o [orçamento](/recursos#atendimento) com itens, desconto, validade e condições, baixe o PDF para enviar ao cliente e marque como enviado, aprovado ou recusado. Assim você vê quais propostas ainda aguardam resposta." },
     ],
@@ -326,12 +347,19 @@ export const POSTS: BlogPost[] = [
     description:
       "Boas práticas para organizar a agenda de um negócio de serviços: duração real de cada atendimento, confirmação, encaixes e acompanhamento de clientes.",
     publishedAt: "2026-12-15",
-    coverAlt: "Agenda semanal com horários de atendimento preenchidos",
+    coverAlt: "Agenda de uma semana com atendimentos marcados e alguns horários livres",
+    images: [
+      { src: "/blog/agenda-1.png", alt: "Agenda de uma semana com atendimentos marcados e alguns horários livres" },
+      { src: "/blog/agenda-2.png", alt: "Gráfico do atraso que se acumula quando se reserva 30 minutos para um serviço de 40", caption: "Exemplo: dez minutos a mais por cliente viram 50 no sexto." },
+      { src: "/blog/agenda-3.png", alt: "Confirmação no dia anterior permite preencher o horário de quem não vai", caption: "Confirmar antes dá tempo de chamar outra pessoa." },
+    ],
     body: [
       { h2: "Defina o tempo real de cada serviço" },
       { p: "Uma agenda confiável começa com a duração verdadeira de cada serviço. Se uma lavagem leva 40 minutos e você reserva 30, o dia inteiro atrasa." },
+      { img: 2 },
       { h2: "Confirme com antecedência" },
       { p: "Mande uma mensagem de confirmação no dia anterior. É simples e dá ao cliente a chance de avisar que não vem, para você encaixar outra pessoa." },
+      { img: 3 },
       { h2: "Cuide dos encaixes e dos buracos" },
       {
         ul: [
@@ -356,7 +384,12 @@ export const POSTS: BlogPost[] = [
     description:
       "Passos práticos para separar as finanças da empresa das finanças pessoais, definir uma retirada e enxergar o resultado do mês no pequeno negócio e no MEI.",
     publishedAt: "2026-12-15",
-    coverAlt: "Duas pilhas de dinheiro separadas sobre uma mesa, uma para o negócio e outra para casa",
+    coverAlt: "Gastos do negócio de um lado e gastos de casa do outro",
+    images: [
+      { src: "/blog/separar-1.png", alt: "Gastos do negócio de um lado e gastos de casa do outro" },
+      { src: "/blog/separar-2.png", alt: "Caminho do dinheiro: vendas na conta do negócio, retirada fixa e contas de casa", caption: "A retirada é a única passagem do negócio para casa." },
+      { src: "/blog/separar-3.png", alt: "Retirada fixa de 2.000 por mês e a reserva formada em três meses de resultado diferente", caption: "Exemplo: os meses fortes cobrem o mês fraco." },
+    ],
     body: [
       { h2: "Por que isso importa" },
       { p: "Quando tudo sai da mesma conta, fica impossível saber se o negócio dá lucro ou se está sendo sustentado por outra renda. Separar é o primeiro passo para decidir com números." },
@@ -370,8 +403,10 @@ export const POSTS: BlogPost[] = [
           "Confira o resultado do mês antes de aumentar a retirada.",
         ],
       },
+      { img: 2 },
       { h2: "Quanto retirar" },
       { p: "Não existe número mágico: comece por um valor que o resultado do mês realmente cobre. Se o resultado varia, retire menos nos meses fortes e guarde uma reserva para os fracos." },
+      { img: 3 },
       { h2: "O que este texto não substitui" },
       { p: "Guia mensal e declaração anual do MEI seguem nos canais oficiais ou com o contador. O Prime Ges não emite nota fiscal e não substitui a contabilidade." },
       { h2: "No Prime Ges" },
