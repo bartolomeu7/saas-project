@@ -5,13 +5,17 @@
  * Nada mais precisa mudar: a lista, as categorias, a home, o rodapé, o sitemap e a página do artigo leem este arquivo.
  *
  * Regras de redação (conferidas em tests/unit/blog.test.mjs):
- *  - só o que o Prime Ges faz hoje; nota fiscal só como negação; sem preço escrito, número de cliente ou promessa de resultado;
+ *  - só o que o Prime Ges faz hoje; nota fiscal só como negação; sem número de cliente ou promessa de resultado;
+ *  - preço escrito só no artigo "quanto custa" (se um plano mudar, atualize blog-erp-preco.ts e a imagem custo-1);
  *  - links dentro do texto: [texto](/caminho), só para páginas do próprio site;
  *  - o artigo termina com o botão do teste grátis (montado pela página, não escrito aqui).
  */
 
 import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
 import { ERP_MD } from "./blog-erp.ts";
+import { ERP_MEI_MD } from "./blog-erp-mei.ts";
+import { ERP_PRECO_MD } from "./blog-erp-preco.ts";
+import { ERP_VALE_A_PENA_MD } from "./blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
 import { PRECO_DE_VENDA_MD } from "./blog-preco-de-venda.ts";
@@ -99,6 +103,78 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 
 export const POSTS: BlogPost[] = [
   {
+    slug: "erp-para-pequenas-empresas-vale-a-pena",
+    category: "gestao",
+    title: "ERP para pequenas empresas vale a pena? 7 sinais de que você precisa de um",
+    metaTitle: "ERP para pequenas empresas vale a pena? 7 sinais",
+    summary: "Estoque na cabeça, caixa que não fecha e fiado na memória: veja quando um sistema de gestão compensa.",
+    description:
+      "ERP para pequenas empresas vale a pena? Veja 7 sinais de que o caderno e a planilha já não dão conta, como fazer a conta e testar um sistema antes de pagar.",
+    publishedAt: "2026-12-16",
+    coverAlt: "Comparação entre o controle em caderno e planilha e um sistema de gestão",
+    images: [
+      { src: "/blog/vale-1.png", alt: "Comparação entre o controle em caderno e planilha e um sistema de gestão" },
+      { src: "/blog/vale-2.png", alt: "Lista dos sete sinais de que a pequena empresa precisa de um sistema de gestão", caption: "Se vários se repetem na sua rotina, o controle manual já pesa." },
+      { src: "/blog/vale-3.png", alt: "Trinta minutos por dia em 26 dias de trabalho somam 13 horas no mês", caption: "Exemplo: troque pelos tempos da sua rotina." },
+    ],
+    highlights: [
+      "Um ERP vale a pena quando o controle manual custa mais tempo e dinheiro que o sistema.",
+      "Estoque, caixa, fiado e agenda são onde os sinais aparecem primeiro.",
+      "Se ninguém registra o movimento, sistema nenhum ajuda.",
+      "Dá para testar o Prime Ges por 15 dias, sem renovação automática depois.",
+    ],
+    body: parseMarkdown(ERP_VALE_A_PENA_MD),
+    related: ["erp-para-pequenas-empresas", "quanto-custa-um-erp-para-pequenas-empresas", "erp-para-mei"],
+  },
+  {
+    slug: "quanto-custa-um-erp-para-pequenas-empresas",
+    category: "gestao",
+    title: "Quanto custa um ERP para pequenas empresas em 2026?",
+    metaTitle: "Quanto custa um ERP para pequenas empresas em 2026?",
+    summary: "O que entra no preço de um sistema de gestão, os valores do Prime Ges e como comparar sem surpresa.",
+    description:
+      "Quanto custa um ERP para pequenas empresas em 2026: o que compõe o preço, os valores dos planos do Prime Ges e como comparar propostas sem ter surpresas.",
+    publishedAt: "2026-12-16",
+    coverAlt: "Planos do Prime Ges em dezembro de 2026: teste grátis, mensal, trimestral e anual",
+    images: [
+      { src: "/blog/custo-1.png", alt: "Planos do Prime Ges em dezembro de 2026: teste grátis, mensal, trimestral e anual" },
+      { src: "/blog/custo-2.png", alt: "Itens que compõem o preço de um sistema de gestão: mensalidade, implantação, usuários, módulos, suporte e contrato", caption: "Compare o total do primeiro ano, não só a mensalidade." },
+      { src: "/blog/custo-3.png", alt: "Perguntas para fazer antes de assinar um sistema de gestão", caption: "Leve esta lista para qualquer proposta." },
+    ],
+    highlights: [
+      "Não existe preço único: compare o total do primeiro ano.",
+      "Pergunte sobre implantação, usuários, módulos, multa e cobrança automática.",
+      "O Prime Ges tem teste grátis de 15 dias e planos por período.",
+      "Não há renovação automática: nada é cobrado sozinho.",
+    ],
+    body: parseMarkdown(ERP_PRECO_MD),
+    related: ["erp-para-pequenas-empresas", "erp-para-pequenas-empresas-vale-a-pena", "erp-para-mei"],
+  },
+  {
+    slug: "erp-para-mei",
+    category: "gestao",
+    title: "ERP para MEI: o que realmente precisa ter (e o que não precisa)",
+    metaTitle: "ERP para MEI: o que precisa ter e o que não precisa",
+    summary: "Vendas, caixa e contas em dia sem pagar pelo que não vai usar: o que o MEI precisa em um sistema.",
+    description:
+      "ERP para MEI: o que o sistema de gestão realmente precisa ter, o que pode esperar, como escolher os módulos pela atividade e começar sem complicar a rotina.",
+    publishedAt: "2026-12-16",
+    coverAlt: "O que o MEI precisa em um sistema de gestão e o que pode esperar",
+    images: [
+      { src: "/blog/mei-1.png", alt: "O que o MEI precisa em um sistema de gestão e o que pode esperar" },
+      { src: "/blog/mei-2.png", alt: "Rotina do MEI em quatro passos: registrar a venda, conferir o caixa, lançar despesas e ver o resultado", caption: "Um hábito curto, todos os dias." },
+      { src: "/blog/mei-3.png", alt: "Módulos para começar conforme a atividade do MEI: produtos, serviços ou os dois", caption: "Comece pelo que a sua atividade usa todo dia." },
+    ],
+    highlights: [
+      "MEI precisa de registro rápido, caixa, contas em dia e uso pelo celular.",
+      "Equipe, compras e relatórios em excesso podem esperar.",
+      "Dá para desligar os módulos que não usa, sem apagar nada.",
+      "O Prime Ges não emite nota fiscal nem substitui o contador.",
+    ],
+    body: parseMarkdown(ERP_MEI_MD),
+    related: ["erp-para-pequenas-empresas", "erp-para-pequenas-empresas-vale-a-pena", "quanto-custa-um-erp-para-pequenas-empresas"],
+  },
+  {
     slug: "sistema-para-salao-de-beleza-e-barbearia",
     category: "agenda",
     title: "Sistema para salão de beleza e barbearia: agenda online, comissão e caixa",
@@ -153,8 +229,9 @@ export const POSTS: BlogPost[] = [
     metaTitle: "ERP para pequenas empresas: o que é e como escolher",
     summary: "O que é um ERP, o que um sistema de gestão faz no dia a dia e como escolher sem pagar pelo que não vai usar.",
     description:
-      "ERP para pequenas empresas e MEI: o que é, quais módulos importam (vendas, estoque, caixa, financeiro), como escolher e implantar o sistema de gestão.",
+      "ERP para pequenas empresas: o que é, módulos do sistema de gestão (vendas, estoque, caixa e financeiro), como escolher, implantar e quanto custa usar um.",
     publishedAt: "2026-12-15",
+    updatedAt: "2026-12-16",
     coverAlt: "Sistema de gestão no centro ligado a vendas, clientes, estoque, compras, caixa e financeiro",
     images: [
       { src: "/blog/erp-1.png", alt: "Sistema de gestão no centro ligado a vendas, clientes, estoque, compras, caixa e financeiro" },
@@ -168,7 +245,7 @@ export const POSTS: BlogPost[] = [
       "O Prime Ges é um sistema de gestão online e não emite nota fiscal.",
     ],
     body: parseMarkdown(ERP_MD),
-    related: ["como-fazer-fluxo-de-caixa-em-7-passos", "como-fazer-inventario-de-estoque", "como-montar-orcamento-que-o-cliente-aprova"],
+    related: ["erp-para-pequenas-empresas-vale-a-pena", "quanto-custa-um-erp-para-pequenas-empresas", "erp-para-mei"],
   },
   {
     slug: "como-fazer-fluxo-de-caixa-em-7-passos",
