@@ -6,6 +6,7 @@ import { ERP_MD } from "../../src/content/blog-erp.ts";
 import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
 import { PRECO_DE_VENDA_MD } from "../../src/content/blog-preco-de-venda.ts";
+import { SALAO_MD } from "../../src/content/blog-salao.ts";
 import { bodyText, faqOf, parseMarkdown, readingMinutes, slugify } from "../../src/lib/blog/markdown.ts";
 import { MAX_IMAGE_BYTES, detectImageType, parsePostFields } from "../../src/lib/blog/post-form.ts";
 
@@ -142,6 +143,31 @@ describe("artigo de preço de venda", () => {
       assert.equal(factor.toFixed(2).replace(".", ","), markup);
       assert.equal((40 * factor).toFixed(2).replace(".", ","), price);
     }
+  });
+});
+
+describe("artigo de salão e barbearia", () => {
+  const post = getPost("sistema-para-salao-de-beleza-e-barbearia");
+
+  it("palavra-chave, tamanho combinado, FAQ, 3 imagens, limites ditos e a comissão do exemplo fecha", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /Sistema para salão de beleza e barbearia/);
+    assert.ok(post.body.filter((block) => /salão|barbearia/.test(block.h2 ?? "")).length >= 4);
+    assert.ok(SALAO_MD.length >= 7500 && SALAO_MD.length <= 9000, "tamanho " + SALAO_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    const text = textOf(post);
+    for (const limit of [/não emite nota fiscal/, /não cobra sinal/, /Nada é enviado sozinho/, /produtos não entram/]) assert.match(text, limit);
+    const rows = post.body.find((block) => "table" in block).table.rows;
+    const number = (cell) => Number(cell.replace(".", ""));
+    const total = rows.at(-1);
+    let base = 0, commission = 0;
+    for (const [, services, percent, value] of rows.slice(0, -1)) {
+      assert.equal((number(services) * parseInt(percent, 10)) / 100, number(value));
+      base += number(services);
+      commission += number(value);
+    }
+    assert.deepEqual([base, commission], [number(total[1]), number(total[3])]);
   });
 });
 

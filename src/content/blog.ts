@@ -15,6 +15,7 @@ import { ERP_MD } from "./blog-erp.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
 import { PRECO_DE_VENDA_MD } from "./blog-preco-de-venda.ts";
+import { SALAO_MD } from "./blog-salao.ts";
 
 export type { BlogBlock };
 
@@ -97,6 +98,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "sistema-para-salao-de-beleza-e-barbearia",
+    category: "agenda",
+    title: "Sistema para salão de beleza e barbearia: agenda online, comissão e caixa",
+    metaTitle: "Sistema para salão de beleza e barbearia: como escolher",
+    summary: "O que um sistema para salão de beleza e barbearia precisa ter: agenda online, comissão, pacotes, clientes e caixa.",
+    description:
+      "Sistema para salão de beleza e barbearia: agenda online, agendamento pelo link, comissão por profissional, pacotes, caixa e como escolher o seu.",
+    publishedAt: "2026-12-16",
+    coverAlt: "Agenda de três profissionais de um salão com os horários do dia preenchidos",
+    images: [
+      { src: "/blog/salao-1.png", alt: "Agenda de três profissionais de um salão com os horários do dia preenchidos" },
+      { src: "/blog/salao-2.png", alt: "Agendamento online em quatro passos: serviço, horário livre, pedido e aprovação", caption: "O horário só fica reservado depois da sua aprovação." },
+      { src: "/blog/salao-3.png", alt: "Comissão de três profissionais, calculada sobre os serviços recebidos no mês", caption: "Exemplo: percentuais diferentes sobre o que cada profissional fez e o salão recebeu." },
+    ],
+    highlights: [
+      "Um sistema para salão de beleza e barbearia junta agenda, clientes, comissão e caixa.",
+      "No agendamento online, o cliente pede um horário livre e você aprova.",
+      "Lembretes pelo WhatsApp saem com o texto pronto; quem envia é você.",
+      "O Prime Ges não emite nota fiscal e não cobra sinal pela internet.",
+    ],
+    body: parseMarkdown(SALAO_MD),
+    related: ["mensagem-de-lembrete-e-confirmacao-de-horario", "como-organizar-a-agenda-do-seu-negocio", "como-calcular-o-preco-de-venda"],
+  },
   {
     slug: "como-calcular-o-preco-de-venda",
     category: "gestao",
