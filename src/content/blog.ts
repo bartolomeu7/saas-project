@@ -11,6 +11,7 @@
  */
 
 import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
+import { ERP_MD } from "./blog-erp.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
 
@@ -96,6 +97,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 
 export const POSTS: BlogPost[] = [
   {
+    slug: "erp-para-pequenas-empresas",
+    category: "gestao",
+    title: "ERP para pequenas empresas: o que é, como funciona e como escolher",
+    metaTitle: "ERP para pequenas empresas: o que é e como escolher",
+    summary: "O que é um ERP, o que um sistema de gestão faz no dia a dia e como escolher sem pagar pelo que não vai usar.",
+    description:
+      "ERP para pequenas empresas e MEI: o que é, quais módulos importam (vendas, estoque, caixa, financeiro), como escolher e implantar o sistema de gestão.",
+    publishedAt: "2026-12-15",
+    coverAlt: "Sistema de gestão no centro ligado a vendas, clientes, estoque, compras, caixa e financeiro",
+    images: [
+      { src: "/blog/erp-1.png", alt: "Sistema de gestão no centro ligado a vendas, clientes, estoque, compras, caixa e financeiro" },
+      { src: "/blog/erp-2.png", alt: "Uma venda de 4 unidades atualizando estoque, caixa e financeiro", caption: "Exemplo: a venda é registrada uma vez e atualiza estoque, caixa e financeiro." },
+      { src: "/blog/erp-3.png", alt: "Implantação do sistema de gestão em quatro semanas", caption: "Um roteiro de quatro semanas para começar sem parar o negócio." },
+    ],
+    highlights: [
+      "ERP é um sistema de gestão que liga vendas, estoque, compras, caixa e financeiro.",
+      "Para pequenas empresas, vale o ERP que resolve as tarefas do dia e que a equipe consegue usar.",
+      "Antes de contratar, veja como vai emitir se o sistema não emite nota fiscal.",
+      "O Prime Ges é um sistema de gestão online e não emite nota fiscal.",
+    ],
+    body: parseMarkdown(ERP_MD),
+    related: ["como-fazer-fluxo-de-caixa-em-7-passos", "como-fazer-inventario-de-estoque", "como-montar-orcamento-que-o-cliente-aprova"],
+  },
+  {
     slug: "como-fazer-fluxo-de-caixa-em-7-passos",
     category: "caixa",
     title: "Fluxo de caixa em 7 passos: como controlar o dinheiro do negócio, com exemplo",
@@ -103,7 +128,7 @@ export const POSTS: BlogPost[] = [
     summary: "Saiba o que entra, o que sai e em que semana o dinheiro pode faltar, com um mês de exemplo em números.",
     description:
       "Como fazer o fluxo de caixa de um pequeno negócio em 7 passos, com um mês de exemplo em números, rotina semanal e o que fazer se faltar dinheiro.",
-    publishedAt: "2026-12-17",
+    publishedAt: "2026-12-15",
     coverAlt: "Gráfico de entradas e saídas em quatro semanas, com saldo de 800 reais no fim do mês",
     images: [
       { src: "/blog/fluxo-1.png", alt: "Gráfico de entradas e saídas em quatro semanas, com saldo de 800 reais no fim do mês" },
@@ -127,7 +152,7 @@ export const POSTS: BlogPost[] = [
     summary: "Modelos prontos de confirmação e lembrete para salão, estética e lava-rápido, e como mandar sem perder tempo.",
     description:
       "Modelos prontos de mensagem de confirmação e lembrete de horário por ramo, quando enviar cada uma e como fazer isso pela Agenda do Prime Ges.",
-    publishedAt: "2026-12-16",
+    publishedAt: "2026-12-15",
     coverAlt: "Celular com mensagem de confirmação de horário e calendário marcando a quinta-feira às 14h30",
     images: [
       { src: "/blog/lembrete-1.png", alt: "Celular com mensagem de confirmação de horário e calendário marcando a quinta-feira às 14h30" },
