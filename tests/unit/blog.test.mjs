@@ -5,6 +5,7 @@ import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks 
 import { ERP_MD } from "../../src/content/blog-erp.ts";
 import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
+import { PRECO_DE_VENDA_MD } from "../../src/content/blog-preco-de-venda.ts";
 import { bodyText, faqOf, parseMarkdown, readingMinutes, slugify } from "../../src/lib/blog/markdown.ts";
 import { MAX_IMAGE_BYTES, detectImageType, parsePostFields } from "../../src/lib/blog/post-form.ts";
 
@@ -115,6 +116,32 @@ describe("artigo de ERP para pequenas empresas", () => {
     assert.ok(faqOf(post.body).length >= 3);
     for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
     assert.match(textOf(post), /não emite nota fiscal/);
+  });
+});
+
+describe("artigo de preço de venda", () => {
+  const post = getPost("como-calcular-o-preco-de-venda");
+
+  it("palavra-chave nos títulos e subtítulos; tamanho combinado; FAQ e 3 imagens", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /como calcular o preço de venda/i);
+    assert.ok(post.body.filter((block) => block.h2?.includes("preço de venda")).length >= 4);
+    assert.ok(PRECO_DE_VENDA_MD.length >= 7500 && PRECO_DE_VENDA_MD.length <= 9000, "tamanho " + PRECO_DE_VENDA_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+  });
+
+  it("as contas do exemplo fecham: partes do preço e tabela de markup", () => {
+    const [parts, markups] = post.body.filter((block) => "table" in block).map((block) => block.table.rows);
+    const cents = (cell) => Math.round(Number(cell.replace(",", ".")) * 100);
+    const total = parts.at(-1);
+    assert.equal(parts.slice(0, -1).reduce((sum, row) => sum + cents(row[2]), 0), cents(total[2]));
+    for (const [, percent, value] of parts) assert.equal((cents(total[2]) * parseInt(percent, 10)) / 100, cents(value));
+    for (const [margin, markup, price] of markups) {
+      const factor = 1 / (1 - parseInt(margin, 10) / 100);
+      assert.equal(factor.toFixed(2).replace(".", ","), markup);
+      assert.equal((40 * factor).toFixed(2).replace(".", ","), price);
+    }
   });
 });
 

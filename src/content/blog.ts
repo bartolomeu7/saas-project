@@ -14,6 +14,7 @@ import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
 import { ERP_MD } from "./blog-erp.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
+import { PRECO_DE_VENDA_MD } from "./blog-preco-de-venda.ts";
 
 export type { BlogBlock };
 
@@ -96,6 +97,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "como-calcular-o-preco-de-venda",
+    category: "gestao",
+    title: "Como calcular o preço de venda: markup, margem de lucro e exemplos",
+    metaTitle: "Como calcular o preço de venda: markup e margem",
+    summary: "Calcule o preço de venda sem chutar: custo, impostos, despesas, markup e margem de lucro, com exemplo em números.",
+    description:
+      "Como calcular o preço de venda de produtos e serviços: custo, despesas, markup e margem de lucro, com exemplo em números e erros de precificação.",
+    publishedAt: "2026-12-16",
+    coverAlt: "Preço de venda de 80 reais dividido em custo, despesas, impostos, taxa do cartão e lucro",
+    images: [
+      { src: "/blog/preco-1.png", alt: "Preço de venda de 80 reais dividido em custo, despesas, impostos, taxa do cartão e lucro" },
+      { src: "/blog/preco-2.png", alt: "Comparação: somar 50% ao custo deixa 2 reais de lucro, a conta certa deixa 16", caption: "Exemplo: a mesma mercadoria de 40 reais, com duas formas de calcular." },
+      { src: "/blog/preco-3.png", alt: "Um desconto de 10% reduz o lucro de 16 para 8,72 reais", caption: "Um desconto de 10% no preço corta o lucro em cerca de 45%." },
+    ],
+    highlights: [
+      "O preço de venda precisa cobrir custo, impostos, taxas e despesas, e ainda deixar lucro.",
+      "A conta: custo dividido por 1 menos a soma das porcentagens sobre a venda.",
+      "Margem de lucro é calculada sobre a venda; markup é o multiplicador aplicado ao custo.",
+      "No exemplo, um desconto de 10% corta o lucro quase pela metade.",
+    ],
+    body: parseMarkdown(PRECO_DE_VENDA_MD),
+    related: ["como-fazer-fluxo-de-caixa-em-7-passos", "erp-para-pequenas-empresas", "como-montar-orcamento-que-o-cliente-aprova"],
+  },
   {
     slug: "erp-para-pequenas-empresas",
     category: "gestao",
