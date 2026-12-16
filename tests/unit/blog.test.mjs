@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
+import { ERP_MD } from "../../src/content/blog-erp.ts";
 import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
 import { bodyText, faqOf, parseMarkdown, readingMinutes, slugify } from "../../src/lib/blog/markdown.ts";
@@ -101,6 +102,26 @@ describe("formato do texto dos artigos", () => {
   it("o FAQ vem da seção Perguntas frequentes", () => {
     const faq = faqOf(parseMarkdown("## Perguntas frequentes\n\n### Posso?\n\nPode.\n\n### Devo?\n\nTalvez.\n\n## Fim\n\n### Fora?\n\nNão."));
     assert.deepEqual(faq, [{ question: "Posso?", answer: "Pode." }, { question: "Devo?", answer: "Talvez." }]);
+  });
+});
+
+describe("artigo de ERP para pequenas empresas", () => {
+  const post = getPost("erp-para-pequenas-empresas");
+
+  it("palavra-chave no endereço, títulos, descrição e subtítulos; tamanho combinado; diz o limite", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /ERP para pequenas empresas/);
+    assert.ok(post.body.filter((block) => block.h2?.includes("ERP")).length >= 4);
+    assert.ok(ERP_MD.length >= 7500 && ERP_MD.length <= 9000, "tamanho " + ERP_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    assert.match(textOf(post), /não emite nota fiscal/);
+  });
+});
+
+describe("datas dos artigos", () => {
+  it("nenhum artigo do código tem data depois do próximo que o lista (mais novo primeiro)", () => {
+    const dates = POSTS.map((post) => post.publishedAt);
+    assert.deepEqual(dates, [...dates].sort().reverse());
   });
 });
 

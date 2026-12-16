@@ -26,7 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.metaTitle,
     description: post.description,
     alternates: { canonical: `${siteConfig.url}${path}` },
-    openGraph: publicOpenGraph(path, { title: post.title, description: post.description }),
+    openGraph: {
+      ...publicOpenGraph(path, { title: post.title, description: post.description }),
+      // ao compartilhar o link, aparece a imagem do próprio artigo
+      ...(post.images?.[0] ? { images: [{ url: `${siteConfig.url}${post.images[0].src}`, width: 1200, height: 675, alt: post.images[0].alt }] } : {}),
+    },
   };
 }
 
@@ -47,7 +51,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <MarketingShell>
       <JsonLd
-        data={buildArticleData({ origin: siteConfig.url, name: siteConfig.name, logoPath: "/logo.png", path, headline: post.title, description: post.description, date: post.updatedAt ?? post.publishedAt, breadcrumb })}
+        data={buildArticleData({ origin: siteConfig.url, name: siteConfig.name, logoPath: "/logo.png", path, headline: post.title, description: post.description, date: post.updatedAt ?? post.publishedAt, image: post.images?.[0]?.src, breadcrumb })}
       />
       <BlogArticleView post={post} related={relatedPosts(post, all)} trialLabel={trialLabel} />
     </MarketingShell>

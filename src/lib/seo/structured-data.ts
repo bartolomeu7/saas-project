@@ -172,6 +172,8 @@ export interface ArticleDataInput {
   description: string;
   /** Data real de publicação/revisão (AAAA-MM-DD). */
   date: string;
+  /** Caminho da imagem de destaque, quando houver. */
+  image?: string;
   /** Trilha exibida na página, da home até esta (nome + caminho). */
   breadcrumb: readonly { name: string; path: string }[];
 }
@@ -203,6 +205,7 @@ export function buildArticleData(input: ArticleDataInput): StructuredDataGraph {
         inLanguage: "pt-BR",
         datePublished: input.date,
         dateModified: input.date,
+        ...(input.image ? { image: origin + input.image } : {}),
         mainEntityOfPage: url,
         author: { "@id": ids.organization },
         publisher: { "@id": ids.organization },
