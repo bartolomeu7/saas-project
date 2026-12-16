@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
+import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
 import { bodyText, faqOf, parseMarkdown, readingMinutes, slugify } from "../../src/lib/blog/markdown.ts";
 import { MAX_IMAGE_BYTES, detectImageType, parsePostFields } from "../../src/lib/blog/post-form.ts";
@@ -35,7 +36,7 @@ describe("conteúdo do blog", () => {
       for (const part of splitLinks(textOf(p))) {
         if (!("href" in part)) continue;
         const [path, anchor] = part.href.split("#");
-        assert.ok(everyPage.includes(path), `${p.slug}: link ${part.href}`);
+        assert.ok(everyPage.includes(path) || getPost(path.replace(/^\/blog\//, "")), `${p.slug}: link ${part.href}`);
         if (anchor) assert.ok(read("src/config/marketing.ts").includes(`id: "${anchor}"`), `${p.slug}: âncora #${anchor}`);
       }
       assert.ok(splitLinks(textOf(p)).some((part) => "href" in part), p.slug + ": pelo menos um link interno");
@@ -100,6 +101,24 @@ describe("formato do texto dos artigos", () => {
   it("o FAQ vem da seção Perguntas frequentes", () => {
     const faq = faqOf(parseMarkdown("## Perguntas frequentes\n\n### Posso?\n\nPode.\n\n### Devo?\n\nTalvez.\n\n## Fim\n\n### Fora?\n\nNão."));
     assert.deepEqual(faq, [{ question: "Posso?", answer: "Pode." }, { question: "Devo?", answer: "Talvez." }]);
+  });
+});
+
+describe("artigo de fluxo de caixa", () => {
+  const post = getPost("como-fazer-fluxo-de-caixa-em-7-passos");
+
+  it("tamanho combinado, 7 passos, FAQ, 3 imagens e a conta do exemplo fecha", () => {
+    assert.ok(FLUXO_CAIXA_MD.length >= 6000 && FLUXO_CAIXA_MD.length <= 9000, "tamanho " + FLUXO_CAIXA_MD.length);
+    assert.equal(FLUXO_CAIXA_MD.match(/^### Passo \d:/gm).length, 7);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    // saldo inicial + entradas - saídas = saldo final, e cada semana começa onde a anterior terminou
+    const weeks = post.body.find((block) => "table" in block).table.rows.map((row) => row.slice(1).map((cell) => Number(cell.replace(".", ""))));
+    weeks.forEach(([start, income, expense, end], index) => {
+      assert.equal(start + income - expense, end);
+      if (index > 0) assert.equal(start, weeks[index - 1][3]);
+    });
   });
 });
 

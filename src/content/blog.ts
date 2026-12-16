@@ -11,6 +11,7 @@
  */
 
 import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
+import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
 
 export type { BlogBlock };
@@ -94,6 +95,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "como-fazer-fluxo-de-caixa-em-7-passos",
+    category: "caixa",
+    title: "Fluxo de caixa em 7 passos: como controlar o dinheiro do negócio, com exemplo",
+    metaTitle: "Fluxo de caixa em 7 passos, com exemplo",
+    summary: "Saiba o que entra, o que sai e em que semana o dinheiro pode faltar, com um mês de exemplo em números.",
+    description:
+      "Como fazer o fluxo de caixa de um pequeno negócio em 7 passos, com um mês de exemplo em números, rotina semanal e o que fazer se faltar dinheiro.",
+    publishedAt: "2026-12-17",
+    coverAlt: "Gráfico de entradas e saídas em quatro semanas, com saldo de 800 reais no fim do mês",
+    images: [
+      { src: "/blog/fluxo-1.png", alt: "Gráfico de entradas e saídas em quatro semanas, com saldo de 800 reais no fim do mês" },
+      { src: "/blog/fluxo-2.png", alt: "Gráfico do saldo em quatro semanas, ficando negativo na terceira", caption: "Exemplo: o mês fecha positivo, mas na terceira semana faltariam 400 reais." },
+      { src: "/blog/fluxo-3.png", alt: "Rotina do fluxo de caixa: todo dia registrar, toda semana projetar e todo mês comparar", caption: "Registrar todo dia, projetar toda semana e comparar todo mês." },
+    ],
+    highlights: [
+      "Comece pelo saldo real de hoje e anote cada entrada na data em que o dinheiro chega.",
+      "Olhe quatro semanas à frente: saldo inicial, mais entradas, menos saídas.",
+      "Um mês pode terminar positivo e ainda assim faltar dinheiro no meio dele.",
+      "O Prime Ges mostra o caixa e as contas em aberto; a projeção das próximas semanas você monta em uma tabela.",
+    ],
+    body: parseMarkdown(FLUXO_CAIXA_MD),
+    related: ["fechamento-de-caixa-passo-a-passo", "separar-dinheiro-da-empresa-e-da-casa"],
+  },
   {
     slug: "mensagem-de-lembrete-e-confirmacao-de-horario",
     category: "agenda",
