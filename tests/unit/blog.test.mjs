@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
 import { ERP_MD } from "../../src/content/blog-erp.ts";
+import { ERP_MEI_MD } from "../../src/content/blog-erp-mei.ts";
+import { ERP_PRECO_MD } from "../../src/content/blog-erp-preco.ts";
+import { ERP_VALE_A_PENA_MD } from "../../src/content/blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
 import { PRECO_DE_VENDA_MD } from "../../src/content/blog-preco-de-venda.ts";
@@ -49,7 +52,8 @@ describe("conteúdo do blog", () => {
   it("não promete o que o produto não faz: sem preço escrito, superlativo ou nota fiscal afirmada", () => {
     for (const p of POSTS) {
       const all = JSON.stringify(p);
-      assert.doesNotMatch(all, /R\$\s*\d/, p.slug);
+      // preço escrito só no artigo "quanto custa", com os valores publicados em /precos
+      if (p.slug !== "quanto-custa-um-erp-para-pequenas-empresas") assert.doesNotMatch(all, /R\$\s*\d/, p.slug);
       assert.doesNotMatch(all, /o melhor|número 1|l[íi]der|garantid|mais barato|depoimento|integra[çc][ãa]o com|integrado (a|com)|aumente (o )?(seu )?(faturamento|lucro)/i, p.slug);
       for (const sentence of all.split(/(?<=[.!?])\s+/).filter((s) => /nota fiscal|cupom fiscal/i.test(s))) assert.match(sentence, /não (emite|substitui)/i, sentence.slice(0, 100));
     }
@@ -113,7 +117,7 @@ describe("artigo de ERP para pequenas empresas", () => {
   it("palavra-chave no endereço, títulos, descrição e subtítulos; tamanho combinado; diz o limite", () => {
     for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /ERP para pequenas empresas/);
     assert.ok(post.body.filter((block) => block.h2?.includes("ERP")).length >= 4);
-    assert.ok(ERP_MD.length >= 7500 && ERP_MD.length <= 9000, "tamanho " + ERP_MD.length);
+    assert.ok(ERP_MD.length >= 7500 && ERP_MD.length <= 9500, "tamanho " + ERP_MD.length);
     assert.ok(faqOf(post.body).length >= 3);
     for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
     assert.match(textOf(post), /não emite nota fiscal/);
@@ -181,6 +185,38 @@ describe("imagens dos artigos", () => {
       }
       assert.deepEqual(post.body.filter((block) => "img" in block).map((block) => block.img), [2, 3], post.slug);
     }
+  });
+});
+
+describe("artigos em torno de ERP para pequenas empresas", () => {
+  const cluster = [
+    ["erp-para-pequenas-empresas-vale-a-pena", ERP_VALE_A_PENA_MD],
+    ["quanto-custa-um-erp-para-pequenas-empresas", ERP_PRECO_MD],
+    ["erp-para-mei", ERP_MEI_MD],
+  ];
+  const linksOf = (post) => splitLinks(textOf(post)).flatMap((part) => ("href" in part ? [part.href] : []));
+
+  it("cada um tem cerca de 5.000 caracteres, FAQ, descrição de 150 a 160 e link para o artigo principal", () => {
+    for (const [slug, md] of cluster) {
+      const post = getPost(slug);
+      assert.ok(md.length >= 4700 && md.length <= 5800, slug + ": " + md.length);
+      assert.ok(faqOf(post.body).length >= 4, slug);
+      assert.ok(post.description.length >= 150 && post.description.length <= 160, `${slug}: ${post.description.length}`);
+      assert.ok(linksOf(post).includes("/blog/erp-para-pequenas-empresas"), slug);
+      assert.match(textOf(post), /15 dias/, slug);
+      assert.match(textOf(post), /renovação automática|cobrança automática/, slug);
+    }
+    const pillar = getPost("erp-para-pequenas-empresas");
+    assert.ok(pillar.description.length >= 150 && pillar.description.length <= 160, "descrição do principal");
+    for (const [slug] of cluster) assert.ok(linksOf(pillar).includes("/blog/" + slug), "principal → " + slug);
+  });
+
+  it("a conta do artigo de preço fecha com a tabela dos planos", () => {
+    const text = textOf(getPost("quanto-custa-um-erp-para-pequenas-empresas"));
+    const price = (plan) => Number(ERP_PRECO_MD.match(new RegExp(`\\| ${plan} \\| \\d+ dias \\| R\\$\\s(\\d+),00`))[1]);
+    assert.equal(price("Trimestral") / 3, 80);
+    assert.equal(Math.round((price("Anual") * 31) / 365), 76);
+    assert.ok(text.includes("por 80 reais") && text.includes("por cerca de 76"));
   });
 });
 
