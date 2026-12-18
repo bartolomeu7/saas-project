@@ -10,6 +10,8 @@ import { createPaymentSchema } from "@/lib/validations/billing";
 import { cardCheckoutConfig, createPixCharge as createSyncPayPix, SyncPayError } from "@/lib/syncpay/client";
 import { createPixCharge as createMisticPayPix, MisticPayError } from "@/lib/misticpay/client";
 import { buildWebhookUrl } from "@/lib/misticpay/webhook";
+import { createPixCharge as createGGPixPix, GGPixError } from "@/lib/ggpix/client";
+import { buildWebhookUrl as buildGGPixWebhookUrl } from "@/lib/ggpix/webhook";
 import { buildExternalReference } from "@/types/billing";
 import { buildBuyer, incompleteProfileMessage, siteOrigin } from "@/lib/billing/buyer";
 import { providerFailureNote } from "@/lib/syncpay/errors";
@@ -17,8 +19,8 @@ import { gatewayConfigured, getActiveGateway } from "@/lib/billing/gateway";
 import { siteConfig } from "@/config/site";
 
 /**
- * Cria (ou REAPROVEITA) a cobrança da assinatura da empresa do usuário logado, no gateway ATIVO (MisticPay ou SyncPay,
- * escolha do super administrador): Pix em ambos; cartão só na SyncPay.
+ * Cria (ou REAPROVEITA) a cobrança da assinatura da empresa do usuário logado, no gateway ATIVO (MisticPay, SyncPay ou
+ * GGPix, escolha do super administrador): Pix em todos; cartão só na SyncPay.
  *
  * Nunca confia em preço/company_id vindos do frontend: o plan_id é validado e o preço é sempre lido de public.plans no
  * momento da chamada. subscription_payments não tem policy de INSERT para `authenticated` (só service_role escreve) — por
@@ -27,7 +29,7 @@ import { siteConfig } from "@/config/site";
  * Idempotência (mesma intenção = empresa + plano + forma): a reserva é feita no banco por claim_gateway_payment() (advisory
  * lock + índice parcial único de UMA cobrança aberta por empresa+plano+forma). Repetição após timeout, clique duplo ou
  * chamadas simultâneas devolvem a MESMA cobrança em vez de criar outra.
- *  - Pix: a cobrança é criada aqui (SyncPay: POST /cash-in; MisticPay: POST /transactions/create) e a tela mostra o QR Code.
+ *  - Pix: a cobrança é criada aqui (SyncPay: POST /cash-in; MisticPay: POST /transactions/create; GGPix: POST /pix/in) e a tela mostra o QR Code.
  *  - Cartão: aqui só nasce a reserva; a cobrança acontece em /api/billing/pay-card, com o token do iFrame da SyncPay.
  * Os gateways exigem nome e CPF/CNPJ válido do comprador (a SyncPay também e-mail e telefone): saem do cadastro da empresa
  * (nunca do navegador).
@@ -149,6 +151,16 @@ export async function POST(request: Request) {
         webhookUrl,
       });
       charge = { identifier: created.transactionId, pixCode: created.pixCode };
+    } else if (gateway === "ggpix") {
+      const created = await createGGPixPix({
+        amount: Number(plan.price),
+        externalId: paymentId,
+        description: `Prime Ges ${plan.code}`.slice(0, 120),
+        payerName: buyerResult.buyer.name,
+        payerDocument: buyerResult.buyer.document,
+        webhookUrl: buildGGPixWebhookUrl(siteOrigin(siteConfig.url)) ?? undefined,
+      });
+      charge = { identifier: created.transactionId, pixCode: created.pixCode };
     } else {
       charge = await createSyncPayPix({
         amount: Number(plan.price),
@@ -182,7 +194,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ paymentId });
   } catch (error) {
     // Libera a vaga: a reserva só fica "pending" enquanto há chance de existir cobrança no provedor.
-    const providerError = error instanceof SyncPayError || error instanceof MisticPayError;
+    const providerError = error instanceof SyncPayError || error instanceof MisticPayError || error instanceof GGPixError;
     const note = providerError ? providerFailureNote(error.status, error.message) : "Erro inesperado ao criar a cobrança.";
     await admin.from("subscription_payments").update({ status: "failed", notes: note }).eq("id", paymentId);
 

@@ -18,8 +18,8 @@ export const privacyPolicy: LegalDocument = {
   type: "PRIVACY_POLICY",
   slug: "politica-de-privacidade",
   title: "Política de Privacidade",
-  version: "1.0.0-rc.6",
-  effectiveAt: "2026-12-02",
+  version: "1.0.0-rc.7",
+  effectiveAt: "2026-12-18",
   summary:
     "Quais dados o Prime Ges trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos.",
   sections: [
@@ -108,7 +108,7 @@ export const privacyPolicy: LegalDocument = {
       items: [
         "Clerk: autenticação e gestão de sessão de login.",
         "Cloudflare: entrega e proteção do site, acesso seguro ao servidor e medição de acessos e desempenho (Cloudflare Web Analytics).",
-        "Prestadores de pagamentos Pix (MisticPay e, quando ativado, SyncPay) e as instituições financeiras que liquidam a cobrança: enviamos valor, referência, endereço de retorno, nome e CPF ou CNPJ do pagador (na SyncPay, também e-mail e telefone); eles devolvem o status e os identificadores da cobrança.",
+        "Prestadores de pagamentos Pix (MisticPay e, quando ativados, SyncPay e GGPix) e as instituições financeiras que liquidam a cobrança: enviamos valor, referência, endereço de retorno, nome e CPF ou CNPJ do pagador (na SyncPay, também e-mail e telefone); eles devolvem o status e os identificadores da cobrança.",
         "Google, Microsoft ou Discord: somente se você escolher entrar com uma dessas contas.",
         "Fornecedor do seu navegador (por exemplo, o Google), somente quando você usa o ditado por voz do assistente.",
         "Provedor de e-mail: recebe as mensagens que você envia ao canal de suporte.",

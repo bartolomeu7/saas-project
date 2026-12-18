@@ -9,7 +9,7 @@ import { clearPublicPlansCache } from "@/lib/billing/queries";
 import type { ActionResult } from "@/lib/auth/actions";
 import { buildPlanPayload } from "@/lib/admin/plan-form";
 import type { Json } from "@/types/supabase";
-import { PAYMENT_GATEWAYS, PAYMENT_GATEWAY_LABELS } from "@/types/billing";
+import { PAYMENT_GATEWAYS, isPaymentGateway, PAYMENT_GATEWAY_LABELS } from "@/types/billing";
 
 /**
  * Server Actions do painel da PLATAFORMA. Cada uma só valida o formato do pedido
@@ -537,7 +537,7 @@ export async function reactivateSubscriptionAction(companyId: string, formData: 
 }
 
 /**
- * Reverifica um pagamento de gateway (SyncPay ou MisticPay): consulta a transação no provedor (contingência; SyncPay: no máximo
+ * Reverifica um pagamento de gateway (SyncPay, MisticPay ou GGPix): consulta a transação no provedor (contingência; SyncPay: no máximo
  * 4 consultas por pagamento, a API aceita 5) pelo mesmo caminho do webhook e do "Já paguei". O service_role só é
  * usado dentro de confirmPaymentFromProvider, no servidor, DEPOIS de o ator ser
  * validado como admin; o resultado é auditado via RPC.
@@ -558,10 +558,10 @@ export async function reverifyPaymentAction(paymentId: string): Promise<ActionRe
     return { error: toUserMessage(detailError) };
   }
   const provider = (detail as unknown as { payment: { provider: string } }).payment.provider;
-  if (provider !== "syncpay" && provider !== "misticpay") {
-    return { error: "Somente pagamentos da SyncPay ou da MisticPay podem ser reverificados." };
+  if (!isPaymentGateway(provider)) {
+    return { error: "Somente pagamentos da SyncPay, da MisticPay ou da GGPix podem ser reverificados." };
   }
-  const providerLabel = provider === "misticpay" ? "MisticPay" : "SyncPay";
+  const providerLabel = PAYMENT_GATEWAY_LABELS[provider];
 
   let result: Awaited<ReturnType<typeof confirmPaymentFromProvider>>;
   try {
@@ -753,7 +753,7 @@ export async function setPlatformSettingAction(key: string, formData: FormData):
 }
 
 /**
- * SUPER_ADMIN: escolhe o gateway que recebe as NOVAS cobranças (MisticPay ou SyncPay). Cobranças já criadas continuam no
+ * SUPER_ADMIN: escolhe o gateway que recebe as NOVAS cobranças (MisticPay, SyncPay ou GGPix). Cobranças já criadas continuam no
  * gateway em que nasceram e seus webhooks seguem valendo. A troca é validada e auditada no banco (set_active_payment_gateway).
  */
 export async function setActiveGatewayAction(formData: FormData): Promise<ActionResult> {

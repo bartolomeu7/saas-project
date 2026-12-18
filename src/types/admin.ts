@@ -153,6 +153,7 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
 export const PAYMENT_PROVIDER_LABELS: Record<string, string> = {
   misticpay: "MisticPay",
   syncpay: "SyncPay",
+  ggpix: "GGPix",
   evopay: "EvoPay (anterior)",
   manual: "Manual",
 };
@@ -559,6 +560,7 @@ export interface GatewayIntegrationStatus {
 
 export interface IntegrationsStatus {
   misticpay: GatewayIntegrationStatus;
+  ggpix: GatewayIntegrationStatus;
   syncpay: {
     deliveries_24h: number;
     processed_24h: number;

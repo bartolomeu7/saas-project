@@ -15,7 +15,7 @@ import { safeAfterConsentPath } from "../../src/lib/legal/safe-path.ts";
 const DOCS = [termsOfUse, privacyPolicy];
 const SECRET = "sk_test_unit_secret";
 const VERSIONS = { terms: "1.0.0-rc.2", privacy: "1.0.0-rc.2" };
-const MIGRATION = ["20261010000000_legal_consent.sql", "20261010000100_legal_rc2.sql", "20261021100000_legal_rc3.sql", "20261125200000_legal_rc4.sql", "20261202140000_legal_rc5.sql", "20261203020000_legal_rc6.sql"]
+const MIGRATION = ["20261010000000_legal_consent.sql", "20261010000100_legal_rc2.sql", "20261021100000_legal_rc3.sql", "20261125200000_legal_rc4.sql", "20261202140000_legal_rc5.sql", "20261203020000_legal_rc6.sql", "20261219010000_legal_rc7.sql"]
   .map((name) => readFileSync(new URL("../../supabase/migrations/" + name, import.meta.url), "utf8"))
   .join("\n");
 
@@ -96,7 +96,7 @@ describe("conteúdo dos documentos legais", () => {
 
   it("a política descreve os prestadores e os dados que o sistema usa hoje (sem os antigos)", () => {
     const text = JSON.stringify(privacyPolicy.sections);
-    for (const term of ["Clerk", "Cloudflare", "MisticPay", "SyncPay", "Web Analytics", "Assistente de agenda", "módulos Equipe e RH", "90 dias", "no Brasil"]) {
+    for (const term of ["Clerk", "Cloudflare", "MisticPay", "SyncPay", "GGPix", "Web Analytics", "Assistente de agenda", "módulos Equipe e RH", "90 dias", "no Brasil"]) {
       assert.ok(text.includes(term), term);
     }
     for (const old of ["Supabase", "Vercel", "EvoPay"]) assert.ok(!JSON.stringify(DOCS).includes(old), old);
