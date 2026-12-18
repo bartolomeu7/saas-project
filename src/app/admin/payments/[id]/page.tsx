@@ -15,7 +15,7 @@ import { getPlatformPaymentDetail, requirePlatformAdmin } from "@/lib/admin/quer
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PAYMENT_METHOD_LABELS } from "@/types/admin";
-import { formatOrderCode, TICKET_REASON_LABELS } from "@/types/billing";
+import { formatOrderCode, isPaymentGateway, TICKET_REASON_LABELS } from "@/types/billing";
 import { ReverifyPaymentButton } from "./reverify-button";
 
 export const metadata = { title: "Pagamento" };
@@ -29,7 +29,7 @@ const OUTCOME_LABELS: Record<string, string> = {
 
 /**
  * Detalhe de um pagamento. Mostra eventos de pagamento (idempotência) e entregas
- * de webhook SEM payload bruto; documento do pagador mascarado. Reverificar (SyncPay/MisticPay)
+ * de webhook SEM payload bruto; documento do pagador mascarado. Reverificar (SyncPay/MisticPay/GGPix)
  * refaz a consulta server-to-server e anular (manual) é exclusivo de super_admin.
  */
 export default async function AdminPaymentDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -43,7 +43,7 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
   const { payment, events, deliveries, tickets } = detail;
   const orderCode = formatOrderCode(payment.order_number);
   const canVoid = admin.role === "super_admin" && payment.provider === "manual" && payment.status === "paid";
-  const canReverify = (payment.provider === "syncpay" || payment.provider === "misticpay") && payment.status !== "paid";
+  const canReverify = isPaymentGateway(payment.provider) && payment.status !== "paid";
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">

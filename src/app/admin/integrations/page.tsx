@@ -37,6 +37,7 @@ const OUTCOME_VARIANTS = { processed: "success", payment_not_found: "warning", i
 const GATEWAY_NOTES: Record<PaymentGateway, string> = {
   misticpay: "Pix. Webhook sem assinatura: protegido por token na URL e sempre confirmado na API antes de liberar acesso.",
   syncpay: "Pix e cartão. Webhook assinado (HMAC). Aguardando a liberação do Pix pela API na conta.",
+  ggpix: "Pix. Webhook assinado (HMAC) e sempre confirmado na API antes de liberar acesso.",
 };
 
 function GatewayCard({ gateway, status, active, configured }: { gateway: PaymentGateway; status: GatewayIntegrationStatus; active: boolean; configured: boolean }) {
@@ -78,10 +79,10 @@ function GatewayCard({ gateway, status, active, configured }: { gateway: Payment
 }
 
 /**
- * Integrações: gateways de pagamento (MisticPay e SyncPay, com a escolha do ativo), Clerk (identidade) e Supabase (banco).
+ * Integrações: gateways de pagamento (MisticPay, SyncPay e GGPix, com a escolha do ativo), Clerk (identidade) e Supabase (banco).
  * Tudo vem do banco (platform_integrations_status e as listas de entregas/eventos):
- * nenhum payload bruto, token ou segredo é exibido. O webhook da SyncPay é assinado (HMAC); o da MisticPay não é, então
- * é protegido por token e confirmado na API. Ambos são idempotentes por evento (payment_events). Se uma entrega falhar,
+ * nenhum payload bruto, token ou segredo é exibido. Os webhooks da SyncPay e da GGPix são assinados (HMAC); o da MisticPay não é,
+ * então é protegido por token e confirmado na API. Todos são idempotentes por evento (payment_events). Se uma entrega falhar,
  * “Reverificar no gateway” no pagamento consulta a transação (contingência).
  */
 export default async function AdminIntegrationsPage({
@@ -110,7 +111,7 @@ export default async function AdminIntegrationsPage({
       <PageHeader
         eyebrow="Operação"
         title="Integrações"
-        description="Gateway de pagamento ativo, saúde de MisticPay, SyncPay, Clerk e Supabase, e o histórico de webhooks."
+        description="Gateway de pagamento ativo, saúde de MisticPay, SyncPay, GGPix, Clerk e Supabase, e o histórico de webhooks."
       />
 
       <Card>
@@ -123,8 +124,8 @@ export default async function AdminIntegrationsPage({
             </Badge>
           </div>
           <CardDescription>
-            Recebe as NOVAS cobranças de assinatura. Cobranças já criadas continuam no gateway em que nasceram e os dois webhooks seguem
-            valendo. O cartão só existe na SyncPay: com a MisticPay ativa, o site oferece apenas Pix.
+            Recebe as NOVAS cobranças de assinatura. Cobranças já criadas continuam no gateway em que nasceram e todos os webhooks seguem
+            valendo. O cartão só existe na SyncPay: com a MisticPay ou a GGPix ativa, o site oferece apenas Pix.
           </CardDescription>
         </CardHeader>
         {isSuperAdmin && (
@@ -155,9 +156,10 @@ export default async function AdminIntegrationsPage({
         )}
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <GatewayCard gateway="misticpay" status={status.misticpay} active={activeGateway === "misticpay"} configured={gatewayConfigured("misticpay")} />
         <GatewayCard gateway="syncpay" status={status.syncpay} active={activeGateway === "syncpay"} configured={gatewayConfigured("syncpay")} />
+        <GatewayCard gateway="ggpix" status={status.ggpix} active={activeGateway === "ggpix"} configured={gatewayConfigured("ggpix")} />
 
         <Card>
           <CardHeader>

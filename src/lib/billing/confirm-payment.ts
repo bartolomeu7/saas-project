@@ -5,10 +5,12 @@ import { getTransaction, SyncPayError } from "@/lib/syncpay/client";
 import { mapSyncPayStatus } from "@/lib/syncpay/webhook";
 import { checkTransaction, MisticPayError } from "@/lib/misticpay/client";
 import { mapMisticPayStatus } from "@/lib/misticpay/webhook";
+import { getTransaction as getGGPixTransaction, GGPixError } from "@/lib/ggpix/client";
+import { mapGGPixStatus } from "@/lib/ggpix/webhook";
 import { rejectionMessage, toCents } from "@/lib/billing/amount";
 import { AUDIT_ACTIONS } from "@/types/audit";
 import type { Json } from "@/types/supabase";
-import type { PaymentGateway, SubscriptionPaymentStatus } from "@/types/billing";
+import { isPaymentGateway, type PaymentGateway, type SubscriptionPaymentStatus } from "@/types/billing";
 
 export interface ConfirmPaymentResult {
   ok: boolean;
@@ -22,7 +24,7 @@ export interface ConfirmPaymentResult {
 export interface ProviderUpdate {
   /** Gateway que originou a atualização: tem que ser o mesmo da cobrança gravada. */
   provider: PaymentGateway;
-  /** Identificador da transação no gateway (SyncPay: `reference_id`; MisticPay: `transactionId` da criação). */
+  /** Identificador da transação no gateway (SyncPay: `reference_id`; MisticPay: `transactionId` da criação; GGPix: `id`). */
   providerTransactionId: string;
   /** Chave de idempotência do evento (webhook: `event_id`; consulta: `<reference_id>:<status>`). */
   eventId: string;
@@ -45,10 +47,13 @@ export interface ProviderUpdate {
  */
 export const MAX_STATUS_CHECKS = 4;
 export const MISTICPAY_MAX_STATUS_CHECKS = 30;
+export const GGPIX_MAX_STATUS_CHECKS = 30;
 
 /** Antes disso o botão "Já paguei" não consulta o provedor: o webhook costuma chegar em segundos e cada consulta é contada. */
 export const MIN_CHECK_AGE_SECONDS = 120;
 export const MISTICPAY_MIN_CHECK_AGE_SECONDS = 10;
+/** A GGPix pede no máximo uma consulta a cada 30 s por transação. */
+export const GGPIX_MIN_CHECK_AGE_SECONDS = 30;
 
 export interface ConfirmPaymentOptions {
   /** Reconsulta o provedor mesmo com o pagamento local já "paid" (detectar estorno). Webhook e admin passam true. */
@@ -145,7 +150,7 @@ export async function confirmPaymentFromProvider(paymentId: string, options: Con
   if (payment.status === "refunded") return { ok: true, status: "refunded" };
   if (payment.status === "paid" && !options.recheckPaid) return { ok: true, status: "paid" };
 
-  if (payment.provider !== "syncpay" && payment.provider !== "misticpay") {
+  if (!isPaymentGateway(payment.provider)) {
     return { ok: false, status: payment.status, message: "Este pagamento é de um provedor anterior e não pode ser reverificado." };
   }
   if (!payment.provider_transaction_id) {
@@ -156,8 +161,12 @@ export async function confirmPaymentFromProvider(paymentId: string, options: Con
     };
   }
 
-  const isMistic = payment.provider === "misticpay";
-  const minAge = options.minAgeSeconds ?? (isMistic ? MISTICPAY_MIN_CHECK_AGE_SECONDS : MIN_CHECK_AGE_SECONDS);
+  const limits = {
+    syncpay: { minAge: MIN_CHECK_AGE_SECONDS, max: MAX_STATUS_CHECKS },
+    misticpay: { minAge: MISTICPAY_MIN_CHECK_AGE_SECONDS, max: MISTICPAY_MAX_STATUS_CHECKS },
+    ggpix: { minAge: GGPIX_MIN_CHECK_AGE_SECONDS, max: GGPIX_MAX_STATUS_CHECKS },
+  }[payment.provider];
+  const minAge = options.minAgeSeconds ?? limits.minAge;
   const ageSeconds = (Date.now() - new Date(payment.created_at).getTime()) / 1000;
   if (ageSeconds < minAge) {
     return { ok: false, status: payment.status, message: "Aguarde alguns instantes: a confirmação chega automaticamente assim que o banco avisar." };
@@ -169,14 +178,15 @@ export async function confirmPaymentFromProvider(paymentId: string, options: Con
     .update({ status_checks: payment.status_checks + 1 })
     .eq("id", payment.id)
     .eq("status_checks", payment.status_checks)
-    .lt("status_checks", isMistic ? MISTICPAY_MAX_STATUS_CHECKS : MAX_STATUS_CHECKS)
+    .lt("status_checks", limits.max)
     .select("id")
     .maybeSingle();
   if (!reserved) {
     return { ok: false, status: payment.status, message: "A confirmação ainda não chegou. Ela é automática: se você já pagou, aguarde alguns minutos ou fale com o suporte." };
   }
 
-  if (isMistic) return verifyMisticPayment(payment.id);
+  if (payment.provider === "misticpay") return verifyMisticPayment(payment.id);
+  if (payment.provider === "ggpix") return verifyGGPixPayment(payment.id);
 
   let snapshot;
   try {
@@ -252,6 +262,47 @@ export async function verifyMisticPayment(paymentId: string): Promise<ConfirmPay
     amount: snapshot.value,
     endToEndId: null,
     payload: { transaction_id: providerId, status: snapshot.state, amount: snapshot.value },
+  });
+}
+
+/**
+ * GGPix: consulta `GET /transactions/{id}` (fonte da verdade) e aplica o resultado. Chamada pelo webhook (depois de
+ * conferir a assinatura) e, via confirmPaymentFromProvider, pelo "Já paguei" e pelo painel.
+ */
+export async function verifyGGPixPayment(paymentId: string): Promise<ConfirmPaymentResult> {
+  const supabase = createAdminClient();
+  const { data: payment } = await supabase.from("subscription_payments").select("*").eq("id", paymentId).maybeSingle();
+  if (!payment) return { ok: false, status: "pending", message: "Pagamento não encontrado." };
+  if (payment.provider !== "ggpix") return { ok: false, status: payment.status, message: "Pagamento de outro provedor." };
+  const providerId = payment.provider_transaction_id;
+  if (!providerId) return { ok: false, status: payment.status, message: "A cobrança ainda não foi criada no provedor.", transient: true };
+
+  let snapshot;
+  try {
+    snapshot = await getGGPixTransaction(providerId);
+  } catch (error) {
+    const transient = error instanceof GGPixError && (error.status === 0 || error.status === 429 || error.status >= 500);
+    return { ok: false, status: payment.status, message: "Não foi possível consultar o status agora.", transient };
+  }
+
+  const otherPayment = snapshot.externalId !== null && snapshot.externalId.toLowerCase() !== payment.id;
+  if (snapshot.id !== providerId || otherPayment || (snapshot.type !== null && snapshot.type !== "PIX_IN")) {
+    return { ok: false, status: payment.status, message: "Divergência ao confirmar a cobrança." };
+  }
+
+  const status = mapGGPixStatus(snapshot.status);
+  if (!status) return { ok: false, status: payment.status, message: "Situação desconhecida no provedor." };
+
+  return applyProviderUpdate(payment.id, {
+    provider: "ggpix",
+    providerTransactionId: providerId,
+    eventId: `${providerId}:${snapshot.status}`,
+    eventType: "transaction.status_check",
+    status,
+    providerStatus: snapshot.status,
+    amount: snapshot.amount,
+    endToEndId: snapshot.endToEndId,
+    payload: { transaction_id: providerId, status: snapshot.status, amount: snapshot.amount },
   });
 }
 

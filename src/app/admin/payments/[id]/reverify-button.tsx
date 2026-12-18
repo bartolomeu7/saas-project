@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { reverifyPaymentAction } from "@/lib/admin/actions";
 
-/** Consulta o status do pagamento direto no gateway (SyncPay ou MisticPay, server-to-server) e atualiza se mudou. */
+/** Consulta o status do pagamento direto no gateway (SyncPay, MisticPay ou GGPix, server-to-server) e atualiza se mudou. */
 export function ReverifyPaymentButton({ paymentId }: { paymentId: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();

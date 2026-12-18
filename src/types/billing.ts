@@ -18,12 +18,13 @@ export type SubscriptionPaymentStatus =
 export type SubscriptionPaymentMethod = "pix";
 
 /** Gateways que podem receber as novas cobranças de assinatura. O ativo é escolhido pelo super administrador. */
-export const PAYMENT_GATEWAYS = ["misticpay", "syncpay"] as const;
+export const PAYMENT_GATEWAYS = ["misticpay", "syncpay", "ggpix"] as const;
 export type PaymentGateway = (typeof PAYMENT_GATEWAYS)[number];
 
 export const PAYMENT_GATEWAY_LABELS: Record<PaymentGateway, string> = {
   misticpay: "MisticPay",
   syncpay: "SyncPay",
+  ggpix: "GGPix",
 };
 
 export function isPaymentGateway(value: unknown): value is PaymentGateway {

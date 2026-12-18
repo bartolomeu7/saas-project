@@ -42,6 +42,8 @@ export function getEnvironmentChecks(): EnvironmentCheck[] {
     { key: "misticpay_id", label: "MisticPay — Client ID (pk_…)", configured: Boolean(env.MISTICPAY_CLIENT_ID) },
     { key: "misticpay_secret", label: "MisticPay — Client Secret (sk_…, somente servidor)", configured: Boolean(env.MISTICPAY_CLIENT_SECRET) },
     { key: "misticpay_webhook", label: "MisticPay — token do webhook", configured: (env.MISTICPAY_WEBHOOK_TOKEN?.trim().length ?? 0) >= 24 },
+    { key: "ggpix_key", label: "GGPix — API Key (somente servidor)", configured: Boolean(env.GGPIX_API_KEY) },
+    { key: "ggpix_webhook", label: "GGPix — segredo do webhook", configured: (env.GGPIX_WEBHOOK_SECRET?.trim().length ?? 0) >= 16 },
     { key: "syncpay_id", label: "SyncPay — Client ID", configured: Boolean(env.SYNCPAY_CLIENT_ID) },
     { key: "syncpay_secret", label: "SyncPay — Client Secret (somente servidor)", configured: Boolean(env.SYNCPAY_CLIENT_SECRET) },
     { key: "syncpay_webhook", label: "SyncPay — segredo do webhook", configured: Boolean(env.SYNCPAY_WEBHOOK_SECRET) },
