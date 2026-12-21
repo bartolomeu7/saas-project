@@ -16,6 +16,7 @@ import { dueState, FREQUENCY_LABELS, paydayLabel } from "@/lib/hr/schedule";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { HrEmployeeStatus } from "@/types/hr";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "RH" };
 
@@ -45,7 +46,7 @@ export default async function HrPage({ searchParams: searchParamsPromise }: { se
   return (
     <div className="prime-module-page prime-module-page--rh flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="RH"
+        title={moduleName(current.company.niche, "/app/rh", "RH").label}
         description="Funcionários, presença, vales e pagamentos. Controle simples para a sua equipe."
         actions={
           <div className="flex flex-wrap gap-2">

@@ -23,6 +23,7 @@ import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
 import { parseInactiveDays, parseReportTab, REPORT_TABS } from "@/lib/reports/people";
 import { parseSalesFilters, salesQuery } from "@/lib/reports/sales";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
@@ -86,7 +87,7 @@ export default async function ReportsPage({
     <>
       <PageHeader
         eyebrow="Análises"
-        title="Relatórios"
+        title={moduleName(current.company.niche, "/app/relatorios", "Relatórios").label}
         description="Leitura operacional baseada nos dados reais da empresa."
         className="sm:flex-col sm:items-start xl:flex-row xl:items-end"
         actions={

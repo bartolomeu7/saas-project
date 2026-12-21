@@ -41,9 +41,19 @@ export const GENERIC_NICHE: NicheProfile = {
 
 export const NICHES: NicheProfile[] = [
   {
+    slug: "construcao_civil",
+    name: "Construção civil / Obras",
+    description: "Pedreiro, mestre de obras, reformas e construtoras",
+    recommended_modules: ["orcamentos", "servicos", "vendas", "compras", "rh"],
+    extra_modules: ["produtos", "fornecedores", "estoque", "caixa"],
+    welcome_title: "Suas obras hoje.",
+    welcome_subtitle: "Orçamento, material e pagamento da turma no mesmo lugar.",
+    shortcut_order: ["orcamentos", "clientes", "servicos", "vendas", "compras", "rh", "financeiro", "produtos"],
+  },
+  {
     slug: "lanchonete",
-    name: "Lanchonete / Hamburgueria",
-    description: "Lanches, porções e bebidas",
+    name: "Lanchonete / Pizzaria / Hamburgueria",
+    description: "Lanches, pizzas, porções e bebidas",
     recommended_modules: ["vendas", "caixa", "produtos", "estoque", "compras"],
     extra_modules: ["fornecedores", "fidelidade", "rh"],
     welcome_title: "Sua lanchonete hoje.",

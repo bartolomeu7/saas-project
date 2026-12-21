@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { ProductStatus, StockLevel } from "@/types/product";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Produtos",
@@ -75,7 +76,7 @@ export default async function ProductsPage({
   return (
     <div className="prime-module-page prime-module-page--produtos flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title={hints.productsLabel}
+        title={moduleName(current.company.niche, "/app/produtos", hints.productsLabel).label}
         description="Cadastre e organize os produtos da sua empresa."
         actions={
           <>

@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { CustomerStatus } from "@/types/customer";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Clientes",
@@ -46,7 +47,7 @@ export default async function CustomersPage({
   return (
     <div className="prime-module-page prime-module-page--clientes flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="Clientes"
+        title={moduleName(current.company.niche, "/app/clientes", "Clientes").label}
         description="Gerencie os clientes da sua empresa."
         actions={
           <>

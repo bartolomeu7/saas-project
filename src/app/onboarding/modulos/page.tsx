@@ -14,7 +14,7 @@ export default async function ModulesPage() {
   const niche = getNicheProfile(company.niche);
   return (
     <OnboardingShell step={3} title="Quais módulos você vai usar?" description="Já marcamos os do seu ramo. Dá para mudar quando quiser em Configurações.">
-      <ModulesForm essential={niche.recommended_modules} enabled={defaultModules(niche)} />
+      <ModulesForm essential={niche.recommended_modules} enabled={defaultModules(niche)} niche={niche.slug} />
     </OnboardingShell>
   );
 }

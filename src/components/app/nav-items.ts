@@ -26,6 +26,8 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   enabled: boolean;
+  /** O que se faz na tela, no ramo da empresa (ver niche-labels.ts). */
+  hint?: string;
   /** Módulo opcional do qual a tela depende: desligado ele, o item também some do menu. */
   requires?: string;
 }
