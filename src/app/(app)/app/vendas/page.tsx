@@ -17,6 +17,7 @@ import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { SaleStatus, SalePaymentStatus } from "@/types/sale";
 import type { SalePeriod } from "@/lib/sales/queries";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Vendas",
@@ -89,7 +90,7 @@ export default async function SalesPage({
   return (
     <div className="prime-module-page prime-module-page--vendas flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="Vendas"
+        title={moduleName(current.company.niche, "/app/vendas", "Vendas").label}
         description="Acompanhe e registre as vendas da sua empresa."
         actions={
           <Link href="/app/vendas/nova" className={cn(buttonVariants(), "shrink-0")}>

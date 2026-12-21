@@ -13,6 +13,7 @@ import { defaultModules, getNicheProfile, OPTIONAL_MODULES } from "@/config/nich
 import { CompanyModulesForm } from "@/components/settings/company-modules-form";
 import { getCompanyLogoMeta, getCurrentCompany, getQuoteDefaults, getQuoteStyle } from "@/lib/companies/queries";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Empresa" };
 
@@ -58,6 +59,7 @@ export default async function CompanySettingsPage() {
           essential={getNicheProfile(company.niche).recommended_modules}
           enabled={OPTIONAL_MODULES.map((module) => module.id).filter((id) => !company.disabled_modules?.includes(id))}
           suggested={defaultModules(getNicheProfile(company.niche))}
+          niche={company.niche}
         />
       </SettingsSection>
 

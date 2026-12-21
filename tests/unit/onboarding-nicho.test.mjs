@@ -22,7 +22,7 @@ const menu = read("src/components/app/nav-items.ts");
 describe("onboarding por ramo", () => {
   it("tem os ramos pedidos, sem slug repetido e no formato que o banco aceita", () => {
     const slugs = NICHES.map((n) => n.slug);
-    assert.deepEqual([...slugs].sort(), ["acai", "estetica", "estetica_automotiva", "generico", "lanchonete", "lava_rapido", "loja_roupas", "mercadinho", "padaria"]);
+    assert.deepEqual([...slugs].sort(), ["acai", "construcao_civil", "estetica", "estetica_automotiva", "generico", "lanchonete", "lava_rapido", "loja_roupas", "mercadinho", "padaria"]);
     for (const slug of slugs) assert.match(slug, /^[a-z0-9_]{1,40}$/);
   });
 

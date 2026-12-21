@@ -13,6 +13,7 @@ import { listSuppliers, getSupplierStats } from "@/lib/suppliers/queries";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Fornecedores" };
 
@@ -34,7 +35,7 @@ export default async function SuppliersPage({
   return (
     <div className="prime-module-page prime-module-page--fornecedores flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="Fornecedores"
+        title={moduleName(current.company.niche, "/app/fornecedores", "Fornecedores").label}
         description="Cadastre parceiros, custos e vínculos que alimentarão Compras e Estoque."
         actions={
           <Link href="/app/fornecedores/novo" className={cn(buttonVariants())}>

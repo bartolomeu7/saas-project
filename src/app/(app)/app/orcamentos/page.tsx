@@ -13,6 +13,7 @@ import { getQuoteStats, listQuotes, QUOTE_LIST_LIMIT } from "@/lib/quotes/querie
 import { QUOTE_STATUS_LABELS, type QuoteDisplayStatus } from "@/lib/quotes/rules";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Orçamentos" };
 
@@ -31,7 +32,7 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
   return (
     <div className="prime-module-page prime-module-page--orcamentos flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="Orçamentos"
+        title={moduleName(current.company.niche, "/app/orcamentos", "Orçamentos").label}
         description="Monte a proposta, baixe o PDF e acompanhe se o cliente aprovou."
         actions={
           <Link href="/app/orcamentos/novo" className={cn(buttonVariants())}>

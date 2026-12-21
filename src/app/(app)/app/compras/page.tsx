@@ -14,6 +14,7 @@ import { PURCHASE_ORDER_STATUS_LABELS, type PurchaseOrderStatus } from "@/types/
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Compras" };
 
@@ -60,7 +61,7 @@ export default async function PurchasesPage({
   return (
     <div className="prime-module-page prime-module-page--compras flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="Compras"
+        title={moduleName(current.company.niche, "/app/compras", "Compras").label}
         description="Pedido → recebimento → estoque → conta a pagar."
         actions={
           <Link href="/app/compras/nova" className={cn(buttonVariants())}>

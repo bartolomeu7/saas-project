@@ -13,7 +13,7 @@ import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 const initialState: ActionResult = {};
 
 /** Módulos ligados. `suggested` é o padrão do ramo salvo, para quem já usava o sistema. */
-export function CompanyModulesForm({ essential, enabled, suggested }: { essential: string[]; enabled: string[]; suggested: string[] }) {
+export function CompanyModulesForm({ essential, enabled, suggested, niche }: { essential: string[]; enabled: string[]; suggested: string[]; niche?: string | null }) {
   const [state, formAction] = useFormState(updateModulesSettingsAction, initialState);
   const keepInput = useKeepInputOnError(state);
   // Trocar a chave redesenha as caixas com a sugestão; nada é gravado até salvar.
@@ -21,7 +21,7 @@ export function CompanyModulesForm({ essential, enabled, suggested }: { essentia
 
   return (
     <form action={formAction} onReset={keepInput} className="grid gap-4">
-      <ModulePicker key={picked.key} essential={essential} enabled={picked.enabled} />
+      <ModulePicker key={picked.key} essential={essential} enabled={picked.enabled} niche={niche} />
       <FormMessage state={state} />
       <div className="flex flex-wrap gap-3">
         <SubmitButton state={state} pendingLabel="Salvando..." className="w-auto">

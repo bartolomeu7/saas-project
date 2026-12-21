@@ -16,6 +16,7 @@ import { CashMovementsTable } from "@/components/app/cash-movements-table";
 import { CashRegisterSummaryCards } from "@/components/app/cash-register-summary";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Caixa",
@@ -49,7 +50,7 @@ export default async function CashRegisterPage() {
 
     return (
       <div className="prime-module-page prime-module-page--caixa flex flex-col gap-6 px-4 py-6 sm:px-6">
-        <PageHeader title="Caixa" description="Controle de abertura, movimentações e fechamento do caixa." />
+        <PageHeader title={moduleName(current.company.niche, "/app/caixa", "Caixa").label} description="Controle de abertura, movimentações e fechamento do caixa." />
 
         <div className="flex items-center gap-3 rounded-xl border border-border bg-card/60 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground">
@@ -159,7 +160,7 @@ export default async function CashRegisterPage() {
 
   return (
     <div className="prime-module-page prime-module-page--caixa flex flex-col gap-6 px-4 py-6 sm:px-6">
-      <PageHeader title="Caixa" description="Controle de abertura, movimentações e fechamento do caixa." />
+      <PageHeader title={moduleName(current.company.niche, "/app/caixa", "Caixa").label} description="Controle de abertura, movimentações e fechamento do caixa." />
 
       <div className="flex flex-col gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">

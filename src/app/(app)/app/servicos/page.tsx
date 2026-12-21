@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { ServiceStatus } from "@/types/service";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Serviços",
@@ -89,7 +90,7 @@ export default async function ServicesPage({
   return (
     <div className="prime-module-page prime-module-page--servicos flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title={hints.servicesLabel}
+        title={moduleName(current.company.niche, "/app/servicos", hints.servicesLabel).label}
         description="Cadastre e organize os serviços da sua empresa."
         actions={
           <>

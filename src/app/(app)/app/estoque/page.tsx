@@ -15,6 +15,7 @@ import type { StockLevel } from "@/types/product";
 import { getStockLevel } from "@/types/product";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Estoque" };
 
@@ -49,7 +50,7 @@ export default async function StockPage({
   return (
     <div className="prime-module-page prime-module-page--estoque flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
-        title="Estoque"
+        title={moduleName(current.company.niche, "/app/estoque", "Estoque").label}
         description="Visão operacional do saldo, alertas e ajustes de produtos."
         actions={
           <Link href="/app/produtos" className={cn(buttonVariants({ variant: "outline" }))}>

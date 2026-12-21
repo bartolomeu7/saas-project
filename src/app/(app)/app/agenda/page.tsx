@@ -45,6 +45,7 @@ import { APPOINTMENT_STATUS_LABELS } from "@/types/appointment";
 import { cn } from "@/lib/utils";
 import { getCurrentOpenCashRegister } from "@/lib/cash-register/queries";
 import { getMessageTemplates } from "@/lib/messages/queries";
+import { moduleName } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -165,7 +166,7 @@ export default async function AgendaPage({
     <div className="prime-module-page prime-module-page--agenda flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         eyebrow="Operação"
-        title="Agenda"
+        title={moduleName(current.company.niche, "/app/agenda", "Agenda").label}
         description={<span className="first-letter:uppercase">{dateLabel(date)}</span>}
         className="xl:items-end"
         actions={

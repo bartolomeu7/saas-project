@@ -35,11 +35,13 @@ export function AppSidebar({
   userEmail,
   role,
   disabledModules,
+  niche,
 }: {
   userName?: string | null;
   userEmail?: string | null;
   role: CompanyRole;
   disabledModules?: string[];
+  niche?: string | null;
 }) {
   const pathname = usePathname();
   const unseenOrders = useUnseenOrders();
@@ -71,7 +73,7 @@ export function AppSidebar({
 
       <SidebarContent className="gap-0 py-2">
         <nav aria-label="Navegação principal" className="flex flex-col">
-        {visibleNavGroups(role, disabledModules).map((group, index) => (
+        {visibleNavGroups(role, disabledModules, niche).map((group, index) => (
           <SidebarGroup key={group.label ?? `group-${index}`} className="py-1.5">
             {group.label && (
               <SidebarGroupLabel className="h-7 text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/60">
@@ -113,7 +115,7 @@ export function AppSidebar({
                       <SidebarMenuButton
                         asChild
                         isActive={isActive}
-                        tooltip={item.label}
+                        tooltip={item.hint ? `${item.label} — ${item.hint}` : item.label}
                         className="prime-app-nav-item relative text-sidebar-foreground/75 data-[active=true]:bg-gradient-to-r data-[active=true]:from-primary/25 data-[active=true]:to-primary/5 data-[active=true]:font-medium data-[active=true]:text-primary-text data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:left-0 data-[active=true]:before:w-0.5 data-[active=true]:before:rounded-full data-[active=true]:before:bg-primary-text"
                       >
                         <Link

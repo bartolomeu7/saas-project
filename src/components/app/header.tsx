@@ -4,9 +4,9 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/app/command-menu";
-import { NAV_GROUPS } from "@/components/app/nav-items";
 import { NotificationButton } from "@/components/app/notification-button";
 import { buildAppBreadcrumbs } from "@/components/app/route-labels";
+import { namedNavGroups } from "@/components/app/visible-nav";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,9 +19,8 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { BUSINESS_TYPE_LABELS, type Company, type CompanyRole } from "@/types/company";
 
-const NAV_MODULES = NAV_GROUPS.flatMap((group) =>
-  group.items.filter((item) => item.enabled).map(({ label, href }) => ({ label, href })),
-);
+const navModules = (niche?: string | null) =>
+  namedNavGroups(niche).flatMap((group) => group.items.filter((item) => item.enabled).map(({ label, href }) => ({ label, href })));
 
 /**
  * Header da área da empresa: gatilho da sidebar, identidade da empresa, breadcrumb da rota atual (md+; mesmo padrão
@@ -29,7 +28,7 @@ const NAV_MODULES = NAV_GROUPS.flatMap((group) =>
  */
 export function Header({ company, role }: { company: Company; role: CompanyRole }) {
   const pathname = usePathname() ?? "/app";
-  const crumbs = buildAppBreadcrumbs(pathname, NAV_MODULES);
+  const crumbs = buildAppBreadcrumbs(pathname, navModules(company.niche));
 
   return (
     <header className="prime-app-header sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -86,7 +85,7 @@ export function Header({ company, role }: { company: Company; role: CompanyRole 
         </div>
 
         <div className="flex items-center gap-1.5">
-          <CommandMenu businessType={company.business_type} role={role} disabledModules={company.disabled_modules} />
+          <CommandMenu businessType={company.business_type} role={role} disabledModules={company.disabled_modules} niche={company.niche} />
           <NotificationButton />
         </div>
       </div>

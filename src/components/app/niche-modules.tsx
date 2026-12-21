@@ -11,7 +11,7 @@ const moduleId = (href: string) => href.replace("/app/", "");
 export function NicheModules({ profile, role, disabled }: { profile: NicheProfile; role: CompanyRole; disabled?: string[] }) {
   if (!profile.recommended_modules.length) return null;
   const items = sortByShortcuts(
-    visibleNavGroups(role, disabled)
+    visibleNavGroups(role, disabled, profile.slug)
       .flatMap((group) => group.items)
       .filter((item) => profile.shortcut_order.includes(moduleId(item.href))),
     (item) => moduleId(item.href),
@@ -38,6 +38,7 @@ export function NicheModules({ profile, role, disabled }: { profile: NicheProfil
               >
                 <Icon className={cn("h-5 w-5", recommended ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
                 <span className="text-sm font-medium">{item.label}</span>
+                {item.hint ? <span className="text-xs text-muted-foreground">{item.hint}</span> : null}
                 {recommended ? <Badge className="w-fit">Recomendado</Badge> : null}
               </Link>
             </li>

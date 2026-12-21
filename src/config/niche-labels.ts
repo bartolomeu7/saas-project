@@ -1,0 +1,95 @@
+/**
+ * Nomes dos módulos por ramo, em linguagem do dia a dia (ex.: "Orçamento de obra", "Funcionários e diárias"), com uma
+ * linha dizendo o que se faz ali. Só troca o texto: o endereço, as permissões e o que a tela faz continuam os mesmos.
+ * O ramo "generico" (e qualquer ramo desconhecido) mantém os nomes de sempre, sem dica.
+ * Chave = fim do endereço (/app/<id>); "dashboard" é o início. Ramo novo = uma entrada em NICHE_NAMES.
+ */
+export interface ModuleName {
+  label: string;
+  hint: string;
+}
+
+type Names = Record<string, Partial<ModuleName>>;
+
+/** Vale para todo ramo que não é o genérico; o ramo pode trocar qualquer um. */
+const COMMON: Record<string, ModuleName> = {
+  dashboard: { label: "Início", hint: "Como está o seu negócio hoje" },
+  clientes: { label: "Clientes", hint: "Quem compra de você" },
+  produtos: { label: "Produtos", hint: "O que você vende e o preço" },
+  servicos: { label: "Serviços", hint: "Os serviços que você faz e o preço" },
+  vendas: { label: "Vendas", hint: "Registre o que vendeu e receba" },
+  orcamentos: { label: "Orçamentos", hint: "Monte o orçamento, imprima ou mande para o cliente" },
+  pedidos: { label: "Pedidos online", hint: "Pedidos que chegam pelo seu catálogo na internet" },
+  fidelidade: { label: "Fidelidade", hint: "Pontos para o cliente voltar" },
+  rh: { label: "Funcionários", hint: "Quem trabalha com você, presença e pagamento" },
+  estoque: { label: "Estoque", hint: "O que você tem guardado e o que está acabando" },
+  compras: { label: "Compras", hint: "O que você pediu aos fornecedores" },
+  caixa: { label: "Caixa", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" },
+  fornecedores: { label: "Fornecedores", hint: "De quem você compra" },
+  agenda: { label: "Agenda", hint: "Horários marcados com os clientes" },
+  chat: { label: "Assistente de agenda", hint: "Marque horários conversando" },
+  financeiro: { label: "Financeiro", hint: "Contas a pagar, a receber e despesas" },
+  relatorios: { label: "Relatórios", hint: "Quanto entrou, quanto saiu e quanto sobrou" },
+  equipe: { label: "Quem usa o sistema", hint: "Pessoas com login e os profissionais da agenda" },
+  assinatura: { label: "Meu plano", hint: "Seu plano e os pagamentos do sistema" },
+  configuracoes: { label: "Configurações", hint: "Dados da empresa e do sistema" },
+};
+
+const CAIXA_DIA: ModuleName = { label: "Caixa e fechamento do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" };
+
+const FOOD: Names = {
+  produtos: { label: "Cardápio", hint: "O que você vende e o preço de cada item" },
+  caixa: CAIXA_DIA,
+};
+
+const CAR: Names = {
+  clientes: { label: "Clientes e carros", hint: "Quem leva o carro e a placa de cada um" },
+  servicos: { label: "Serviços e preços", hint: "Lavagens, polimentos e o preço de cada um" },
+  vendas: { label: "Atendimentos", hint: "Carro atendido e quanto você recebeu" },
+  rh: { label: "Funcionários e comissão", hint: "Quem lava, presença e quanto cada um ganhou" },
+  caixa: { label: "Caixa do dia", hint: "Dinheiro que entrou e saiu hoje" },
+};
+
+const NICHE_NAMES: Record<string, Names> = {
+  construcao_civil: {
+    dashboard: { hint: "Como estão as suas obras hoje" },
+    clientes: { hint: "Quem contratou você" },
+    orcamentos: { label: "Orçamento de obra", hint: "Faça o orçamento da obra, imprima ou mande para o cliente" },
+    servicos: { label: "Meus serviços", hint: "Seus preços por m², por diária ou serviço fechado" },
+    produtos: { label: "Materiais", hint: "Cimento, areia, tijolo e o preço de cada um" },
+    estoque: { label: "Estoque de material", hint: "O que tem guardado e o que está acabando" },
+    compras: { label: "Compra de material", hint: "O que você pediu na loja de material" },
+    fornecedores: { label: "Lojas de material", hint: "De quem você compra material" },
+    rh: { label: "Funcionários e diárias", hint: "Quem trabalha com você e quanto pagar" },
+    vendas: { label: "Cobranças", hint: "Serviço feito e quanto você já recebeu" },
+    caixa: { label: "Caixa do dia", hint: "Dinheiro que entrou e saiu hoje" },
+    financeiro: { label: "Dinheiro", hint: "O que falta pagar e o que falta receber" },
+    relatorios: { label: "Resultados", hint: "Quanto você ganhou e quanto gastou" },
+    configuracoes: { label: "Ajustes", hint: "Dados da empresa e do sistema" },
+  },
+  lanchonete: FOOD,
+  acai: FOOD,
+  padaria: {
+    ...FOOD,
+    produtos: { label: "Produtos do balcão", hint: "Pães, bolos e o preço de cada um" },
+    estoque: { label: "Insumos e estoque", hint: "Farinha, recheios e o que está acabando" },
+    orcamentos: { label: "Encomendas", hint: "Bolo e salgado sob encomenda: faça o orçamento e mande para o cliente" },
+  },
+  mercadinho: { caixa: CAIXA_DIA },
+  lava_rapido: { ...CAR, agenda: { label: "Agenda de lavagens", hint: "Horários marcados dos carros" } },
+  estetica_automotiva: { ...CAR, agenda: { label: "Agenda de serviços", hint: "Horários marcados dos carros" } },
+  loja_roupas: {},
+  estetica: {
+    servicos: { label: "Serviços e preços", hint: "Os atendimentos que você faz e o preço de cada um" },
+    rh: { label: "Funcionários e comissão", hint: "Quem atende, presença e quanto cada um ganhou" },
+  },
+};
+
+/** Nome e dica do módulo no ramo; `fallback` é o nome de sempre do menu. Ramo genérico/desconhecido: só o `fallback`. */
+export function moduleName(niche: string | null | undefined, href: string, fallback: string): { label: string; hint?: string } {
+  const names = niche ? NICHE_NAMES[niche] : undefined;
+  if (!names) return { label: fallback };
+  const id = href === "/app" ? "dashboard" : (href.replace(/^\/app\//, "").split("/")[0] ?? "");
+  const common = COMMON[id];
+  return { label: names[id]?.label ?? common?.label ?? fallback, hint: names[id]?.hint ?? common?.hint };
+}

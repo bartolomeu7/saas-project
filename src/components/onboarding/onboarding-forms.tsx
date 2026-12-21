@@ -106,13 +106,13 @@ export function NicheForm({ current }: { current: string | null }) {
   );
 }
 
-export function ModulesForm({ essential, enabled }: { essential: string[]; enabled: string[] }) {
+export function ModulesForm({ essential, enabled, niche }: { essential: string[]; enabled: string[]; niche?: string }) {
   const [state, formAction] = useFormState(finishOnboardingAction, initialState);
   const keepInput = useKeepInputOnError(state);
 
   return (
     <form action={formAction} onReset={keepInput} className="grid gap-4">
-      <ModulePicker essential={essential} enabled={enabled} />
+      <ModulePicker essential={essential} enabled={enabled} niche={niche} />
       <FormMessage state={state} />
       <SubmitButton state={state} pendingLabel="Salvando...">Finalizar e entrar</SubmitButton>
       <Link href="/onboarding/ramo" className="text-center text-sm text-muted-foreground underline-offset-4 hover:underline">

@@ -22,7 +22,7 @@ import type { BusinessType, CompanyRole } from "@/types/company";
  * cadastros mais usados. Só usa rotas que já existem: itens de menu
  * desabilitados ("Em breve") não aparecem.
  */
-export function CommandMenu({ businessType, role, disabledModules = [] }: { businessType: BusinessType; role: CompanyRole; disabledModules?: string[] }) {
+export function CommandMenu({ businessType, role, disabledModules = [], niche }: { businessType: BusinessType; role: CompanyRole; disabledModules?: string[]; niche?: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const saleLabel = getSaleSegmentHints(businessType).newSaleLabel;
@@ -100,7 +100,7 @@ export function CommandMenu({ businessType, role, disabledModules = [] }: { busi
             })}
           </CommandGroup>
           <CommandSeparator />
-          {visibleNavGroups(role, disabledModules).map((group, index) => {
+          {visibleNavGroups(role, disabledModules, niche).map((group, index) => {
             const items = group.items.filter((item) => item.enabled);
             if (items.length === 0) return null;
             return (
