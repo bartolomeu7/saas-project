@@ -55,8 +55,8 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
     }
-    // o ramo da vez (fase 2: padaria) sai da foto; os de carro, da fase 1, ficam nela
-    assert.ok(!("padaria" in frozen) && "lava_rapido" in frozen && "estetica_automotiva" in frozen);
+    // o ramo da vez (fase 3: lanchonete e açaí) sai da foto; carro (fase 1) e padaria (fase 2) ficam nela
+    assert.ok(!("lanchonete" in frozen) && !("acai" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria"].every((slug) => slug in frozen));
   });
 
   it("cada ramo de carro tem a sua lista, com a especialidade dele", () => {
@@ -72,7 +72,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
   it("as palavras das telas seguem o ramo; sem texto do ramo, vale o tipo de empresa de sempre", () => {
     assert.equal(nicheTexts("lava_rapido").newSaleLabel, "Novo atendimento");
     assert.deepEqual(nicheTexts("estetica_automotiva").suggestedServiceCategories, ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"]);
-    for (const slug of ["generico", "lanchonete", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
+    for (const slug of ["generico", "mercadinho", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
     const sale = read("src/config/sale-segments.ts");
     assert.match(sale, /nicheTexts\(niche\)\.newSaleLabel \?\? base\.newSaleLabel/);
     assert.match(read("src/config/service-segments.ts"), /nicheTexts\(niche\)\.suggestedServiceCategories \?\? base\.suggestedCategories/);
@@ -101,8 +101,6 @@ describe("fase 2: padaria", () => {
     assert.equal(name("/app/caixa", "Caixa"), "Caixa e fechamento do dia");
     assert.equal(name("/app/compras", "Compras"), "Compra de insumos");
     assert.equal(name("/app/vendas", "Vendas"), "Vendas do balcão");
-    assert.equal(moduleName("lanchonete", "/app/compras", "Compras").label, "Compras");
-    assert.equal(moduleName("acai", "/app/vendas", "Vendas").label, "Vendas");
     assert.equal(name("/app/pedidos", "Pedidos online"), "Pedidos online");
   });
 
@@ -117,3 +115,29 @@ describe("fase 2: padaria", () => {
     assert.match(read("src/components/app/quick-actions.tsx"), /nicheTexts\(niche\)\.newQuoteLabel \?\? "Novo orçamento"/);
   });
 });
+
+describe("fase 3: lanchonete, pizzaria e açaí", () => {
+  const name = (niche, href, fallback) => moduleName(niche, href, fallback).label;
+
+  it("cada um tem a sua lista, e a lista comum de comida deixou de existir", () => {
+    for (const niche of ["lanchonete", "acai"]) {
+      assert.equal(name(niche, "/app/produtos", "Produtos"), "Cardápio", niche);
+      assert.equal(name(niche, "/app/vendas", "Vendas"), "Pedidos do balcão", niche);
+      assert.equal(name(niche, "/app/estoque", "Estoque"), "Insumos e estoque", niche);
+      assert.equal(name(niche, "/app/compras", "Compras"), "Compra de insumos", niche);
+      assert.equal(name(niche, "/app/caixa", "Caixa"), "Caixa e fechamento do dia", niche);
+      assert.equal(name(niche, "/app/pedidos", "Pedidos online"), "Pedidos online", niche);
+    }
+    assert.notEqual(moduleName("lanchonete", "/app/produtos", "Produtos").hint, moduleName("acai", "/app/produtos", "Produtos").hint);
+    assert.ok(!readFileSync(new URL("../../src/config/niche-labels.ts", import.meta.url), "utf8").includes("FOOD"));
+    assert.equal(name("padaria", "/app/vendas", "Vendas"), "Vendas do balcão");
+  });
+
+  it("as palavras das telas viram pedido e as categorias seguem o ramo", () => {
+    assert.equal(nicheTexts("lanchonete").newSaleLabel, "Novo pedido");
+    assert.equal(nicheTexts("acai").salesEmptyTitle, "Você ainda não possui pedidos.");
+    assert.deepEqual(nicheTexts("lanchonete").suggestedProductCategories, ["Lanches", "Pizzas", "Porções", "Bebidas", "Sobremesas"]);
+    assert.deepEqual(nicheTexts("acai").suggestedProductCategories, ["Açaí", "Sorvetes", "Coberturas", "Bebidas"]);
+  });
+});
+
