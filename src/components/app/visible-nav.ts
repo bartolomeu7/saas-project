@@ -19,6 +19,9 @@ export function visibleNavGroups(role: CompanyRole | null | undefined, disabled:
 export function namedNavGroups(niche?: string | null): NavGroup[] {
   return NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.map((item) => ({ ...item, ...moduleName(niche, item.href, item.label) })),
+    items: group.items.map((item) => {
+      const named = moduleName(niche, item.href, item.label);
+      return { ...item, ...named, alias: named.label === item.label ? undefined : item.label };
+    }),
   }));
 }

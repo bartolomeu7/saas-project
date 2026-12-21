@@ -25,7 +25,7 @@ import type { BusinessType, CompanyRole } from "@/types/company";
 export function CommandMenu({ businessType, role, disabledModules = [], niche }: { businessType: BusinessType; role: CompanyRole; disabledModules?: string[]; niche?: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const saleLabel = getSaleSegmentHints(businessType).newSaleLabel;
+  const saleLabel = getSaleSegmentHints(businessType, niche).newSaleLabel;
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -110,7 +110,7 @@ export function CommandMenu({ businessType, role, disabledModules = [], niche }:
                   return (
                     <CommandItem
                       key={item.href}
-                      value={`ir para ${item.label}`}
+                      value={`ir para ${item.label} ${item.alias ?? ""}`}
                       onSelect={() => go(item.href)}
                     >
                       <Icon className="mr-2 size-4" strokeWidth={1.75} />

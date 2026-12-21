@@ -28,6 +28,8 @@ export interface NavItem {
   enabled: boolean;
   /** O que se faz na tela, no ramo da empresa (ver niche-labels.ts). */
   hint?: string;
+  /** Nome de sempre, quando o ramo usa outro: a busca também acha por ele. */
+  alias?: string;
   /** Módulo opcional do qual a tela depende: desligado ele, o item também some do menu. */
   requires?: string;
 }

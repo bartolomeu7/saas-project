@@ -6,6 +6,7 @@
  * genérico do app inteiro. Só cobre os segmentos onde serviços são
  * parte central do negócio — os demais usam DEFAULT_HINTS.
  */
+import { nicheTexts } from "@/config/niche-labels";
 import type { BusinessType } from "@/types/company";
 
 export interface ServiceSegmentHints {
@@ -43,6 +44,8 @@ const SERVICE_SEGMENT_HINTS: Partial<Record<BusinessType, ServiceSegmentHints>> 
   },
 };
 
-export function getServiceSegmentHints(businessType: BusinessType): ServiceSegmentHints {
-  return SERVICE_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
+/** O ramo da empresa, quando tem categorias próprias, vale mais que o tipo de empresa. */
+export function getServiceSegmentHints(businessType: BusinessType, niche?: string | null): ServiceSegmentHints {
+  const base = SERVICE_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
+  return { ...base, suggestedCategories: nicheTexts(niche).suggestedServiceCategories ?? base.suggestedCategories };
 }
