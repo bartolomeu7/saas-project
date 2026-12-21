@@ -84,7 +84,7 @@
   },
   "texts": {}
  },
- "lanchonete": {
+ "padaria": {
   "names": {
    "/app": {
     "label": "Início",
@@ -95,20 +95,20 @@
     "hint": "Quem compra de você"
    },
    "/app/produtos": {
-    "label": "Cardápio",
-    "hint": "O que você vende e o preço de cada item"
+    "label": "Produtos do balcão",
+    "hint": "Pães, bolos, salgados e o preço de cada um"
    },
    "/app/servicos": {
     "label": "Serviços",
     "hint": "Os serviços que você faz e o preço"
    },
    "/app/vendas": {
-    "label": "Vendas",
-    "hint": "Registre o que vendeu e receba"
+    "label": "Vendas do balcão",
+    "hint": "Venda rápida no balcão, à vista ou fiado"
    },
    "/app/orcamentos": {
-    "label": "Orçamentos",
-    "hint": "Monte o orçamento, imprima ou mande para o cliente"
+    "label": "Encomendas",
+    "hint": "Bolo e salgado sob encomenda: faça o orçamento e mande para o cliente"
    },
    "/app/pedidos": {
     "label": "Pedidos online",
@@ -123,12 +123,12 @@
     "hint": "Quem trabalha com você, presença e pagamento"
    },
    "/app/estoque": {
-    "label": "Estoque",
-    "hint": "O que você tem guardado e o que está acabando"
+    "label": "Insumos e estoque",
+    "hint": "Farinha, recheios e o que está acabando"
    },
    "/app/compras": {
-    "label": "Compras",
-    "hint": "O que você pediu aos fornecedores"
+    "label": "Compra de insumos",
+    "hint": "O que você pediu ao fornecedor e entra no estoque"
    },
    "/app/caixa": {
     "label": "Caixa e fechamento do dia",
@@ -167,92 +167,18 @@
     "hint": "Dados da empresa e do sistema"
    }
   },
-  "texts": {}
- },
- "acai": {
-  "names": {
-   "/app": {
-    "label": "Início",
-    "hint": "Como está o seu negócio hoje"
-   },
-   "/app/clientes": {
-    "label": "Clientes",
-    "hint": "Quem compra de você"
-   },
-   "/app/produtos": {
-    "label": "Cardápio",
-    "hint": "O que você vende e o preço de cada item"
-   },
-   "/app/servicos": {
-    "label": "Serviços",
-    "hint": "Os serviços que você faz e o preço"
-   },
-   "/app/vendas": {
-    "label": "Vendas",
-    "hint": "Registre o que vendeu e receba"
-   },
-   "/app/orcamentos": {
-    "label": "Orçamentos",
-    "hint": "Monte o orçamento, imprima ou mande para o cliente"
-   },
-   "/app/pedidos": {
-    "label": "Pedidos online",
-    "hint": "Pedidos que chegam pelo seu catálogo na internet"
-   },
-   "/app/fidelidade": {
-    "label": "Fidelidade",
-    "hint": "Pontos para o cliente voltar"
-   },
-   "/app/rh": {
-    "label": "Funcionários",
-    "hint": "Quem trabalha com você, presença e pagamento"
-   },
-   "/app/estoque": {
-    "label": "Estoque",
-    "hint": "O que você tem guardado e o que está acabando"
-   },
-   "/app/compras": {
-    "label": "Compras",
-    "hint": "O que você pediu aos fornecedores"
-   },
-   "/app/caixa": {
-    "label": "Caixa e fechamento do dia",
-    "hint": "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa"
-   },
-   "/app/fornecedores": {
-    "label": "Fornecedores",
-    "hint": "De quem você compra"
-   },
-   "/app/agenda": {
-    "label": "Agenda",
-    "hint": "Horários marcados com os clientes"
-   },
-   "/app/chat": {
-    "label": "Assistente de agenda",
-    "hint": "Marque horários conversando"
-   },
-   "/app/financeiro": {
-    "label": "Financeiro",
-    "hint": "Contas a pagar, a receber e despesas"
-   },
-   "/app/relatorios": {
-    "label": "Relatórios",
-    "hint": "Quanto entrou, quanto saiu e quanto sobrou"
-   },
-   "/app/equipe": {
-    "label": "Quem usa o sistema",
-    "hint": "Pessoas com login e os profissionais da agenda"
-   },
-   "/app/assinatura": {
-    "label": "Meu plano",
-    "hint": "Seu plano e os pagamentos do sistema"
-   },
-   "/app/configuracoes": {
-    "label": "Configurações",
-    "hint": "Dados da empresa e do sistema"
-   }
-  },
-  "texts": {}
+  "texts": {
+   "newQuoteLabel": "Nova encomenda",
+   "quotesDescription": "Monte a encomenda, baixe o PDF e acompanhe se o cliente aprovou.",
+   "quotesEmptyTitle": "Nenhuma encomenda ainda.",
+   "quotesEmptyDescription": "Crie a primeira: escolha o cliente, adicione os itens e baixe o PDF para enviar.",
+   "suggestedProductCategories": [
+    "Pães",
+    "Bolos",
+    "Salgados",
+    "Bebidas"
+   ]
+  }
  },
  "mercadinho": {
   "names": {

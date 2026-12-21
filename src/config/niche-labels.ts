@@ -47,8 +47,20 @@ const PADARIA: Names = {
 
 const CAIXA_DIA: ModuleName = { label: "Caixa e fechamento do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" };
 
-const FOOD: Names = {
-  produtos: { label: "Cardápio", hint: "O que você vende e o preço de cada item" },
+// Lanchonete/pizzaria e açaí têm listas próprias, cada uma muda sem arrastar a outra.
+const LANCHONETE: Names = {
+  produtos: { label: "Cardápio", hint: "Lanches, pizzas, porções e o preço de cada item" },
+  vendas: { label: "Pedidos do balcão", hint: "Pedido feito no balcão, à vista ou fiado" },
+  estoque: { label: "Insumos e estoque", hint: "Pão, carne, queijo e o que está acabando" },
+  compras: { label: "Compra de insumos", hint: "O que você pediu ao fornecedor e entra no estoque" },
+  caixa: CAIXA_DIA,
+};
+
+const ACAI: Names = {
+  produtos: { label: "Cardápio", hint: "Açaí, coberturas e o preço de cada item" },
+  vendas: { label: "Pedidos do balcão", hint: "Pedido feito no balcão, à vista ou fiado" },
+  estoque: { label: "Insumos e estoque", hint: "Açaí, frutas, coberturas e o que está acabando" },
+  compras: { label: "Compra de insumos", hint: "O que você pediu ao fornecedor e entra no estoque" },
   caixa: CAIXA_DIA,
 };
 
@@ -95,7 +107,16 @@ const CAR_TEXTS = {
   salesEmptyDescription: "Registre seu primeiro atendimento para começar a acompanhar o desempenho da empresa.",
 };
 
+const PEDIDO_TEXTS = {
+  newSaleLabel: "Novo pedido",
+  salesDescription: "Acompanhe e registre os pedidos do balcão da sua empresa.",
+  salesEmptyTitle: "Você ainda não possui pedidos.",
+  salesEmptyDescription: "Registre seu primeiro pedido para começar a acompanhar o desempenho da empresa.",
+};
+
 const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
+  lanchonete: { ...PEDIDO_TEXTS, suggestedProductCategories: ["Lanches", "Pizzas", "Porções", "Bebidas", "Sobremesas"] },
+  acai: { ...PEDIDO_TEXTS, suggestedProductCategories: ["Açaí", "Sorvetes", "Coberturas", "Bebidas"] },
   padaria: {
     newQuoteLabel: "Nova encomenda",
     quotesDescription: "Monte a encomenda, baixe o PDF e acompanhe se o cliente aprovou.",
@@ -128,8 +149,8 @@ const NICHE_NAMES: Record<string, Names> = {
     relatorios: { label: "Resultados", hint: "Quanto você ganhou e quanto gastou" },
     configuracoes: { label: "Ajustes", hint: "Dados da empresa e do sistema" },
   },
-  lanchonete: FOOD,
-  acai: FOOD,
+  lanchonete: LANCHONETE,
+  acai: ACAI,
   padaria: PADARIA,
   mercadinho: { caixa: CAIXA_DIA },
   lava_rapido: LAVA_RAPIDO,
