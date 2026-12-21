@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function NewCategoryPage() {
   const current = (await getCurrentCompany())!;
-  const hints = getProductSegmentHints(current.company.business_type);
+  const hints = getProductSegmentHints(current.company.business_type, current.company.niche);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">

@@ -13,7 +13,7 @@ import { getQuoteStats, listQuotes, QUOTE_LIST_LIMIT } from "@/lib/quotes/querie
 import { QUOTE_STATUS_LABELS, type QuoteDisplayStatus } from "@/lib/quotes/rules";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { moduleName } from "@/config/niche-labels";
+import { moduleName, nicheTexts } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Orçamentos" };
 
@@ -28,15 +28,16 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
   const search = (searchParams?.q ?? "").slice(0, 80).trim();
   const [stats, { rows, total }] = await Promise.all([getQuoteStats(current.company.id), listQuotes(current.company.id, { search, status })]);
   const filtering = Boolean(search || status);
+  const texts = nicheTexts(current.company.niche);
 
   return (
     <div className="prime-module-page prime-module-page--orcamentos flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         title={moduleName(current.company.niche, "/app/orcamentos", "Orçamentos").label}
-        description="Monte a proposta, baixe o PDF e acompanhe se o cliente aprovou."
+        description={texts.quotesDescription ?? "Monte a proposta, baixe o PDF e acompanhe se o cliente aprovou."}
         actions={
           <Link href="/app/orcamentos/novo" className={cn(buttonVariants())}>
-            + Novo orçamento
+            + {texts.newQuoteLabel ?? "Novo orçamento"}
           </Link>
         }
       />
@@ -50,9 +51,9 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
 
       {stats.total === 0 && !filtering ? (
         <EmptyState
-          title="Nenhum orçamento ainda."
-          description="Crie o primeiro: escolha o cliente, adicione os itens e baixe o PDF para enviar."
-          actionLabel="Novo orçamento"
+          title={texts.quotesEmptyTitle ?? "Nenhum orçamento ainda."}
+          description={texts.quotesEmptyDescription ?? "Crie o primeiro: escolha o cliente, adicione os itens e baixe o PDF para enviar."}
+          actionLabel={texts.newQuoteLabel ?? "Novo orçamento"}
           actionHref="/app/orcamentos/novo"
           icon={FileSignature}
         />

@@ -35,6 +35,16 @@ const COMMON: Record<string, ModuleName> = {
   configuracoes: { label: "Configurações", hint: "Dados da empresa e do sistema" },
 };
 
+// Lista própria da padaria (não dividida com lanchonete e açaí), para ela mudar sem arrastar os outros.
+const PADARIA: Names = {
+  produtos: { label: "Produtos do balcão", hint: "Pães, bolos, salgados e o preço de cada um" },
+  estoque: { label: "Insumos e estoque", hint: "Farinha, recheios e o que está acabando" },
+  orcamentos: { label: "Encomendas", hint: "Bolo e salgado sob encomenda: faça o orçamento e mande para o cliente" },
+  caixa: { label: "Caixa e fechamento do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" },
+  compras: { label: "Compra de insumos", hint: "O que você pediu ao fornecedor e entra no estoque" },
+  vendas: { label: "Vendas do balcão", hint: "Venda rápida no balcão, à vista ou fiado" },
+};
+
 const CAIXA_DIA: ModuleName = { label: "Caixa e fechamento do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" };
 
 const FOOD: Names = {
@@ -71,6 +81,11 @@ export interface NicheTexts {
   salesEmptyTitle: string;
   salesEmptyDescription: string;
   suggestedServiceCategories: string[];
+  newQuoteLabel: string;
+  quotesDescription: string;
+  quotesEmptyTitle: string;
+  quotesEmptyDescription: string;
+  suggestedProductCategories: string[];
 }
 
 const CAR_TEXTS = {
@@ -81,6 +96,13 @@ const CAR_TEXTS = {
 };
 
 const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
+  padaria: {
+    newQuoteLabel: "Nova encomenda",
+    quotesDescription: "Monte a encomenda, baixe o PDF e acompanhe se o cliente aprovou.",
+    quotesEmptyTitle: "Nenhuma encomenda ainda.",
+    quotesEmptyDescription: "Crie a primeira: escolha o cliente, adicione os itens e baixe o PDF para enviar.",
+    suggestedProductCategories: ["Pães", "Bolos", "Salgados", "Bebidas"],
+  },
   lava_rapido: { ...CAR_TEXTS, suggestedServiceCategories: ["Lavagem", "Enceramento", "Higienização interna", "Polimento"] },
   estetica_automotiva: { ...CAR_TEXTS, suggestedServiceCategories: ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"] },
 };
@@ -108,12 +130,7 @@ const NICHE_NAMES: Record<string, Names> = {
   },
   lanchonete: FOOD,
   acai: FOOD,
-  padaria: {
-    ...FOOD,
-    produtos: { label: "Produtos do balcão", hint: "Pães, bolos e o preço de cada um" },
-    estoque: { label: "Insumos e estoque", hint: "Farinha, recheios e o que está acabando" },
-    orcamentos: { label: "Encomendas", hint: "Bolo e salgado sob encomenda: faça o orçamento e mande para o cliente" },
-  },
+  padaria: PADARIA,
   mercadinho: { caixa: CAIXA_DIA },
   lava_rapido: LAVA_RAPIDO,
   estetica_automotiva: ESTETICA_AUTOMOTIVA,

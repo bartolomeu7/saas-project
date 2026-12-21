@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { QuoteForm } from "@/components/app/quote-form";
+import { nicheTexts } from "@/config/niche-labels";
 import { getCurrentCompany, getQuoteDefaults } from "@/lib/companies/queries";
 import { createQuoteAction } from "@/lib/quotes/actions";
 import { loadQuoteFormOptions } from "@/lib/quotes/form-data";
@@ -20,7 +21,7 @@ export default async function NewQuotePage() {
         ← Voltar para Orçamentos
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Novo orçamento</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{nicheTexts(current.company.niche).newQuoteLabel ?? "Novo orçamento"}</h1>
         <p className="text-sm text-muted-foreground">Ele nasce como rascunho: você revisa, baixa o PDF e só depois marca como enviado.</p>
       </div>
       <QuoteForm

@@ -7,6 +7,7 @@
  * escopado só ao módulo de Produtos, suficiente para adaptar campos em
  * destaque, terminologia e categorias sugeridas por segmento.
  */
+import { nicheTexts } from "@/config/niche-labels";
 import type { BusinessType } from "@/types/company";
 
 export interface ProductSegmentHints {
@@ -78,6 +79,8 @@ const PRODUCT_SEGMENT_HINTS: Partial<Record<BusinessType, ProductSegmentHints>> 
   },
 };
 
-export function getProductSegmentHints(businessType: BusinessType): ProductSegmentHints {
-  return PRODUCT_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
+/** O ramo da empresa, quando tem categorias próprias, vale mais que o tipo de empresa. */
+export function getProductSegmentHints(businessType: BusinessType, niche?: string | null): ProductSegmentHints {
+  const base = PRODUCT_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
+  return { ...base, suggestedCategories: nicheTexts(niche).suggestedProductCategories ?? base.suggestedCategories };
 }
