@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { UserPlus, Package, ShoppingCart, Wrench, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSaleSegmentHints } from "@/config/sale-segments";
+import { nicheTexts } from "@/config/niche-labels";
 import { sortByShortcuts } from "@/config/niches";
 import type { BusinessType } from "@/types/company";
 
@@ -25,7 +26,7 @@ function buildActions(businessType: BusinessType, niche?: string | null): QuickA
     { label: "Novo produto", href: "/app/produtos/novo", icon: Package, enabled: true },
     { label: saleLabel, href: "/app/vendas/nova", icon: ShoppingCart, enabled: true },
     { label: "Novo serviço", href: "/app/servicos/novo", icon: Wrench, enabled: true },
-    { label: "Novo orçamento", href: "/app/orcamentos/novo", icon: FileText, enabled: true },
+    { label: nicheTexts(niche).newQuoteLabel ?? "Novo orçamento", href: "/app/orcamentos/novo", icon: FileText, enabled: true },
   ];
 }
 

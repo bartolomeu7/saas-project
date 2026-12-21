@@ -50,12 +50,13 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
   const read = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
   const frozen = JSON.parse(read("tests/unit/fixtures/niche-labels-other-niches.json"));
 
-  it("os outros ramos continuam com os mesmos nomes e dicas de antes (foto congelada)", () => {
+  it("os outros ramos continuam com os mesmos nomes, dicas e textos de antes (foto congelada)", () => {
     for (const [slug, expected] of Object.entries(frozen)) {
-      for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected[item.href], `${slug} ${item.href}`);
-      assert.deepEqual(nicheTexts(slug), {}, `${slug} não tem texto próprio de tela`);
+      for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
+      assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
     }
-    assert.ok(!("lava_rapido" in frozen) && !("estetica_automotiva" in frozen));
+    // o ramo da vez (fase 2: padaria) sai da foto; os de carro, da fase 1, ficam nela
+    assert.ok(!("padaria" in frozen) && "lava_rapido" in frozen && "estetica_automotiva" in frozen);
   });
 
   it("cada ramo de carro tem a sua lista, com a especialidade dele", () => {
@@ -71,7 +72,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
   it("as palavras das telas seguem o ramo; sem texto do ramo, vale o tipo de empresa de sempre", () => {
     assert.equal(nicheTexts("lava_rapido").newSaleLabel, "Novo atendimento");
     assert.deepEqual(nicheTexts("estetica_automotiva").suggestedServiceCategories, ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"]);
-    for (const slug of ["generico", "padaria", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
+    for (const slug of ["generico", "lanchonete", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
     const sale = read("src/config/sale-segments.ts");
     assert.match(sale, /nicheTexts\(niche\)\.newSaleLabel \?\? base\.newSaleLabel/);
     assert.match(read("src/config/service-segments.ts"), /nicheTexts\(niche\)\.suggestedServiceCategories \?\? base\.suggestedCategories/);
@@ -86,5 +87,33 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
     assert.match(read("src/app/(app)/app/vendas/page.tsx"), /getSaleSegmentHints\(current\.company\.business_type, current\.company\.niche\)/);
     assert.match(read("src/app/(app)/app/page.tsx"), /getSaleSegmentHints\(company\.business_type, company\.niche\)/);
     assert.match(read("src/app/(app)/app/page.tsx"), /<QuickActions businessType=\{company\.business_type\} niche=\{company\.niche\}/);
+  });
+});
+
+describe("fase 2: padaria", () => {
+  const read = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
+  const name = (href, fallback) => moduleName("padaria", href, fallback).label;
+
+  it("a padaria tem lista própria, sem dividir com lanchonete e açaí", () => {
+    assert.equal(name("/app/produtos", "Produtos"), "Produtos do balcão");
+    assert.equal(name("/app/estoque", "Estoque"), "Insumos e estoque");
+    assert.equal(name("/app/orcamentos", "Orçamentos"), "Encomendas");
+    assert.equal(name("/app/caixa", "Caixa"), "Caixa e fechamento do dia");
+    assert.equal(name("/app/compras", "Compras"), "Compra de insumos");
+    assert.equal(name("/app/vendas", "Vendas"), "Vendas do balcão");
+    assert.equal(moduleName("lanchonete", "/app/compras", "Compras").label, "Compras");
+    assert.equal(moduleName("acai", "/app/vendas", "Vendas").label, "Vendas");
+    assert.equal(name("/app/pedidos", "Pedidos online"), "Pedidos online");
+  });
+
+  it("as palavras das telas viram encomenda e as categorias seguem o ramo", () => {
+    const texts = nicheTexts("padaria");
+    assert.equal(texts.newQuoteLabel, "Nova encomenda");
+    assert.deepEqual(texts.suggestedProductCategories, ["Pães", "Bolos", "Salgados", "Bebidas"]);
+    assert.match(read("src/config/product-segments.ts"), /nicheTexts\(niche\)\.suggestedProductCategories \?\? base\.suggestedCategories/);
+    assert.match(read("src/app/(app)/app/produtos/categorias/nova/page.tsx"), /getProductSegmentHints\(current\.company\.business_type, current\.company\.niche\)/);
+    assert.match(read("src/app/(app)/app/orcamentos/page.tsx"), /texts\.newQuoteLabel \?\? "Novo orçamento"/);
+    assert.match(read("src/app/(app)/app/orcamentos/novo/page.tsx"), /nicheTexts\(current\.company\.niche\)\.newQuoteLabel/);
+    assert.match(read("src/components/app/quick-actions.tsx"), /nicheTexts\(niche\)\.newQuoteLabel \?\? "Novo orçamento"/);
   });
 });
