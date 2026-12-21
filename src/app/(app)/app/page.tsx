@@ -116,7 +116,7 @@ export default async function DashboardPage() {
       canSeeGoal ? getCurrentRevenueGoal(company.id).catch(() => null) : Promise.resolve(null),
     ]);
 
-  const saleHints = getSaleSegmentHints(company.business_type);
+  const saleHints = getSaleSegmentHints(company.business_type, company.niche);
   const niche = getNicheProfile(company.niche);
   const off = new Set(company.disabled_modules ?? []);
   const hasProducts = !off.has("produtos");
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
         </div>
         {/* Atalhos no topo (antes ficavam num painel solto no meio da página). */}
         <div className="prime-dashboard-actions" aria-label="Atalhos">
-          <QuickActions businessType={company.business_type} order={niche.shortcut_order} disabled={company.disabled_modules} />
+          <QuickActions businessType={company.business_type} niche={company.niche} order={niche.shortcut_order} disabled={company.disabled_modules} />
         </div>
       </section>
 

@@ -6,6 +6,7 @@
  * do botão principal e qual busca (produto/serviço) fica em destaque na
  * tela de nova venda. No banco continua sendo sempre "sale".
  */
+import { nicheTexts } from "@/config/niche-labels";
 import type { BusinessType } from "@/types/company";
 
 export interface SaleSegmentHints {
@@ -32,6 +33,8 @@ const SALE_SEGMENT_HINTS: Partial<Record<BusinessType, SaleSegmentHints>> = {
   service_provider: { newSaleLabel: "Novo atendimento", priority: "services" },
 };
 
-export function getSaleSegmentHints(businessType: BusinessType): SaleSegmentHints {
-  return SALE_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
+/** O ramo da empresa, quando tem texto próprio, vale mais que o tipo de empresa. */
+export function getSaleSegmentHints(businessType: BusinessType, niche?: string | null): SaleSegmentHints {
+  const base = SALE_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
+  return { ...base, newSaleLabel: nicheTexts(niche).newSaleLabel ?? base.newSaleLabel };
 }

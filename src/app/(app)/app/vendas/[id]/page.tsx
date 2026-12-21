@@ -47,7 +47,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
     notFound();
   }
 
-  const hints = getSaleSegmentHints(current.company.business_type);
+  const hints = getSaleSegmentHints(current.company.business_type, current.company.niche);
   const auditLogs = await listAuditLogsForEntity(current.company.id, "sale", sale.id);
 
   const isDraft = sale.status === "draft";

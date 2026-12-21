@@ -17,7 +17,7 @@ import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { SaleStatus, SalePaymentStatus } from "@/types/sale";
 import type { SalePeriod } from "@/lib/sales/queries";
-import { moduleName } from "@/config/niche-labels";
+import { moduleName, nicheTexts } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Vendas",
@@ -60,7 +60,8 @@ export default async function SalesPage({
   const current = (await getCurrentCompany())!;
   const user = await getCurrentUser();
   const companyId = current.company.id;
-  const hints = getSaleSegmentHints(current.company.business_type);
+  const hints = getSaleSegmentHints(current.company.business_type, current.company.niche);
+  const texts = nicheTexts(current.company.niche);
 
   const q = searchParams?.q ?? "";
   const status = parseStatus(searchParams?.status);
@@ -91,7 +92,7 @@ export default async function SalesPage({
     <div className="prime-module-page prime-module-page--vendas flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         title={moduleName(current.company.niche, "/app/vendas", "Vendas").label}
-        description="Acompanhe e registre as vendas da sua empresa."
+        description={texts.salesDescription ?? "Acompanhe e registre as vendas da sua empresa."}
         actions={
           <Link href="/app/vendas/nova" className={cn(buttonVariants(), "shrink-0")}>
             + {hints.newSaleLabel}
@@ -101,8 +102,8 @@ export default async function SalesPage({
 
       {!hasAnySale && !q && status === "all" && paymentStatus === "all" && period === "all" ? (
         <EmptyState
-          title="Você ainda não possui vendas."
-          description="Registre sua primeira venda para começar a acompanhar o desempenho da empresa."
+          title={texts.salesEmptyTitle ?? "Você ainda não possui vendas."}
+          description={texts.salesEmptyDescription ?? "Registre sua primeira venda para começar a acompanhar o desempenho da empresa."}
           actionLabel={hints.newSaleLabel}
           actionHref="/app/vendas/nova"
         />

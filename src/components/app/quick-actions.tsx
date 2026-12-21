@@ -18,8 +18,8 @@ interface QuickAction {
  * /app/orcamentos/novo é o fluxo real). O rótulo de vendas se adapta por
  * segmento (ex: "Novo atendimento" para lava-rápido/estética).
  */
-function buildActions(businessType: BusinessType): QuickAction[] {
-  const saleLabel = getSaleSegmentHints(businessType).newSaleLabel;
+function buildActions(businessType: BusinessType, niche?: string | null): QuickAction[] {
+  const saleLabel = getSaleSegmentHints(businessType, niche).newSaleLabel;
   return [
     { label: "Novo cliente", href: "/app/clientes/novo", icon: UserPlus, enabled: true },
     { label: "Novo produto", href: "/app/produtos/novo", icon: Package, enabled: true },
@@ -65,10 +65,10 @@ function QuickActionButton({ action }: { action: QuickAction }) {
   );
 }
 
-export function QuickActions({ businessType, order = [], disabled = [] }: { businessType: BusinessType; order?: string[]; disabled?: string[] }) {
+export function QuickActions({ businessType, niche, order = [], disabled = [] }: { businessType: BusinessType; niche?: string | null; order?: string[]; disabled?: string[] }) {
   // Ordem do ramo da empresa; o módulo é o trecho depois de /app/.
   const moduleOf = (action: QuickAction) => action.href.split("/")[2] ?? "";
-  const actions = sortByShortcuts(buildActions(businessType).filter((action) => !disabled.includes(moduleOf(action))), moduleOf, order);
+  const actions = sortByShortcuts(buildActions(businessType, niche).filter((action) => !disabled.includes(moduleOf(action))), moduleOf, order);
   return (
     <div className="flex flex-wrap gap-3">
       {actions.map((action) => (

@@ -55,7 +55,7 @@ export default async function ServicesPage({
   const searchParams = await searchParamsPromise;
   const current = (await getCurrentCompany())!;
   const companyId = current.company.id;
-  const hints = getServiceSegmentHints(current.company.business_type);
+  const hints = getServiceSegmentHints(current.company.business_type, current.company.niche);
 
   const q = searchParams?.q ?? "";
   const status = parseStatus(searchParams?.status);

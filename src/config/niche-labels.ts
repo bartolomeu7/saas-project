@@ -42,13 +42,52 @@ const FOOD: Names = {
   caixa: CAIXA_DIA,
 };
 
-const CAR: Names = {
+// Lava-rápido e estética automotiva têm listas separadas de propósito: cada um muda sem arrastar o outro.
+const LAVA_RAPIDO: Names = {
+  agenda: { label: "Agenda de lavagens", hint: "Horários marcados dos carros" },
   clientes: { label: "Clientes e carros", hint: "Quem leva o carro e a placa de cada um" },
-  servicos: { label: "Serviços e preços", hint: "Lavagens, polimentos e o preço de cada um" },
+  servicos: { label: "Serviços e preços", hint: "Lavagens, enceramentos e o preço de cada um" },
   vendas: { label: "Atendimentos", hint: "Carro atendido e quanto você recebeu" },
   rh: { label: "Funcionários e comissão", hint: "Quem lava, presença e quanto cada um ganhou" },
+  estoque: { label: "Produtos de limpeza", hint: "Cera, shampoo e o que está acabando" },
   caixa: { label: "Caixa do dia", hint: "Dinheiro que entrou e saiu hoje" },
 };
+
+const ESTETICA_AUTOMOTIVA: Names = {
+  agenda: { label: "Agenda de serviços", hint: "Horários marcados dos carros" },
+  clientes: { label: "Clientes e carros", hint: "Quem leva o carro e a placa de cada um" },
+  servicos: { label: "Serviços e preços", hint: "Polimentos, vitrificação e o preço de cada um" },
+  vendas: { label: "Atendimentos", hint: "Carro atendido e quanto você recebeu" },
+  orcamentos: { label: "Orçamentos de serviço", hint: "Proposta de polimento, vitrificação e proteção: imprima ou mande para o cliente" },
+  rh: { label: "Funcionários e comissão", hint: "Quem trabalha nos carros, presença e quanto cada um ganhou" },
+  estoque: { label: "Produtos e materiais", hint: "Polidores, vernizes e o que está acabando" },
+  caixa: { label: "Caixa do dia", hint: "Dinheiro que entrou e saiu hoje" },
+};
+
+/** Palavras dentro das telas, por ramo. Só os ramos listados mudam; os demais seguem o tipo de empresa, como sempre. */
+export interface NicheTexts {
+  newSaleLabel: string;
+  salesDescription: string;
+  salesEmptyTitle: string;
+  salesEmptyDescription: string;
+  suggestedServiceCategories: string[];
+}
+
+const CAR_TEXTS = {
+  newSaleLabel: "Novo atendimento",
+  salesDescription: "Acompanhe e registre os atendimentos da sua empresa.",
+  salesEmptyTitle: "Você ainda não possui atendimentos.",
+  salesEmptyDescription: "Registre seu primeiro atendimento para começar a acompanhar o desempenho da empresa.",
+};
+
+const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
+  lava_rapido: { ...CAR_TEXTS, suggestedServiceCategories: ["Lavagem", "Enceramento", "Higienização interna", "Polimento"] },
+  estetica_automotiva: { ...CAR_TEXTS, suggestedServiceCategories: ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"] },
+};
+
+export function nicheTexts(niche: string | null | undefined): Partial<NicheTexts> {
+  return (niche ? NICHE_TEXTS[niche] : undefined) ?? {};
+}
 
 const NICHE_NAMES: Record<string, Names> = {
   construcao_civil: {
@@ -76,8 +115,8 @@ const NICHE_NAMES: Record<string, Names> = {
     orcamentos: { label: "Encomendas", hint: "Bolo e salgado sob encomenda: faça o orçamento e mande para o cliente" },
   },
   mercadinho: { caixa: CAIXA_DIA },
-  lava_rapido: { ...CAR, agenda: { label: "Agenda de lavagens", hint: "Horários marcados dos carros" } },
-  estetica_automotiva: { ...CAR, agenda: { label: "Agenda de serviços", hint: "Horários marcados dos carros" } },
+  lava_rapido: LAVA_RAPIDO,
+  estetica_automotiva: ESTETICA_AUTOMOTIVA,
   loja_roupas: {},
   estetica: {
     servicos: { label: "Serviços e preços", hint: "Os atendimentos que você faz e o preço de cada um" },
