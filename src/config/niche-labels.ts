@@ -61,6 +61,27 @@ const SALAO: Names = {
 
 const CAIXA_DIA: ModuleName = { label: "Caixa e fechamento do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" };
 
+// Listas próprias do mercadinho e da loja de roupas. As dicas só prometem o que existe (sem grade, validade, crediário ou etiqueta).
+const MERCADINHO: Names = {
+  produtos: { label: "Mercadorias", hint: "O que você vende, o código de barras e o preço" },
+  estoque: { label: "Estoque e reposição", hint: "O que tem na prateleira e o que precisa repor" },
+  compras: { label: "Compra de mercadoria", hint: "O que você pediu ao fornecedor e entra no estoque" },
+  vendas: { label: "Vendas do balcão", hint: "Venda rápida no balcão, à vista ou fiado (frente de caixa)" },
+  fornecedores: { hint: "De quem você compra mercadoria" },
+  caixa: CAIXA_DIA,
+};
+
+const LOJA_ROUPAS: Names = {
+  produtos: { label: "Peças", hint: "As peças que você vende e o preço de cada uma" },
+  estoque: { label: "Estoque de peças", hint: "O que tem na loja e o que está acabando" },
+  compras: { label: "Compra de peças", hint: "O que você pediu ao fornecedor e entra no estoque" },
+  vendas: { hint: "Venda na loja, à vista ou fiado" },
+  fornecedores: { hint: "De quem você compra as peças" },
+  clientes: { hint: "Quem compra na sua loja" },
+  fidelidade: { hint: "Pontos para o cliente voltar à loja" },
+  caixa: CAIXA_DIA,
+};
+
 // Lanchonete/pizzaria e açaí têm listas próprias, cada uma muda sem arrastar a outra.
 const LANCHONETE: Names = {
   produtos: { label: "Cardápio", hint: "Lanches, pizzas, porções e o preço de cada item" },
@@ -143,6 +164,8 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     suggestedServiceCategories: ["Corte", "Coloração", "Escova", "Manicure e pedicure", "Barba", "Estética facial", "Depilação"],
     suggestedProductCategories: ["Cabelo", "Unhas", "Barba", "Estética", "Consumíveis"],
   },
+  mercadinho: { suggestedProductCategories: ["Mercearia", "Bebidas", "Hortifruti", "Frios e laticínios", "Higiene e limpeza"] },
+  loja_roupas: { suggestedProductCategories: ["Feminino", "Masculino", "Infantil", "Calçados", "Acessórios"] },
   construcao_civil: {
     newSaleLabel: "Nova cobrança",
     salesDescription: "Acompanhe os serviços feitos e quanto o cliente já pagou.",
@@ -185,10 +208,10 @@ const NICHE_NAMES: Record<string, Names> = {
   lanchonete: LANCHONETE,
   acai: ACAI,
   padaria: PADARIA,
-  mercadinho: { caixa: CAIXA_DIA },
+  mercadinho: MERCADINHO,
   lava_rapido: LAVA_RAPIDO,
   estetica_automotiva: ESTETICA_AUTOMOTIVA,
-  loja_roupas: {},
+  loja_roupas: LOJA_ROUPAS,
   estetica: SALAO,
 };
 

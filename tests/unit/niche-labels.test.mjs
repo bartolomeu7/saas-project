@@ -55,8 +55,8 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
     }
-    // o ramo da vez (fase 6: construção) sai da foto; todos os outros ficam nela
-    assert.ok(!("construcao_civil" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai", "estetica"].every((slug) => slug in frozen));
+    // os ramos da vez (fase 5: mercadinho e loja) saem da foto; todos os outros ficam nela
+    assert.ok(!("mercadinho" in frozen) && !("loja_roupas" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai", "estetica", "construcao_civil"].every((slug) => slug in frozen));
   });
 
   it("cada ramo de carro tem a sua lista, com a especialidade dele", () => {
@@ -72,7 +72,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
   it("as palavras das telas seguem o ramo; sem texto do ramo, vale o tipo de empresa de sempre", () => {
     assert.equal(nicheTexts("lava_rapido").newSaleLabel, "Novo atendimento");
     assert.deepEqual(nicheTexts("estetica_automotiva").suggestedServiceCategories, ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"]);
-    for (const slug of ["generico", "mercadinho", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
+    for (const slug of ["generico", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
     const sale = read("src/config/sale-segments.ts");
     assert.match(sale, /nicheTexts\(niche\)\.newSaleLabel \?\? base\.newSaleLabel/);
     assert.match(read("src/config/service-segments.ts"), /nicheTexts\(niche\)\.suggestedServiceCategories \?\? base\.suggestedCategories/);
@@ -190,6 +190,39 @@ describe("fase 6: construção civil", () => {
     assert.equal(t.quotesEmptyTitle, "Nenhum orçamento de obra ainda.");
     assert.ok(t.suggestedServiceCategories.includes("Pedreiro") && t.suggestedServiceCategories.includes("Elétrica"));
     assert.ok(t.suggestedProductCategories.includes("Cimento e areia") && t.suggestedProductCategories.includes("Tintas"));
+  });
+});
+
+describe("fase 5: mercadinho e loja de roupas", () => {
+  const name = (niche, href, fallback) => moduleName(niche, href, fallback).label;
+
+  it("mercadinho tem lista própria", () => {
+    assert.equal(name("mercadinho", "/app/produtos", "Produtos"), "Mercadorias");
+    assert.equal(name("mercadinho", "/app/estoque", "Estoque"), "Estoque e reposição");
+    assert.equal(name("mercadinho", "/app/compras", "Compras"), "Compra de mercadoria");
+    assert.equal(name("mercadinho", "/app/vendas", "Vendas"), "Vendas do balcão");
+    assert.equal(name("mercadinho", "/app/caixa", "Caixa"), "Caixa e fechamento do dia");
+    assert.equal(name("mercadinho", "/app/pedidos", "Pedidos online"), "Pedidos online");
+  });
+
+  it("loja de roupas tem lista própria e a venda continua se chamando Vendas", () => {
+    assert.equal(name("loja_roupas", "/app/produtos", "Produtos"), "Peças");
+    assert.equal(name("loja_roupas", "/app/estoque", "Estoque"), "Estoque de peças");
+    assert.equal(name("loja_roupas", "/app/compras", "Compras"), "Compra de peças");
+    assert.equal(name("loja_roupas", "/app/vendas", "Vendas"), "Vendas");
+    assert.equal(name("loja_roupas", "/app/caixa", "Caixa"), "Caixa e fechamento do dia");
+  });
+
+  it("as dicas não prometem o que o sistema não tem (grade, validade, crediário, etiqueta, nota fiscal)", () => {
+    const src = readFileSync(new URL("../../src/config/niche-labels.ts", import.meta.url), "utf8");
+    const block = src.slice(src.indexOf("const MERCADINHO"), src.indexOf("const LANCHONETE"));
+    assert.ok(block.includes("LOJA_ROUPAS"));
+    assert.doesNotMatch(block, /grade|validade|crediário|etiqueta|nota fiscal|carnê|parcel/i);
+  });
+
+  it("categorias de produto seguem o ramo", () => {
+    assert.ok(nicheTexts("mercadinho").suggestedProductCategories.includes("Hortifruti"));
+    assert.ok(nicheTexts("loja_roupas").suggestedProductCategories.includes("Calçados"));
   });
 });
 
