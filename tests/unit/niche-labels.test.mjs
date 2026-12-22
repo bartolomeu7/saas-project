@@ -55,8 +55,8 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
     }
-    // o ramo da vez (fase 4: salão) sai da foto; carro, padaria, lanchonete e açaí ficam nela
-    assert.ok(!("estetica" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai"].every((slug) => slug in frozen));
+    // o ramo da vez (fase 6: construção) sai da foto; todos os outros ficam nela
+    assert.ok(!("construcao_civil" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai", "estetica"].every((slug) => slug in frozen));
   });
 
   it("cada ramo de carro tem a sua lista, com a especialidade dele", () => {
@@ -167,6 +167,29 @@ describe("fase 4: salão, barbearia e estética", () => {
   it("o ramo se chama Salão / Barbearia / Estética e o código interno continua estetica", () => {
     const src = readFileSync(new URL("../../src/config/niches.ts", import.meta.url), "utf8");
     assert.match(src, /slug: "estetica",\s+name: "Salão \/ Barbearia \/ Estética"/);
+  });
+});
+
+describe("fase 6: construção civil", () => {
+  const name = (href, fallback) => moduleName("construcao_civil", href, fallback).label;
+
+  it("os nomes do menu continuam os de antes e a agenda e a fidelidade ganham dica", () => {
+    assert.equal(name("/app/orcamentos", "Orçamentos"), "Orçamento de obra");
+    assert.equal(name("/app/vendas", "Vendas"), "Cobranças");
+    assert.equal(name("/app/rh", "RH"), "Funcionários e diárias");
+    assert.match(moduleName("construcao_civil", "/app/agenda", "Agenda").hint ?? "", /vistoria/);
+    assert.equal(name("/app/agenda", "Agenda"), "Agenda");
+    assert.equal(name("/app/pedidos", "Pedidos online"), "Pedidos online");
+  });
+
+  it("palavras das telas, orçamento e categorias seguem a obra", () => {
+    const t = nicheTexts("construcao_civil");
+    assert.equal(t.newSaleLabel, "Nova cobrança");
+    assert.equal(t.salesEmptyTitle, "Você ainda não possui cobranças.");
+    assert.equal(t.newQuoteLabel, "Novo orçamento de obra");
+    assert.equal(t.quotesEmptyTitle, "Nenhum orçamento de obra ainda.");
+    assert.ok(t.suggestedServiceCategories.includes("Pedreiro") && t.suggestedServiceCategories.includes("Elétrica"));
+    assert.ok(t.suggestedProductCategories.includes("Cimento e areia") && t.suggestedProductCategories.includes("Tintas"));
   });
 });
 
