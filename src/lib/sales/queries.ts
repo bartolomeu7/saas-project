@@ -498,6 +498,7 @@ export async function searchProductsForSale(
     .select("id, name, sku, barcode, sale_price, stock_quantity, unit")
     .eq("company_id", companyId)
     .eq("status", "active")
+    .gt("sale_price", 0) // sem preço de venda é insumo/material: não aparece para vender por R$ 0,00
     .or(searchFilter)
     .order("name", { ascending: true })
     .limit(PRODUCT_SEARCH_LIMIT);

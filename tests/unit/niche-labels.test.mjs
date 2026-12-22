@@ -275,6 +275,12 @@ describe("salão e ramos de carro: atendimento por dentro das telas", () => {
     }
   });
 
+  it("lanchonete e açaí dizem pedido (masculino) por dentro das telas", () => {
+    for (const niche of ["lanchonete", "acai"]) {
+      assert.deepEqual(nouns(niche), { g: "o", sale: "pedido", sales: "pedidos", product: "produto", products: "produtos" }, niche);
+    }
+  });
+
   it("exemplos do Assistente, das mensagens e das preferências são só do salão", () => {
     const salao = nicheTexts("estetica");
     assert.match(salao.chatExamples.join(" "), /corte/);
