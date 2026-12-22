@@ -36,3 +36,15 @@ test("data que não existe no calendário é recusada", () => {
   assert.equal(isCalendarDate("2028-02-29"), true);
   for (const bad of ["2026-02-31", "2026-13-01", "26-11-2026", "abc", ""]) assert.equal(isCalendarDate(bad), false, bad);
 });
+
+import { staleCashDays, staleCashText } from "../../src/lib/cash-register/stale.ts";
+
+test("caixa aberto de outro dia: conta dias de calendário em São Paulo", () => {
+  const now = new Date("2026-12-22T15:00:00Z");
+  assert.equal(staleCashDays("2026-12-22T12:00:00Z", now), 0);
+  assert.equal(staleCashDays("2026-12-11T12:00:00Z", now), 11);
+  // 02:00Z de 22/12 ainda é 21/12 à noite em São Paulo
+  assert.equal(staleCashDays("2026-12-22T02:00:00Z", now), 1);
+  assert.equal(staleCashText("2026-12-11T12:00:00Z", now), "aberto desde 11/12 (há 11 dias)");
+  assert.equal(staleCashText("2026-12-21T12:00:00Z", now), "aberto desde 21/12 (há 1 dia)");
+});

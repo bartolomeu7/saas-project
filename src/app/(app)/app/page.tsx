@@ -26,6 +26,8 @@ import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
 import { can } from "@/lib/permissions/matrix";
 import { todayDateSaoPaulo } from "@/lib/timezone";
+import { getCurrentOpenCashRegister } from "@/lib/cash-register/queries";
+import { staleCashDays, staleCashText } from "@/lib/cash-register/stale";
 import { QuickActions } from "@/components/app/quick-actions";
 import { NicheModules } from "@/components/app/niche-modules";
 import { getNicheProfile } from "@/config/niches";
@@ -127,6 +129,9 @@ export default async function DashboardPage() {
   const off = new Set(company.disabled_modules ?? []);
   const hasProducts = !off.has("produtos");
   const hasServices = !off.has("servicos");
+  // caixa esquecido aberto de um dia para o outro: a conferência do dinheiro perde o sentido
+  const openCash = off.has("caixa") ? null : await getCurrentOpenCashRegister(company.id).catch(() => null);
+  const staleCash = openCash && staleCashDays(openCash.opened_at) > 0 ? openCash : null;
   const lowStock = hasProducts ? productStats.lowStock : 0;
   const outOfStock = hasProducts ? productStats.outOfStock : 0;
   const greeting = firstName(profile?.full_name) ? `Olá, ${firstName(profile?.full_name)}.` : "Olá.";
@@ -139,7 +144,7 @@ export default async function DashboardPage() {
   const setupDone = completedSetup === 3;
 
   const attentionCount =
-    lowStock + outOfStock + (customerStats.total === 0 ? 1 : 0);
+    lowStock + outOfStock + (customerStats.total === 0 ? 1 : 0) + (staleCash ? 1 : 0);
 
   return (
     <div className="prime-dashboard mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -230,6 +235,13 @@ export default async function DashboardPage() {
                 <ArrowRight className="ml-auto h-4 w-4" />
               </Link>
             )}
+            {staleCash && (
+              <Link href="/app/caixa" className="prime-attention-item">
+                <span className="prime-attention-icon prime-attention-danger"><CircleDollarSign className="h-4 w-4" /></span>
+                <span><strong>Caixa {staleCashText(staleCash.opened_at)}</strong><small>Confira o dinheiro e feche o dia</small></span>
+                <ArrowRight className="ml-auto h-4 w-4" />
+              </Link>
+            )}
             {customerStats.total === 0 && (
               <Link href="/app/clientes/novo" className="prime-attention-item">
                 <span className="prime-attention-icon"><Users className="h-4 w-4" /></span>
@@ -237,7 +249,7 @@ export default async function DashboardPage() {
                 <ArrowRight className="ml-auto h-4 w-4" />
               </Link>
             )}
-            {outOfStock === 0 && lowStock === 0 && customerStats.total > 0 && (
+            {outOfStock === 0 && lowStock === 0 && !staleCash && customerStats.total > 0 && (
               <div className="prime-attention-empty sm:col-span-2">
                 <CheckCircle2 className="h-5 w-5 text-success" />
                 <span><strong>Nenhum alerta operacional</strong><small>Não encontramos estoque crítico ou ausência de clientes.</small></span>
