@@ -95,7 +95,7 @@ export default async function PurchaseOrderPage({
                 <TableCell className="p-3">
                   <p className="font-medium">{item.description}</p>
                   <p className="text-xs text-muted-foreground">
-                    Estoque atual: {item.products ? formatQuantity(item.products.stock_quantity) : "—"}
+                    Estoque atual: {item.products ? `${formatQuantity(item.products.stock_quantity)} ${item.products.unit}` : "—"}
                   </p>
                 </TableCell>
                 <TableCell className="p-3">{formatQuantity(item.quantity)}</TableCell>

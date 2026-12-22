@@ -8,9 +8,10 @@ import { PageHeader } from "@/components/app/page-header";
 import { NewSaleButton } from "@/components/app/new-sale-button";
 import { moduleName, nicheTexts, nouns } from "@/config/niche-labels";
 
-export const metadata: Metadata = {
-  title: "Nova venda",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getCurrentCompany();
+  return { title: nicheTexts(current?.company.niche).newSaleLabel ?? "Nova venda" };
+}
 
 /**
  * Só mostra um formulário de confirmação aqui — a venda em rascunho só é

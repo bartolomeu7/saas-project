@@ -27,7 +27,7 @@ const initialState: ActionResult = {};
  * pede o motivo antes de confirmar; o estoque de produtos é restaurado pela
  * própria Server Action.
  */
-export function CancelSaleButton({ saleId, noun = "venda" }: { saleId: string; noun?: string }) {
+export function CancelSaleButton({ saleId, noun = "venda", agenda = true }: { saleId: string; noun?: string; agenda?: boolean }) {
   const action = cancelSaleAction.bind(null, saleId);
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -51,7 +51,7 @@ export function CancelSaleButton({ saleId, noun = "venda" }: { saleId: string; n
         <DialogHeader>
           <DialogTitle>Cancelar {noun}</DialogTitle>
           <DialogDescription>
-            Informe o motivo do cancelamento. O estoque de produtos será restaurado, os pagamentos ficam como estornados e os pontos de fidelidade são devolvidos ou retirados. Se veio de um atendimento da Agenda, ele volta para &ldquo;agendado&rdquo; e deixa de contar como concluído nos relatórios.
+            Informe o motivo do cancelamento. O estoque de produtos será restaurado, os pagamentos ficam como estornados e os pontos de fidelidade são devolvidos ou retirados.{agenda && " Se veio de um atendimento da Agenda, ele volta para “agendado” e deixa de contar como concluído nos relatórios."}
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} onReset={keepInput} className="flex flex-col gap-4">
@@ -62,7 +62,7 @@ export function CancelSaleButton({ saleId, noun = "venda" }: { saleId: string; n
               name="reason"
               required
               rows={3}
-              placeholder="Ex.: cliente desistiu da compra"
+              placeholder="Ex.: cliente desistiu"
             />
           </div>
           <FormMessage state={state} />

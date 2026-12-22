@@ -63,7 +63,7 @@ const CAIXA_DIA: ModuleName = { label: "Caixa e fechamento do dia", hint: "Dinhe
 
 // Listas próprias do mercadinho e da loja de roupas. As dicas só prometem o que existe (sem grade, validade, crediário ou etiqueta).
 const MERCADINHO: Names = {
-  produtos: { label: "Mercadorias", hint: "O que você vende, o código de barras e o preço" },
+  produtos: { label: "Produtos", hint: "O que você vende, o código de barras e o preço" },
   estoque: { label: "Estoque e reposição", hint: "O que tem na prateleira e o que precisa repor" },
   compras: { label: "Compra de mercadoria", hint: "O que você pediu ao fornecedor e entra no estoque" },
   vendas: { label: "Vendas do balcão", hint: "Venda rápida no balcão, à vista ou fiado (frente de caixa)" },
@@ -138,6 +138,8 @@ export interface NicheTexts {
   productsName: string;
   productsCount: string;
   quoteProductType: string;
+  /** Como o ramo chama o orçamento ("encomenda" na padaria); sem valor, "orçamento". */
+  quoteNoun: string;
   /** "cobrança" / "material" no singular, para botões e títulos. */
   saleNoun: string;
   productNoun: string;
@@ -177,6 +179,7 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     quotesDescription: "Monte a encomenda, baixe o PDF e acompanhe se o cliente aprovou.",
     quotesEmptyTitle: "Nenhuma encomenda ainda.",
     quotesEmptyDescription: "Crie a primeira: escolha o cliente, adicione os itens e baixe o PDF para enviar.",
+    quoteNoun: "encomenda",
     suggestedProductCategories: ["Pães", "Bolos", "Salgados", "Bebidas"],
   },
   estetica: {
@@ -258,6 +261,12 @@ export function nouns(niche: string | null | undefined) {
 }
 
 export const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** Palavra do orçamento no ramo: "orçamento/orçamentos" ou "encomenda/encomendas" (feminino). */
+export function quoteWord(niche: string | null | undefined) {
+  const noun = nicheTexts(niche).quoteNoun ?? "orçamento";
+  return { noun, Noun: cap(noun), plural: `${noun}s`, Plural: `${cap(noun)}s`, a: noun === "orçamento" ? "o" : "a" };
+}
 
 /** Palavras da ficha do cliente (aba, indicadores e textos); só os ramos listados mudam. */
 export interface CustomerWords {

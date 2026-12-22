@@ -35,6 +35,7 @@ import {
 import { loyaltyDiscountRuleBroken, loyaltyPercentError } from "@/lib/sales/loyalty-cap";
 import { getLoyaltySettings } from "@/lib/loyalty/queries";
 import { formatQuantity } from "@/lib/products/stock-labels";
+import { cap, nouns } from "@/config/niche-labels";
 
 function formatBRL(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -254,7 +255,8 @@ export async function updateDraftSaleAction(
   });
 
   revalidatePath(`/app/vendas/${saleId}`);
-  return { success: "Venda atualizada." };
+  const w = nouns(current.company.niche);
+  return { success: `${cap(w.sale)} atualizad${w.g}.` };
 }
 
 /** Só as mensagens escritas por nós (raise exception) vão para a tela; erro interno do banco, não. */
@@ -362,6 +364,44 @@ export async function addSaleItemAction(
     description = service.name;
     unitPrice = service.sale_price;
     unitCost = service.cost_price;
+  }
+
+  // Mesmo produto lido de novo (leitor de código de barras): soma na linha que já existe, sem desconto próprio.
+  if (parsed.data.itemType === "product" && parsed.data.discountAmount === 0) {
+    const { data: same } = await supabase
+      .from("sale_items")
+      .select("id, quantity, unit_price")
+      .eq("sale_id", saleId)
+      .eq("product_id", parsed.data.productId!)
+      .eq("discount_amount", 0)
+      .limit(1)
+      .maybeSingle();
+    if (same) {
+      const quantity = Number(same.quantity) + parsed.data.quantity;
+      const subtotal = round2(quantity * Number(same.unit_price));
+      const { data: sumRows, error: sumError } = await supabase
+        .from("sale_items")
+        .update({ quantity, subtotal, total_amount: subtotal })
+        .eq("id", same.id)
+        .eq("sale_id", saleId)
+        .eq("quantity", same.quantity) // só grava se ninguém mexeu na linha desde a leitura
+        .select("id");
+      if (sumError) return { error: "Não foi possível adicionar o item. Tente novamente." };
+      if (!sumRows?.length) return { error: "Este item foi alterado ao mesmo tempo. Tente adicionar de novo." };
+      const recalculatedSum = await recalculateSaleTotals(supabase, saleId, current.company.id);
+      if (!recalculatedSum.ok) return { error: recalculatedSum.error };
+      const sumUser = await getCurrentUser();
+      await writeAuditLog(supabase, {
+        companyId: current.company.id,
+        actorUserId: sumUser?.id ?? null,
+        entityType: "sale",
+        entityId: saleId,
+        action: AUDIT_ACTIONS.SALE_UPDATED,
+        metadata: { itemAdded: description, itemType: "product", quantityAdded: parsed.data.quantity },
+      });
+      revalidatePath(`/app/vendas/${saleId}`);
+      return { success: `"${description}" adicionado à ${nouns(current.company.niche).sale}.` };
+    }
   }
 
   const grossSubtotal = round2(parsed.data.quantity * unitPrice);
@@ -715,8 +755,10 @@ export async function completeSaleAction(
   }
 
   revalidateSaleReflections(saleId);
-  await flash("Venda concluída com sucesso.");
-  return { success: "Venda concluída com sucesso." };
+  const w = nouns(current.company.niche);
+  const message = `${cap(w.sale)} concluíd${w.g} com sucesso.`;
+  await flash(message);
+  return { success: message };
 }
 
 /** Conclui a venda em rascunho como cortesia: baixa o estoque e não cobra nada. O banco repete a regra de papel. */
@@ -738,8 +780,10 @@ export async function completeSaleAsCourtesyAction(
   if (error) return { error: databaseMessage(error) ?? "Não foi possível registrar a cortesia." };
 
   revalidateSaleReflections(saleId);
-  await flash("Venda concluída como cortesia.");
-  return { success: "Venda concluída como cortesia." };
+  const w = nouns(current.company.niche);
+  const message = `${cap(w.sale)} concluíd${w.g} como cortesia.`;
+  await flash(message);
+  return { success: message };
 }
 
 /**
@@ -773,8 +817,10 @@ export async function cancelSaleAction(
   }
 
   revalidateSaleReflections(saleId);
-  await flash("Venda cancelada. O estoque foi restaurado quando aplicável.");
-  return { success: "Venda cancelada. O estoque foi restaurado quando aplicável." };
+  const w = nouns(current.company.niche);
+  const message = `${cap(w.sale)} cancelad${w.g}. O estoque foi restaurado quando aplicável.`;
+  await flash(message);
+  return { success: message };
 }
 
 /** Desfaz um pagamento de uma venda em rascunho: fica como estornado e o Financeiro/Caixa recebem o inverso. */

@@ -9,6 +9,7 @@ import type { ActionResult } from "@/lib/auth/actions";
 import { cleanText } from "@/lib/validations/common";
 import { readQuoteForm } from "@/lib/quotes/form";
 import { todayDateSaoPaulo } from "@/lib/timezone";
+import { quoteWord } from "@/config/niche-labels";
 
 // As funções novas ainda não constam nos tipos gerados do banco: a chamada passa por um tipo mínimo.
 type LooseRpc = {
@@ -35,7 +36,7 @@ export async function createQuoteAction(_prev: ActionResult, formData: FormData)
   if (error || typeof data !== "string") return { error: error ? friendly(error, "Não foi possível criar o orçamento. Tente novamente.") : "Não foi possível criar o orçamento. Tente novamente." };
 
   revalidatePath("/app/orcamentos");
-  await flash("Orçamento criado.");
+  await flash(`${quoteWord(current.company.niche).Noun} criad${quoteWord(current.company.niche).a}.`);
   redirect(`/app/orcamentos/${data}`);
 }
 

@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getSaleById } from "@/lib/sales/queries";
 import { getSaleSegmentHints } from "@/config/sale-segments";
 import { cap, nouns } from "@/config/niche-labels";
+import { getNicheProfile } from "@/config/niches";
 import { listAuditLogsForEntity } from "@/lib/audit/queries";
 import { getLoyaltySettings, getLoyaltyAccount } from "@/lib/loyalty/queries";
 import { calculateMarginPercentage, saleBalanceDue } from "@/types/sale";
@@ -26,9 +27,10 @@ import { ConfirmActionForm } from "@/components/app/confirm-dialog";
 import { discardDraftSaleAction } from "@/lib/sales/actions";
 import { formatDate, formatPercent } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Venda",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getCurrentCompany();
+  return { title: cap(nouns(current?.company.niche).sale) };
+}
 
 function formatMoney(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -50,6 +52,8 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
 
   const hints = getSaleSegmentHints(current.company.business_type, current.company.niche);
   const word = nouns(current.company.niche);
+  const profile = getNicheProfile(current.company.niche);
+  const usesAgenda = profile.slug === "generico" || profile.recommended_modules.includes("agenda");
   const auditLogs = await listAuditLogsForEntity(current.company.id, "sale", sale.id);
 
   const isDraft = sale.status === "draft";
@@ -79,8 +83,11 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
 
   const productPicker = <ProductPicker key="products" saleId={sale.id} />;
   const servicePicker = <ServicePicker key="services" saleId={sale.id} />;
-  const pickers =
-    hints.priority === "services"
+  // sem o módulo Serviços ligado (menu sem ele), a busca de serviço some da venda
+  const servicesOn = !(current.company.disabled_modules ?? []).includes("servicos");
+  const pickers = !servicesOn
+    ? [productPicker]
+    : hints.priority === "services"
       ? [servicePicker, productPicker]
       : [productPicker, servicePicker];
 
@@ -118,7 +125,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
 
       {canCancel && (
         <div>
-          <CancelSaleButton saleId={sale.id} noun={word.sale} />
+          <CancelSaleButton saleId={sale.id} noun={word.sale} agenda={usesAgenda} />
         </div>
       )}
 
@@ -166,7 +173,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                 {hasBalance && (
                   <p className="text-sm font-medium text-foreground">Falta receber {formatMoney(due)}</p>
                 )}
-                {sale.status !== "cancelled" && <SalePaymentForm key={sale.payments.filter((p) => p.status === "refunded").length} saleId={sale.id} due={due} />}
+                {sale.status !== "cancelled" && (due > 0.005 || (isDraft && sale.payments.length === 0)) && <SalePaymentForm key={sale.payments.filter((p) => p.status === "refunded").length} saleId={sale.id} due={due} />}
               </div>
             </div>
           )}
@@ -217,7 +224,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
 
           <div className="rounded-lg border border-border bg-card p-6">
             <h2 className="mb-4 text-sm font-semibold text-foreground">Histórico</h2>
-            <SaleHistoryList logs={auditLogs} />
+            <SaleHistoryList logs={auditLogs} noun={word.sale} masculine={word.g === "o"} />
           </div>
         </div>
       </div>

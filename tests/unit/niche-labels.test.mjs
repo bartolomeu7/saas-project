@@ -55,7 +55,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
     for (const [slug, expected] of Object.entries(frozen)) {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       // as palavras de atendimento (fase "palavras do salão") são as únicas chaves novas dos ramos de carro e do salão
-      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["salesName", "saleNoun", "saleMasculine", "chatExamples", "exampleService", "preferencesHint"].includes(key)));
+      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["quoteNoun", "salesName", "saleNoun", "saleMasculine", "chatExamples", "exampleService", "preferencesHint"].includes(key)));
       assert.deepEqual(now, expected.texts, `${slug} textos das telas`);
     }
     // os ramos da vez (fase 5: mercadinho e loja; construção civil ganhou palavras de tela) saem da foto; todos os outros ficam nela
@@ -200,7 +200,7 @@ describe("fase 5: mercadinho e loja de roupas", () => {
   const name = (niche, href, fallback) => moduleName(niche, href, fallback).label;
 
   it("mercadinho tem lista própria", () => {
-    assert.equal(name("mercadinho", "/app/produtos", "Produtos"), "Mercadorias");
+    assert.equal(name("mercadinho", "/app/produtos", "Produtos"), "Produtos");
     assert.equal(name("mercadinho", "/app/estoque", "Estoque"), "Estoque e reposição");
     assert.equal(name("mercadinho", "/app/compras", "Compras"), "Compra de mercadoria");
     assert.equal(name("mercadinho", "/app/vendas", "Vendas"), "Vendas do balcão");
@@ -303,5 +303,21 @@ describe("salão e ramos de carro: atendimento por dentro das telas", () => {
     for (const niche of ["padaria", "lanchonete", "mercadinho", "generico", null, undefined, "sumiu"]) {
       assert.deepEqual(customerWords(niche), { tab: "Compras", count: "Número de compras", last: "Última compra", plural: "compras", servicesNote: null }, String(niche));
     }
+  });
+});
+
+describe("palavras de venda e orçamento por ramo (PR 1 das pendências)", () => {
+  it("padaria chama o orçamento de encomenda; os demais seguem orçamento", async () => {
+    const { quoteWord } = await import("../../src/config/niche-labels.ts");
+    assert.deepEqual([quoteWord("padaria").noun, quoteWord("padaria").a, quoteWord("padaria").Plural], ["encomenda", "a", "Encomendas"]);
+    assert.deepEqual([quoteWord("generico").noun, quoteWord("generico").a], ["orçamento", "o"]);
+  });
+
+  it("caixa troca só a palavra venda na tela", async () => {
+    const { cashOriginLabel, cashDescriptionLabel } = await import("../../src/lib/cash-register/origin.ts");
+    assert.equal(cashOriginLabel("Pagamento de venda", "pedido"), "Pagamento de pedido");
+    assert.equal(cashOriginLabel("Pagamento de venda"), "Pagamento de venda");
+    assert.equal(cashDescriptionLabel("Estorno de pagamento de venda — 40058318", "atendimento"), "Estorno de pagamento de atendimento — 40058318");
+    assert.equal(cashDescriptionLabel("Troco inicial", "pedido"), "Troco inicial");
   });
 });

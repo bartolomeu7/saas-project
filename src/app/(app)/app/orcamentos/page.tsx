@@ -13,9 +13,12 @@ import { getQuoteStats, listQuotes, QUOTE_LIST_LIMIT } from "@/lib/quotes/querie
 import { QUOTE_STATUS_LABELS, type QuoteDisplayStatus } from "@/lib/quotes/rules";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { moduleName, nicheTexts } from "@/config/niche-labels";
+import { moduleName, nicheTexts, quoteWord } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "Orçamentos" };
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getCurrentCompany();
+  return { title: moduleName(current?.company.niche, "/app/orcamentos", "Orçamentos").label };
+}
 
 const money = (value: number) => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -29,6 +32,7 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
   const [stats, { rows, total }] = await Promise.all([getQuoteStats(current.company.id), listQuotes(current.company.id, { search, status })]);
   const filtering = Boolean(search || status);
   const texts = nicheTexts(current.company.niche);
+  const word = quoteWord(current.company.niche);
 
   return (
     <div className="prime-module-page prime-module-page--orcamentos flex flex-col gap-6 px-4 py-6 sm:px-6">
@@ -67,7 +71,7 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
                 type="search"
                 key={searchParams?.q ?? ""}
                 defaultValue={searchParams?.q ?? ""}
-                aria-label="Buscar orçamento ou cliente"
+                aria-label={`Buscar ${word.noun} ou cliente`}
                 placeholder="Buscar número, cliente ou assunto..."
                 className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
@@ -83,16 +87,16 @@ export default async function QuotesPage({ searchParams: searchParamsPromise }: 
             <button className={cn(buttonVariants({ variant: "outline" }))}>Filtrar</button>
           </form>
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {total} {total === 1 ? "orçamento" : "orçamentos"}
+            {total} {total === 1 ? word.noun : word.plural}
             {total > QUOTE_LIST_LIMIT ? ` (mostrando os ${QUOTE_LIST_LIMIT} mais recentes)` : ""}
           </p>
-          {rows.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum orçamento encontrado com esse filtro.</p>}
+          {rows.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum{word.a === "a" ? "a" : ""} {word.noun} encontrad{word.a} com esse filtro.</p>}
           {rows.length > 0 && (
             <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
               <Table className="w-full text-sm sm:min-w-[560px]">
                 <TableHeader className="bg-secondary/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                   <TableRow>
-                    <TableHead className="px-4 py-3 font-semibold">Orçamento</TableHead>
+                    <TableHead className="px-4 py-3 font-semibold">{word.Noun}</TableHead>
                     <TableHead className="hidden px-4 py-3 font-semibold md:table-cell">Cliente</TableHead>
                     <TableHead className="px-4 py-3 font-semibold">Situação</TableHead>
                     <TableHead className="hidden px-4 py-3 font-semibold lg:table-cell">Emissão</TableHead>

@@ -90,7 +90,7 @@ export default async function StockPage({
                     {p.name}
                   </Link>
                   <p className="text-xs text-muted-foreground">
-                    Atual: {formatQuantity(p.stock_quantity)} · Mínimo: {formatQuantity(p.minimum_stock)}
+                    Atual: {formatQuantity(p.stock_quantity)} {p.unit} · Mínimo: {formatQuantity(p.minimum_stock)} {p.unit}
                   </p>
                   {minimum > 0 && (
                     <div className="mt-1.5 h-1.5 max-w-xs overflow-hidden rounded-full bg-secondary" aria-hidden="true">
@@ -166,8 +166,8 @@ export default async function StockPage({
                           {p.sku && <span className="ml-2 text-xs text-muted-foreground">{p.sku}</span>}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.stock_quantity)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.minimum_stock)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.stock_quantity)} {p.unit}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.minimum_stock)} {p.unit}</td>
                       <td className="px-4 py-2">
                         <Badge variant={level === "out" ? "danger" : level === "low" ? "warning" : "success"}>
                           {level === "out" ? "Sem estoque" : level === "low" ? "Estoque baixo" : "Normal"}
