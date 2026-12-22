@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { ownModuleLabel } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
 import { getFinanceWorkspace, RECEIVABLES_LIMIT } from "@/lib/finance/queries";
@@ -92,16 +93,18 @@ function NavTabs({ current }: { current: string }) {
 
 function PageShell({
   current,
+  niche,
   children,
 }: {
   current: string;
+  niche?: string | null;
   children: React.ReactNode;
 }) {
   return (
     <div className="prime-module-page prime-module-page--financeiro flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         eyebrow="Financeiro"
-        title="Visão financeira da empresa"
+        title={ownModuleLabel(niche, "/app/financeiro") ?? "Visão financeira da empresa"}
         description="Caixa, contas, resultado e lançamentos conectados às vendas e compras reais."
         className="sm:flex-col sm:items-start xl:flex-row xl:items-end"
         actions={<NavTabs current={current} />}
@@ -128,7 +131,7 @@ export default async function FinancePage({
     const range = resolveReportRange("custom", first(searchParams?.de), first(searchParams?.ate));
     if (!range.invalid && searchParams?.de && searchParams?.ate) {
       return (
-        <PageShell current="lancamentos">
+        <PageShell current="lancamentos" niche={current.company.niche}>
           <ReportEntries companyId={current.company.id} composition={composition} fromDate={range.fromDate} toDate={range.toDate} />
         </PageShell>
       );
@@ -141,7 +144,7 @@ export default async function FinancePage({
 
   if (view === "pagar") {
     return (
-      <PageShell current="pagar">
+      <PageShell current="pagar" niche={current.company.niche}>
         <div className="grid gap-3 sm:grid-cols-3">
           <Kpi label="Em aberto" value={money(dashboard.accountsPayable)} />
           <Kpi label="Vencidas" value={String(dashboard.overduePayableCount)} detail="contas vencidas" />
@@ -205,7 +208,7 @@ export default async function FinancePage({
     const listed = receivables.reduce((sum, row) => sum + row.outstanding_amount, 0);
     const templates = await getMessageTemplates(current.company.id);
     return (
-      <PageShell current="receber">
+      <PageShell current="receber" niche={current.company.niche}>
         <div className="grid gap-3 sm:grid-cols-3">
           <Kpi label="A receber" value={money(dashboard.accountsReceivable)} />
           <Kpi label="Vencidas" value={String(dashboard.overdueReceivableCount)} detail="vendas pendentes" />
@@ -253,7 +256,7 @@ export default async function FinancePage({
   if (view === "lancamentos") {
     const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
     return (
-      <PageShell current="lancamentos">
+      <PageShell current="lancamentos" niche={current.company.niche}>
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="rounded-xl border border-border bg-card/40 p-5">
             <h2 className="text-base font-semibold">Novo lançamento</h2>
@@ -316,7 +319,7 @@ export default async function FinancePage({
 
   if (view === "estrutura") {
     return (
-      <PageShell current="estrutura">
+      <PageShell current="estrutura" niche={current.company.niche}>
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-border bg-card/40 p-5">
             <h2 className="text-base font-semibold">Categorias financeiras</h2>
@@ -346,7 +349,7 @@ export default async function FinancePage({
   }
 
   return (
-    <PageShell current="visao">
+    <PageShell current="visao" niche={current.company.niche}>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Kpi label="Faturamento" value={money(dashboard.revenue)} detail="vendas concluídas no mês" icon={CircleDollarSign} />
         <Kpi label="Custo dos produtos" value={money(dashboard.costOfGoods)} detail="CMV estimado pelas vendas" icon={Package} />

@@ -6,6 +6,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { NewSaleButton } from "@/components/app/new-sale-button";
+import { moduleName, nicheTexts } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Nova venda",
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
 export default async function NewSalePage() {
   const current = (await getCurrentCompany())!;
   const supabase = await createSessionClient();
+  const newSaleTitle = nicheTexts(current.company.niche).newSaleLabel ?? "Nova venda";
+  const salesBack = moduleName(current.company.niche, "/app/vendas", "Vendas").label;
 
   const [{ count: productCount }, { count: serviceCount }] = await Promise.all([
     supabase
@@ -47,10 +50,10 @@ export default async function NewSalePage() {
             href="/app/vendas"
             className="text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
-            ← Voltar para Vendas
+            ← Voltar para {salesBack}
           </Link>
         </div>
-        <PageHeader title="Nova venda" />
+        <PageHeader title={newSaleTitle} />
         <EmptyState
           icon={Package}
           title="Cadastre produtos ou serviços antes de registrar uma venda."
@@ -69,10 +72,10 @@ export default async function NewSalePage() {
           href="/app/vendas"
           className="text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
-          ← Voltar para Vendas
+          ← Voltar para {salesBack}
         </Link>
       </div>
-      <PageHeader title="Nova venda" />
+      <PageHeader title={newSaleTitle} />
       <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 p-10 text-center">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
           <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />

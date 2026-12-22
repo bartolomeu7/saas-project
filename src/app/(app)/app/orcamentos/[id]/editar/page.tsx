@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { QuoteForm, type DraftItem } from "@/components/app/quote-form";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { nicheTexts } from "@/config/niche-labels";
 import { updateQuoteAction } from "@/lib/quotes/actions";
 import { loadQuoteFormOptions } from "@/lib/quotes/form-data";
 import { getQuoteDetail } from "@/lib/quotes/queries";
@@ -43,6 +44,7 @@ export default async function EditQuotePage({ params }: { params: Promise<{ id: 
         <p className="text-sm text-muted-foreground">Rascunho: dá para mudar tudo. Depois de enviado, o orçamento fica travado.</p>
       </div>
       <QuoteForm
+        productTypeLabel={nicheTexts(current.company.niche).quoteProductType}
         action={updateQuoteAction.bind(null, quote.id)}
         customers={options.customers}
         products={options.products}

@@ -20,6 +20,7 @@ import { getProductStats } from "@/lib/products/queries";
 import { getServiceStats } from "@/lib/services/queries";
 import { getSaleStats, getSalesRevenueByDay, listSales, resolveSalePeriodRange } from "@/lib/sales/queries";
 import { getSaleSegmentHints } from "@/config/sale-segments";
+import { nicheTexts } from "@/config/niche-labels";
 import { RevenueGoalProgress } from "@/components/app/revenue-goal-progress";
 import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
@@ -118,6 +119,10 @@ export default async function DashboardPage() {
 
   const saleHints = getSaleSegmentHints(company.business_type, company.niche);
   const niche = getNicheProfile(company.niche);
+  const words = nicheTexts(company.niche);
+  const salesName = words.salesName ?? "Vendas";
+  const productsName = words.productsName ?? "Produtos";
+  const productsCount = words.productsCount ?? "produto(s)";
   const off = new Set(company.disabled_modules ?? []);
   const hasProducts = !off.has("produtos");
   const hasServices = !off.has("servicos");
@@ -170,7 +175,7 @@ export default async function DashboardPage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <article className="prime-kpi-card">
             <div className="prime-kpi-icon"><ShoppingCart className="h-4 w-4" /></div>
-            <p>Vendas no mês</p>
+            <p>{salesName} no mês</p>
             <strong>{saleStats.completedCount}</strong>
             <span>concluídas no mês</span>
           </article>
@@ -213,14 +218,14 @@ export default async function DashboardPage() {
             {outOfStock > 0 && (
               <Link href="/app/produtos?stock=out" className="prime-attention-item">
                 <span className="prime-attention-icon prime-attention-danger"><Package className="h-4 w-4" /></span>
-                <span><strong>{productStats.outOfStock} produto(s) sem estoque</strong><small>Revisar estoque</small></span>
+                <span><strong>{productStats.outOfStock} {productsCount} sem estoque</strong><small>Revisar estoque</small></span>
                 <ArrowRight className="ml-auto h-4 w-4" />
               </Link>
             )}
             {lowStock > 0 && (
               <Link href="/app/produtos?stock=low" className="prime-attention-item">
                 <span className="prime-attention-icon"><Package className="h-4 w-4" /></span>
-                <span><strong>{productStats.lowStock} produto(s) com estoque baixo</strong><small>Ver produtos</small></span>
+                <span><strong>{productStats.lowStock} {productsCount} com estoque baixo</strong><small>Ver {productsName.toLowerCase()}</small></span>
                 <ArrowRight className="ml-auto h-4 w-4" />
               </Link>
             )}
@@ -312,7 +317,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="mt-4 space-y-2">
-            {hasProducts ? <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>Produtos ativos</span><strong>{productStats.active}</strong></Link> : null}
+            {hasProducts ? <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>{productsName} ativos</span><strong>{productStats.active}</strong></Link> : null}
             {hasServices ? <Link href="/app/servicos?status=active" className="prime-health-row"><Wrench className="h-4 w-4" /><span>Serviços ativos</span><strong>{serviceStats.active}</strong></Link> : null}
             <Link href="/app/clientes?status=active" className="prime-health-row"><Users className="h-4 w-4" /><span>Clientes ativos</span><strong>{customerStats.active}</strong></Link>
           </div>
@@ -322,7 +327,7 @@ export default async function DashboardPage() {
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="prime-dashboard-panel">
           <div className="prime-panel-heading">
-            <div><p className="prime-panel-eyebrow">Vendas</p><h2>Mais recentes</h2></div>
+            <div><p className="prime-panel-eyebrow">{salesName}</p><h2>Mais recentes</h2></div>
             <Link href="/app/vendas" className="prime-panel-link">Abrir <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           <div className="mt-3 divide-y divide-border">

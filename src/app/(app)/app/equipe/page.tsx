@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { moduleName } from "@/config/niche-labels";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { TeamMember } from "@/types/team";
 import { getSeatUsage, listCompanyTeam } from "@/lib/team/queries";
@@ -37,7 +38,7 @@ export default async function TeamPage() {
     <div className="prime-module-page prime-module-page--equipe flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         eyebrow="Empresa"
-        title="Equipe e profissionais"
+        title={moduleName(current.company.niche, "/app/equipe", "Equipe e profissionais").label}
         description="Permissões de acesso, ficha profissional, especialidade e disponibilidade para a agenda."
         className="lg:items-end"
         actions={
