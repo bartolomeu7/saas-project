@@ -70,13 +70,19 @@ function describeMetadata(log: AuditLog): string | null {
   return null;
 }
 
-export function SaleHistoryList({ logs }: { logs: AuditLog[] }) {
+/** Palavra do ramo: "Pedido criado", "Atendimento concluído", "Venda cancelada". */
+function saleLabel(action: string, noun: string, masculine: boolean): string | null {
+  const ending = { "sale.created": "criad", "sale.updated": "atualizad", "sale.completed": "concluíd", "sale.cancelled": "cancelad" }[action];
+  return ending ? `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${ending}${masculine ? "o" : "a"}` : null;
+}
+
+export function SaleHistoryList({ logs, noun = "venda", masculine = false }: { logs: AuditLog[]; noun?: string; masculine?: boolean }) {
   if (logs.length === 0) {
     return (
       <EmptyState
         icon={History}
         title="Nenhuma atividade registrada ainda."
-        description="Criação, edições, conclusão e pagamentos desta venda vão aparecer aqui."
+        description={`Criação, edições, conclusão e pagamentos ${masculine ? "deste" : "desta"} ${noun} vão aparecer aqui.`}
       />
     );
   }
@@ -84,7 +90,8 @@ export function SaleHistoryList({ logs }: { logs: AuditLog[] }) {
   return (
     <ol className="flex flex-col gap-5">
       {logs.map((log) => {
-        const meta = ACTION_META[log.action] ?? { label: log.action, icon: History };
+        const base = ACTION_META[log.action] ?? { label: log.action, icon: History };
+        const meta = { ...base, label: saleLabel(log.action, noun, masculine) ?? base.label };
         const Icon = meta.icon;
         const detail = describeMetadata(log);
 

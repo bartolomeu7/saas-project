@@ -71,6 +71,7 @@ export function QuoteForm({
   submitLabel,
   pendingLabel,
   productTypeLabel = "Produto",
+  quoteNoun = "orçamento",
 }: {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
   values: QuoteFormValues;
@@ -81,10 +82,16 @@ export function QuoteForm({
   pendingLabel: string;
   /** Como o ramo chama o item de produto (ex.: Material). */
   productTypeLabel?: string;
+  /** "orçamento" ou "encomenda" (padaria). */
+  quoteNoun?: string;
 }) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
   const [customerId, setCustomerId] = useState(values.customerId);
+  const [customerSearch, setCustomerSearch] = useState("");
+  // busca sem acento e sem diferença de maiúscula; o cliente já escolhido nunca some da lista
+  const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const shownCustomers = customers.filter((customer) => customer.id === customerId || plain(customer.name).includes(plain(customerSearch.trim())));
   const [discount, setDiscount] = useState(values.discount);
   const [items, setItems] = useState<DraftItem[]>(values.items.length ? values.items : [emptyItem()]);
 
@@ -135,15 +142,18 @@ export function QuoteForm({
         <h2 className="font-semibold sm:col-span-2">Cliente</h2>
         <div className={`${field} sm:col-span-2`}>
           <Label htmlFor="customerId">Cliente cadastrado</Label>
+          {customers.length > 8 && (
+            <Input type="search" aria-label="Buscar cliente na lista" placeholder="Buscar cliente…" value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} />
+          )}
           <NativeSelect id="customerId" name="customerId" value={customerId} onChange={(event) => setCustomerId(event.target.value)}>
             <option value="">Outro cliente (digitar os dados)</option>
-            {customers.map((customer) => (
+            {shownCustomers.map((customer) => (
               <option key={customer.id} value={customer.id}>
                 {customer.name}
               </option>
             ))}
           </NativeSelect>
-          {hasCustomer && <p className="text-xs text-muted-foreground">Os dados do cadastro (nome, documento, contato e endereço) são copiados para o orçamento na hora de salvar.</p>}
+          {hasCustomer && <p className="text-xs text-muted-foreground">Os dados do cadastro (nome, documento, contato e endereço) são copiados para {quoteNoun === "orçamento" ? "o" : "a"} {quoteNoun} na hora de salvar.</p>}
         </div>
         {!hasCustomer && (
           <>
@@ -172,7 +182,7 @@ export function QuoteForm({
       </section>
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border bg-card p-4 sm:grid-cols-3">
-        <h2 className="font-semibold sm:col-span-3">Orçamento</h2>
+        <h2 className="font-semibold sm:col-span-3">{quoteNoun.charAt(0).toUpperCase() + quoteNoun.slice(1)}</h2>
         <div className={`${field} sm:col-span-3`}>
           <Label htmlFor="title">Assunto</Label>
           <Input id="title" name="title" maxLength={120} placeholder="Ex.: Reforma da cozinha" defaultValue={values.title} />
@@ -191,7 +201,7 @@ export function QuoteForm({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4">
           <div>
             <h2 className="font-semibold">Itens</h2>
-            <p className="text-xs text-muted-foreground">Escolha um produto/serviço do cadastro ou escreva um item livre. O preço pode ser ajustado só neste orçamento.</p>
+            <p className="text-xs text-muted-foreground">Escolha um produto/serviço do cadastro ou escreva um item livre. O preço pode ser ajustado só {quoteNoun === "orçamento" ? "neste orçamento" : `nesta ${quoteNoun}`}.</p>
           </div>
           <Button type="button" variant="outline" size="sm" disabled={items.length >= MAX_QUOTE_ITEMS} onClick={() => setItems((current) => [...current, emptyItem()])}>
             <Plus aria-hidden="true" /> Adicionar item

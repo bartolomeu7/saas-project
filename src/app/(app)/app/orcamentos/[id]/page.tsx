@@ -6,13 +6,17 @@ import { QuoteActions } from "@/components/app/quote-actions";
 import { QuoteStatusBadge } from "@/components/app/quote-status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { quoteWord } from "@/config/niche-labels";
 import { getQuoteDetail } from "@/lib/quotes/queries";
 import { allowedTransitions, daysBetweenIso, formatQuantity, toMilli } from "@/lib/quotes/rules";
 import { QUOTE_EVENT_LABELS } from "@/types/quote";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 
-export const metadata: Metadata = { title: "Orçamento" };
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getCurrentCompany();
+  return { title: quoteWord(current?.company.niche).Noun };
+}
 
 const money = (value: number) => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -29,7 +33,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
       <Link href="/app/orcamentos" className="text-sm text-muted-foreground hover:underline">
-        ← Voltar para Orçamentos
+        ← Voltar para {quoteWord(current.company.niche).Plural}
       </Link>
       <PageHeader
         title={

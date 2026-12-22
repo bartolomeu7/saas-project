@@ -2,7 +2,7 @@ import { ArrowUpCircle, ArrowDownCircle, ShoppingCart, PenLine } from "lucide-re
 import { SALE_PAYMENT_METHOD_LABELS } from "@/types/sale";
 import type { CashMovementWithName } from "@/types/cash-register";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { cashMovementOrigin, type CashOrigin } from "@/lib/cash-register/origin";
+import { cashDescriptionLabel, cashMovementOrigin, cashOriginLabel, type CashOrigin } from "@/lib/cash-register/origin";
 
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
@@ -24,7 +24,7 @@ function OriginIcon({ origin }: { origin: CashOrigin }) {
  * de propósito, nenhuma coluna de ações/editar/excluir nesta tabela,
  * automática ou manual.
  */
-export function CashMovementsTable({ movements }: { movements: CashMovementWithName[] }) {
+export function CashMovementsTable({ movements, saleWord = "venda" }: { movements: CashMovementWithName[]; saleWord?: string }) {
   if (movements.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
@@ -72,10 +72,10 @@ export function CashMovementsTable({ movements }: { movements: CashMovementWithN
               </TableCell>
               <TableCell className="px-4 py-3 font-medium text-foreground">{formatMoney(Number(movement.amount))}</TableCell>
               <TableCell className="hidden px-4 py-3 text-muted-foreground md:table-cell">{SALE_PAYMENT_METHOD_LABELS[movement.method]}</TableCell>
-              <TableCell className="px-4 py-3 text-muted-foreground"><span className="block min-w-[10rem] max-w-md [overflow-wrap:anywhere]">{movement.description}</span></TableCell>
+              <TableCell className="px-4 py-3 text-muted-foreground"><span className="block min-w-[10rem] max-w-md [overflow-wrap:anywhere]">{cashDescriptionLabel(movement.description, saleWord)}</span></TableCell>
               <TableCell className="hidden px-4 py-3 lg:table-cell">
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <OriginIcon origin={cashMovementOrigin(movement)} /> {cashMovementOrigin(movement)}
+                  <OriginIcon origin={cashMovementOrigin(movement)} /> {cashOriginLabel(cashMovementOrigin(movement), saleWord)}
                 </span>
               </TableCell>
               <TableCell className="hidden px-4 py-3 text-muted-foreground lg:table-cell">{movement.created_by_name ?? "—"}</TableCell>

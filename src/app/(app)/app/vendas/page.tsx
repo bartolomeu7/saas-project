@@ -19,9 +19,10 @@ import type { SaleStatus, SalePaymentStatus } from "@/types/sale";
 import type { SalePeriod } from "@/lib/sales/queries";
 import { cap, moduleName, nicheTexts, nouns } from "@/config/niche-labels";
 
-export const metadata: Metadata = {
-  title: "Vendas",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getCurrentCompany();
+  return { title: moduleName(current?.company.niche, "/app/vendas", "Vendas").label };
+}
 
 function parseStatus(value?: string): SaleStatus | "all" {
   return value === "draft" || value === "completed" || value === "cancelled" || value === "courtesy" ? value : "all";

@@ -16,7 +16,7 @@ import { CashMovementsTable } from "@/components/app/cash-movements-table";
 import { CashRegisterSummaryCards } from "@/components/app/cash-register-summary";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
-import { moduleName } from "@/config/niche-labels";
+import { moduleName, nouns } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Caixa",
@@ -190,7 +190,7 @@ export default async function CashRegisterPage() {
 
       <div className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-foreground">Movimentações</h2>
-        <CashMovementsTable movements={movements} />
+        <CashMovementsTable movements={movements} saleWord={nouns(current.company.niche).sale} />
       </div>
 
       {canCloseCashRegister(current.role, openRegister.opened_by, user?.id) ? (
