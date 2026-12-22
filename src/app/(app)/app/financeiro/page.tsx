@@ -248,7 +248,7 @@ export default async function FinancePage({
           </div>
         )}
         {listed < dashboard.accountsReceivable - 0.005 && (
-          <p className="text-xs text-muted-foreground">Mostrando as {RECEIVABLES_LIMIT} {word.sales} pendentes mais antigas; o total a receber acima considera todas.</p>
+          <p className="text-xs text-muted-foreground">Mostrando {word.g === "o" ? "os" : "as"} {RECEIVABLES_LIMIT} {word.sales} pendentes mais antig{word.g}s; o total a receber acima considera todas.</p>
         )}
       </PageShell>
     );

@@ -141,6 +141,8 @@ export interface NicheTexts {
   /** "cobrança" / "material" no singular, para botões e títulos. */
   saleNoun: string;
   productNoun: string;
+  /** "atendimento" é masculino; "venda" e "cobrança", femininos (para "concluídos/concluídas"). */
+  saleMasculine: boolean;
   /** Só do salão: exemplos do Assistente, serviço de amostra das mensagens e dica das preferências do cliente. */
   chatExamples: string[];
   exampleService: string;
@@ -154,6 +156,7 @@ const CAR_TEXTS = {
   salesEmptyDescription: "Registre seu primeiro atendimento para começar a acompanhar o desempenho da empresa.",
   salesName: "Atendimentos",
   saleNoun: "atendimento",
+  saleMasculine: true,
 };
 
 const PEDIDO_TEXTS = {
@@ -242,6 +245,8 @@ const NICHE_NAMES: Record<string, Names> = {
 export function nouns(niche: string | null | undefined) {
   const t = nicheTexts(niche);
   return {
+    /** "o" (atendimento) ou "a" (venda, cobrança): final das palavras que concordam com a venda. */
+    g: t.saleMasculine ? "o" : "a",
     sale: t.saleNoun ?? "venda",
     sales: t.salesName?.toLowerCase() ?? "vendas",
     product: t.productNoun ?? "produto",

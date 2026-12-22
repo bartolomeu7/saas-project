@@ -20,7 +20,7 @@ import { getProductStats } from "@/lib/products/queries";
 import { getServiceStats } from "@/lib/services/queries";
 import { getSaleStats, getSalesRevenueByDay, listSales, resolveSalePeriodRange } from "@/lib/sales/queries";
 import { getSaleSegmentHints } from "@/config/sale-segments";
-import { nicheTexts } from "@/config/niche-labels";
+import { nicheTexts, nouns } from "@/config/niche-labels";
 import { RevenueGoalProgress } from "@/components/app/revenue-goal-progress";
 import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
@@ -121,6 +121,7 @@ export default async function DashboardPage() {
   const niche = getNicheProfile(company.niche);
   const words = nicheTexts(company.niche);
   const salesName = words.salesName ?? "Vendas";
+  const word = nouns(company.niche);
   const productsName = words.productsName ?? "Produtos";
   const productsCount = words.productsCount ?? "produto(s)";
   const off = new Set(company.disabled_modules ?? []);
@@ -177,13 +178,13 @@ export default async function DashboardPage() {
             <div className="prime-kpi-icon"><ShoppingCart className="h-4 w-4" /></div>
             <p>{salesName} no mês</p>
             <strong>{saleStats.completedCount}</strong>
-            <span>concluídas no mês</span>
+            <span>concluíd{word.g}s no mês</span>
           </article>
           <article className="prime-kpi-card">
             <div className="prime-kpi-icon"><CircleDollarSign className="h-4 w-4" /></div>
             <p>Faturamento</p>
             <strong>{money(saleStats.revenue)}</strong>
-            <span>vendas concluídas no mês</span>
+            <span>{word.sales} concluíd{word.g}s no mês</span>
           </article>
           <article className="prime-kpi-card">
             <div className="prime-kpi-icon"><Users className="h-4 w-4" /></div>
@@ -292,12 +293,12 @@ export default async function DashboardPage() {
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <div className="prime-mini-stat"><span>Concluídas</span><strong>{saleStats.completedCount}</strong></div>
             <div className="prime-mini-stat"><span>Ticket médio</span><strong>{saleStats.averageTicket === null ? "—" : money(saleStats.averageTicket)}</strong></div>
-            <div className="prime-mini-stat"><span>Canceladas</span><strong>{saleStats.cancelledCount}</strong></div>
+            <div className="prime-mini-stat"><span>Cancelad{word.g}s</span><strong>{saleStats.cancelledCount}</strong></div>
           </div>
           <div className="mt-5">
-            <p className="prime-panel-eyebrow mb-2">Faturamento por dia · vendas concluídas</p>
+            <p className="prime-panel-eyebrow mb-2">Faturamento por dia · {word.sales} concluíd{word.g}s</p>
             <BarChart
-              title="Faturamento por dia, vendas concluídas neste mês"
+              title={`Faturamento por dia, ${word.sales} concluíd${word.g}s neste mês`}
               valueLabel="Faturamento"
               height={160}
               data={dailyRevenue.map((point) => ({

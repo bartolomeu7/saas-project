@@ -175,12 +175,12 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-6">
               <h2 className="mb-3 text-sm font-semibold text-foreground">Concluir</h2>
               <p className="mb-3 text-xs text-muted-foreground">
-                Ao concluir, o estoque dos produtos é baixado e a venda não pode mais ser
-                editada — apenas cancelada.
+                Ao concluir, o estoque dos produtos é baixado e {word.g === "o" ? "o" : "a"} {word.sale} não pode mais ser
+                editad{word.g} — apenas cancelad{word.g}.
               </p>
               {hasBalance && (
                 <p className="mb-3 text-sm text-foreground">
-                  Ainda faltam {formatMoney(due)}. Se concluir agora, a venda fica com pagamento pendente.
+                  Ainda faltam {formatMoney(due)}. Se concluir agora, {word.g === "o" ? "o" : "a"} {word.sale} fica com pagamento pendente.
                 </p>
               )}
               {/* key: qualquer mudança na venda limpa o aviso da tentativa anterior */}
@@ -196,7 +196,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                     action={discardDraftSaleAction.bind(null, sale.id)}
                     label="Descartar rascunho"
                     title="Descartar este rascunho?"
-                    description="A venda fica registrada como cancelada e o estoque não muda. Se houver pagamento, remova antes."
+                    description={`${word.g === "o" ? "O" : "A"} ${word.sale} fica registrad${word.g} como cancelad${word.g} e o estoque não muda. Se houver pagamento, remova antes.`}
                     destructive
                   />
                 </div>
