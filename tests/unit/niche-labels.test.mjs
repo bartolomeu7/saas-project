@@ -54,7 +54,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
     for (const [slug, expected] of Object.entries(frozen)) {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       // as palavras de atendimento (fase "palavras do salão") são as únicas chaves novas dos ramos de carro e do salão
-      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["salesName", "saleNoun", "chatExamples", "exampleService", "preferencesHint"].includes(key)));
+      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["salesName", "saleNoun", "saleMasculine", "chatExamples", "exampleService", "preferencesHint"].includes(key)));
       assert.deepEqual(now, expected.texts, `${slug} textos das telas`);
     }
     // os ramos da vez (fase 5: mercadinho e loja; construção civil ganhou palavras de tela) saem da foto; todos os outros ficam nela
@@ -257,13 +257,13 @@ describe("construção civil: palavras dentro das telas", () => {
 
 describe("construção civil: palavras de cobrança e material nas telas", () => {
   it("a obra diz cobrança e material", () => {
-    assert.deepEqual(nouns("construcao_civil"), { sale: "cobrança", sales: "cobranças", product: "material", products: "materiais" });
+    assert.deepEqual(nouns("construcao_civil"), { g: "a", sale: "cobrança", sales: "cobranças", product: "material", products: "materiais" });
     assert.equal(cap("cobrança"), "Cobrança");
   });
 
   it("os outros ramos e o genérico seguem com venda e produto", () => {
     for (const niche of [...Object.keys(NICHES).filter((n) => !["construcao_civil", "estetica", "lava_rapido", "estetica_automotiva"].includes(n)), "generico", null, undefined, "sumiu"]) {
-      assert.deepEqual(nouns(niche), { sale: "venda", sales: "vendas", product: "produto", products: "produtos" }, String(niche));
+      assert.deepEqual(nouns(niche), { g: "a", sale: "venda", sales: "vendas", product: "produto", products: "produtos" }, String(niche));
     }
   });
 });
@@ -271,7 +271,7 @@ describe("construção civil: palavras de cobrança e material nas telas", () =>
 describe("salão e ramos de carro: atendimento por dentro das telas", () => {
   it("dizem atendimento onde o resto diz venda; produto segue produto", () => {
     for (const niche of ["estetica", "lava_rapido", "estetica_automotiva"]) {
-      assert.deepEqual(nouns(niche), { sale: "atendimento", sales: "atendimentos", product: "produto", products: "produtos" }, niche);
+      assert.deepEqual(nouns(niche), { g: "o", sale: "atendimento", sales: "atendimentos", product: "produto", products: "produtos" }, niche);
     }
   });
 

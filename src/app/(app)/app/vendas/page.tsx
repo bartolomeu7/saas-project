@@ -111,11 +111,11 @@ export default async function SalesPage({
       ) : (
         <>
           {/* vindo dos Relatórios, a lista é das concluídas: o primeiro cartão conta as abertas, e precisa dizer isso */}
-          <SaleStats stats={stats} totalLabel={byCompletion ? `${cap(word.sales)} abertas no período` : `${cap(word.sales)} no período`} />
+          <SaleStats stats={stats} totalLabel={byCompletion ? `${cap(word.sales)} abert${word.g}s no período` : `${cap(word.sales)} no período`} />
 
           {byCompletion && range.from && range.to ? (
             <p role="status" className="rounded-lg border border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
-              {cap(word.sales)} concluídas de {formatDate(range.from)} a {formatDate(range.to)}, pela data da conclusão.{" "}
+              {cap(word.sales)} concluíd{word.g}s de {formatDate(range.from)} a {formatDate(range.to)}, pela data da conclusão.{" "}
               <Link href="/app/vendas" className="font-medium text-primary hover:underline">Limpar filtro</Link>
             </p>
           ) : null}
@@ -127,7 +127,7 @@ export default async function SalesPage({
 
           {result.sales.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              Nenhuma {word.sale} encontrada com esses filtros.
+              {word.g === "o" ? "Nenhum" : "Nenhuma"} {word.sale} encontrad{word.g} com esses filtros.
             </p>
           ) : (
             <>
