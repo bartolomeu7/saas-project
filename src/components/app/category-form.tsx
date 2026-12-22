@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useFormState } from "react-dom";
 import type { ActionResult } from "@/lib/auth/actions";
 import type { ProductCategory } from "@/types/product";
@@ -9,6 +10,7 @@ import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { CategorySuggestions } from "@/components/app/category-suggestions";
 
 const initialState: ActionResult = {};
 
@@ -16,21 +18,25 @@ export function CategoryForm({
   action,
   defaultValues,
   submitLabel,
+  suggestions = [],
 }: {
   action: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
   defaultValues?: Partial<ProductCategory>;
   submitLabel: string;
+  suggestions?: string[];
 }) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
+  const [name, setName] = useState(defaultValues?.name ?? "");
 
   return (
     <form action={formAction} onReset={keepInput} className="flex flex-col gap-4">
       <FormMessage state={state} />
+      <CategorySuggestions items={suggestions} onPick={setName} />
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Nome *</Label>
-        <Input id="name" name="name" defaultValue={defaultValues?.name} required />
+        <Input id="name" name="name" value={name} onChange={(event) => setName(event.target.value)} required />
       </div>
 
       <div className="flex flex-col gap-2">

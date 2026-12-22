@@ -23,16 +23,10 @@ export default async function NewCategoryPage() {
           ← Voltar para Categorias
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Nova categoria</h1>
-        {hints.suggestedCategories.length > 0 && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Sugestões para o seu segmento: {hints.suggestedCategories.join(", ")} — você
-            pode usar essas ou criar as suas.
-          </p>
-        )}
       </div>
 
       <div className="max-w-xl">
-        <CategoryForm action={createCategoryAction} submitLabel="Salvar categoria" />
+        <CategoryForm action={createCategoryAction} submitLabel="Salvar categoria" suggestions={hints.suggestedCategories} />
       </div>
     </div>
   );

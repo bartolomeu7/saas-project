@@ -40,6 +40,8 @@ export interface ListProductsParams {
   status?: ProductStatus | "all";
   stockLevel?: StockLevel | "all";
   categoryId?: string;
+  /** "sale": tem preço de venda (cardápio); "supply": sem preço de venda (insumo). */
+  kind?: "sale" | "supply";
   sortBy?: "name" | "price" | "stock" | "created_at";
   sortDirection?: "asc" | "desc";
   page?: number;
@@ -74,6 +76,7 @@ export async function listProducts(
     status = "all",
     stockLevel = "all",
     categoryId,
+    kind,
     sortBy = "name",
     sortDirection = "asc",
     page = 1,
@@ -99,6 +102,7 @@ export async function listProducts(
   if (categoryId) {
     query = query.eq("category_id", categoryId);
   }
+  if (kind) query = kind === "sale" ? query.gt("sale_price", 0) : query.lte("sale_price", 0);
 
   // Busca sem acento (mesma regra da busca de clientes; sanitização do .or() dentro de buildSearchOr).
   const searchFilter = buildSearchOr(search ?? "", ["name", "sku", "barcode"]);

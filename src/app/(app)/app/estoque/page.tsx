@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, PackageX, Package } from "lucide-react";
 import { Search } from "lucide-react";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { cap, moduleName, nouns } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "Estoque" };
+export const generateMetadata = () => moduleTitle("/app/estoque", "Estoque");
 
 const LEVEL_FILTERS: Array<{ value: "" | StockLevel; label: string }> = [
   { value: "", label: "Todos" },
@@ -25,21 +25,30 @@ const LEVEL_FILTERS: Array<{ value: "" | StockLevel; label: string }> = [
   { value: "low", label: "Estoque baixo" },
   { value: "normal", label: "Normal" },
 ];
+const KIND_FILTERS: Array<{ value: "" | "sale" | "supply"; label: string }> = [
+  { value: "", label: "Tudo" },
+  { value: "sale", label: "Para vender" },
+  { value: "supply", label: "Insumos (sem preço de venda)" },
+];
+// só os ramos que misturam o que vende com o que entra na receita
+const KIND_NICHES = ["lanchonete", "acai", "padaria"];
 const LIST_LIMIT = 50;
 
 export default async function StockPage({
   searchParams: searchParamsPromise,
 }: {
-  searchParams: Promise<{ q?: string; nivel?: string }>;
+  searchParams: Promise<{ q?: string; nivel?: string; tipo?: string }>;
 }) {
   const searchParams = await searchParamsPromise;
   const current = (await getCurrentCompany())!;
   const word = nouns(current.company.niche);
   const search = (searchParams?.q ?? "").slice(0, 80);
   const levelFilter = (LEVEL_FILTERS.find((item) => item.value === searchParams?.nivel)?.value ?? "") as "" | StockLevel;
+  const showKind = KIND_NICHES.includes(current.company.niche ?? "");
+  const kindFilter = showKind ? (KIND_FILTERS.find((item) => item.value === searchParams?.tipo)?.value || undefined) : undefined;
   const [result, listed, movements] = await Promise.all([
     listProducts({ companyId: current.company.id, status: "active", pageSize: 1000, sortBy: "stock", sortDirection: "asc" }),
-    listProducts({ companyId: current.company.id, status: "active", search, stockLevel: levelFilter || "all", pageSize: LIST_LIMIT, sortBy: "name" }),
+    listProducts({ companyId: current.company.id, status: "active", search, stockLevel: levelFilter || "all", kind: kindFilter, pageSize: LIST_LIMIT, sortBy: "name" }),
     listRecentStockMovements(current.company.id, 30),
   ]);
   const products = result.products;
@@ -139,6 +148,13 @@ export default async function StockPage({
                 <option key={item.value} value={item.value}>{item.label}</option>
               ))}
             </select>
+            {showKind && (
+              <select name="tipo" defaultValue={kindFilter ?? ""} aria-label="Filtrar por tipo" className="h-9 rounded-md border border-input bg-background px-2 text-sm">
+                {KIND_FILTERS.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            )}
             <button className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Filtrar</button>
           </form>
         </div>

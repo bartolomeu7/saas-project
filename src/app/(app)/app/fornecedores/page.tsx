@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { Search, Store, UserCheck, UserX, Users } from "lucide-react";
 import { MetricCard } from "@/components/app/metric-card";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { moduleName } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "Fornecedores" };
+export const generateMetadata = () => moduleTitle("/app/fornecedores", "Fornecedores");
 
 export default async function SuppliersPage({
   searchParams: searchParamsPromise,

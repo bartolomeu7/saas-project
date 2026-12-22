@@ -2,7 +2,7 @@ import { CircleDollarSign, Package, Scale, TrendingUp, Wallet } from "lucide-rea
 import type { LucideIcon } from "lucide-react";
 import { MetricCard } from "@/components/app/metric-card";
 import { PageHeader } from "@/components/app/page-header";
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { cap, nouns, ownModuleLabel } from "@/config/niche-labels";
@@ -27,7 +27,7 @@ import { ConfirmActionForm } from "@/components/app/confirm-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
-export const metadata: Metadata = { title: "Financeiro" };
+export const generateMetadata = () => moduleTitle("/app/financeiro", "Financeiro");
 
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

@@ -321,3 +321,19 @@ describe("palavras de venda e orçamento por ramo (PR 1 das pendências)", () =>
     assert.equal(cashDescriptionLabel("Troco inicial", "pedido"), "Troco inicial");
   });
 });
+
+describe("abas que dependem de módulo (PR 2 das pendências)", () => {
+  it("ficha do cliente esconde Pacotes, Serviços, Anamnese e Fidelidade sem o módulo", async () => {
+    const { hiddenCustomerTabs } = await import("../../src/config/niches.ts");
+    assert.deepEqual(hiddenCustomerTabs([]), []);
+    assert.deepEqual(hiddenCustomerTabs(undefined), []);
+    assert.deepEqual(hiddenCustomerTabs(["servicos", "agenda", "fidelidade"]), ["pacotes", "servicos", "anamnese", "fidelidade"]);
+    assert.deepEqual(hiddenCustomerTabs(["agenda"]), ["anamnese"]);
+  });
+
+  it("relatórios escondem Agenda, Orçamentos e Comissão sem o módulo", async () => {
+    const { hiddenReportTabs } = await import("../../src/lib/reports/people.ts");
+    assert.deepEqual(hiddenReportTabs([]), []);
+    assert.deepEqual(hiddenReportTabs(["agenda", "orcamentos", "rh"]), ["agenda", "orcamentos", "comissao"]);
+  });
+});

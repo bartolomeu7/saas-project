@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import { Lock, Unlock } from "lucide-react";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -18,9 +18,7 @@ import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/app/page-header";
 import { moduleName, nouns } from "@/config/niche-labels";
 
-export const metadata: Metadata = {
-  title: "Caixa",
-};
+export const generateMetadata = () => moduleTitle("/app/caixa", "Caixa");
 
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
