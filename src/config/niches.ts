@@ -102,7 +102,7 @@ export const NICHES: NicheProfile[] = [
   },
   {
     slug: "estetica",
-    name: "Estética / Salão",
+    name: "Salão / Barbearia / Estética",
     description: "Beleza, cabelo e bem-estar",
     recommended_modules: ["agenda", "clientes", "servicos", "vendas", "fidelidade"],
     extra_modules: ["chat", "caixa", "produtos", "estoque", "rh"],
