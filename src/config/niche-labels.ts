@@ -143,6 +143,18 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     suggestedServiceCategories: ["Corte", "Coloração", "Escova", "Manicure e pedicure", "Barba", "Estética facial", "Depilação"],
     suggestedProductCategories: ["Cabelo", "Unhas", "Barba", "Estética", "Consumíveis"],
   },
+  construcao_civil: {
+    newSaleLabel: "Nova cobrança",
+    salesDescription: "Acompanhe os serviços feitos e quanto o cliente já pagou.",
+    salesEmptyTitle: "Você ainda não possui cobranças.",
+    salesEmptyDescription: "Registre o primeiro serviço feito para acompanhar quanto já recebeu e quanto falta.",
+    newQuoteLabel: "Novo orçamento de obra",
+    quotesDescription: "Monte o orçamento da obra, baixe o PDF e acompanhe se o cliente aprovou.",
+    quotesEmptyTitle: "Nenhum orçamento de obra ainda.",
+    quotesEmptyDescription: "Crie o primeiro: escolha o cliente, adicione os serviços e materiais e baixe o PDF para enviar.",
+    suggestedServiceCategories: ["Pedreiro", "Elétrica", "Hidráulica", "Pintura", "Gesso", "Telhado", "Piso e revestimento"],
+    suggestedProductCategories: ["Cimento e areia", "Tijolo e bloco", "Elétrica", "Hidráulica", "Tintas", "Ferragens"],
+  },
   lava_rapido: { ...CAR_TEXTS, suggestedServiceCategories: ["Lavagem", "Enceramento", "Higienização interna", "Polimento"] },
   estetica_automotiva: { ...CAR_TEXTS, suggestedServiceCategories: ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"] },
 };
@@ -155,6 +167,8 @@ const NICHE_NAMES: Record<string, Names> = {
   construcao_civil: {
     dashboard: { hint: "Como estão as suas obras hoje" },
     clientes: { hint: "Quem contratou você" },
+    agenda: { hint: "Visitas e vistorias marcadas com os clientes" },
+    fidelidade: { hint: "Pontos para o cliente voltar e indicar você" },
     orcamentos: { label: "Orçamento de obra", hint: "Faça o orçamento da obra, imprima ou mande para o cliente" },
     servicos: { label: "Meus serviços", hint: "Seus preços por m², por diária ou serviço fechado" },
     produtos: { label: "Materiais", hint: "Cimento, areia, tijolo e o preço de cada um" },
