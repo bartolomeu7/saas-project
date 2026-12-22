@@ -98,6 +98,11 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
     }
   }
 
+  // Sair do campo com valor mudado também salva: o "Salvar" à parte era fácil de esquecer.
+  function handleBlur() {
+    if (dirty && !isSaving && Number(quantity) > 0) handleSave();
+  }
+
   function handleRemove() {
     setError(null);
     startRemoving(async () => {
@@ -140,7 +145,7 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
 
   return (
     <TableRow>
-      <TableCell className="px-2 py-3 text-foreground sm:px-4">
+      <TableCell className="px-2 py-3 text-foreground sm:min-w-[9rem] sm:px-4">
         {item.description}
         {error && <p className="text-xs text-destructive">{error}</p>}
         {/* no celular o total e as ações vêm aqui: em colunas ficavam fora da tela */}
@@ -163,6 +168,7 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
             setError(null);
           }}
           onKeyDown={handleEnter}
+          onBlur={handleBlur}
           className="h-8 w-16 sm:w-24"
         />
       </TableCell>
@@ -181,6 +187,7 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
             setError(null);
           }}
           onKeyDown={handleEnter}
+          onBlur={handleBlur}
           className="h-8 w-20 sm:w-24"
         />
       </TableCell>

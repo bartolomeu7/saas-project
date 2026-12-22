@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { ArrowDownToLine, BarChart3, CalendarDays, CircleDollarSign, FileText, Package, ShoppingCart } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
@@ -21,11 +21,11 @@ import { RevenueGoalForm } from "@/components/app/revenue-goal-form";
 import { RevenueGoalProgress } from "@/components/app/revenue-goal-progress";
 import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
-import { parseInactiveDays, parseReportTab, REPORT_TABS } from "@/lib/reports/people";
+import { hiddenReportTabs, parseInactiveDays, parseReportTab, REPORT_TABS } from "@/lib/reports/people";
 import { parseSalesFilters, salesQuery } from "@/lib/reports/sales";
 import { moduleName } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "Relatórios" };
+export const generateMetadata = () => moduleTitle("/app/relatorios", "Relatórios");
 
 function money(value: number | null) {
   if (value === null) return "—";
@@ -69,7 +69,9 @@ export default async function ReportsPage({
   const period = parseReportPeriod(first(searchParams?.period));
   const from = first(searchParams?.from);
   const to = first(searchParams?.to);
-  const tab = parseReportTab(first(searchParams?.aba));
+  const hiddenTabs = hiddenReportTabs(current.company.disabled_modules);
+  const parsedTab = parseReportTab(first(searchParams?.aba));
+  const tab = hiddenTabs.includes(parsedTab) ? "geral" : parsedTab;
   const inactiveDays = parseInactiveDays(first(searchParams?.sumidos));
   const filters = parseSalesFilters({ item: first(searchParams?.item), cliente: first(searchParams?.cliente), quem: first(searchParams?.quem) });
   const range = resolveReportRange(period, from, to);
@@ -121,7 +123,7 @@ export default async function ReportsPage({
       </p>
 
       <nav aria-label="Visões do relatório" className="flex flex-wrap gap-2 border-b border-border pb-3 print:hidden">
-        {REPORT_TABS.map(({ key, label }) => (
+        {REPORT_TABS.filter(({ key }) => !hiddenTabs.includes(key)).map(({ key, label }) => (
           <Link
             key={key}
             href={periodHref(period, [key === "geral" ? "" : "aba=" + key, period === "custom" ? `from=${range.fromDate}&to=${range.toDate}` : ""].filter(Boolean).join("&"))}

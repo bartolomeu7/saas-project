@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { getCustomerById, listCustomerVehicles } from "@/lib/customers/queries";
 import { CustomerVehicles } from "@/components/app/customer-vehicles";
-import { usesVehicles } from "@/config/niches";
+import { hiddenCustomerTabs, usesVehicles } from "@/config/niches";
 import {
   getCustomerSalesStats,
   getCustomerTopProducts,
@@ -56,8 +56,8 @@ const VALID_TABS = [
 ] as const;
 type TabKey = (typeof VALID_TABS)[number];
 
-function parseTab(value?: string): TabKey {
-  return (VALID_TABS as readonly string[]).includes(value ?? "")
+function parseTab(value?: string, hidden: string[] = []): TabKey {
+  return (VALID_TABS as readonly string[]).includes(value ?? "") && !hidden.includes(value ?? "")
     ? (value as TabKey)
     : "resumo";
 }
@@ -82,7 +82,8 @@ export default async function CustomerDetailPage({
     notFound();
   }
 
-  const tab = parseTab(searchParams?.tab);
+  const hiddenTabs = hiddenCustomerTabs(current.company.disabled_modules);
+  const tab = parseTab(searchParams?.tab, hiddenTabs);
 
   const vehicles = usesVehicles(current.company) ? await listCustomerVehicles(current.company.id, customer.id) : null;
 
@@ -181,7 +182,7 @@ export default async function CustomerDetailPage({
       {vehicles ? <CustomerVehicles customerId={customer.id} vehicles={vehicles} /> : null}
 
       <div className="max-w-3xl">
-        <CustomerProfileTabs customerId={customer.id} activeTab={tab} purchasesLabel={words.tab} />
+        <CustomerProfileTabs customerId={customer.id} activeTab={tab} purchasesLabel={words.tab} hidden={hiddenTabs} />
 
         <div className="pt-6">
           {tab === "resumo" && classification && (

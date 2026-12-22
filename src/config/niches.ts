@@ -220,6 +220,16 @@ export function toggleModule(on: string[], id: string, checked: boolean): string
   return checked ? withRequired([...on, id]) : on.filter((other) => !withRequired([other]).includes(id));
 }
 
+/** Abas da ficha do cliente que dependem de módulo: sem o módulo ligado, a aba some (e o link direto cai no Resumo). */
+export function hiddenCustomerTabs(disabled: string[] | null | undefined): string[] {
+  const off = new Set(disabled ?? []);
+  return [
+    ...(off.has("servicos") ? ["pacotes", "servicos"] : []),
+    ...(off.has("agenda") ? ["anamnese"] : []),
+    ...(off.has("fidelidade") ? ["fidelidade"] : []),
+  ];
+}
+
 /** Ramos que guardam placa e modelo na ficha do cliente; o segmento da empresa vale para quem não escolheu ramo. */
 export function usesVehicles(company: { niche?: string | null; business_type: BusinessType }): boolean {
   return (

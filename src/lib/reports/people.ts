@@ -18,6 +18,12 @@ export function parseReportTab(value: string | undefined): ReportTab {
   return REPORT_TABS.find((tab) => tab.key === value)?.key ?? "geral";
 }
 
+/** Abas de relatório que dependem de módulo ligado; sem o módulo, a aba some da tela. */
+export function hiddenReportTabs(disabled: string[] | null | undefined): ReportTab[] {
+  const off = new Set(disabled ?? []);
+  return [...(off.has("agenda") ? ["agenda" as const] : []), ...(off.has("orcamentos") ? ["orcamentos" as const] : []), ...(off.has("rh") ? ["comissao" as const] : [])];
+}
+
 export const INACTIVE_OPTIONS = [30, 60, 90] as const;
 
 export function parseInactiveDays(value: string | undefined): (typeof INACTIVE_OPTIONS)[number] {

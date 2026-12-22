@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { ClipboardList, CircleDollarSign, PackageCheck, PackageOpen, Search, Truck } from "lucide-react";
 import { MetricCard } from "@/components/app/metric-card";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { moduleName } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "Compras" };
+export const generateMetadata = () => moduleTitle("/app/compras", "Compras");
 
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

@@ -2,7 +2,7 @@ import { Cake, CalendarCheck, CalendarClock, CalendarDays, CheckCircle2 } from "
 import { MetricCard } from "@/components/app/metric-card";
 import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import {
@@ -47,7 +47,7 @@ import { getCurrentOpenCashRegister } from "@/lib/cash-register/queries";
 import { getMessageTemplates } from "@/lib/messages/queries";
 import { moduleName } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "Agenda" };
+export const generateMetadata = () => moduleTitle("/app/agenda", "Agenda");
 
 function isoTodaySaoPaulo() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());

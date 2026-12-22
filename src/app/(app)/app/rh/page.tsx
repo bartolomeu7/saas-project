@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { Cake, CalendarClock, HandCoins, Search, UserRoundCheck, Users, Wallet } from "lucide-react";
 import { MetricCard } from "@/components/app/metric-card";
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import type { HrEmployeeStatus } from "@/types/hr";
 import { moduleName } from "@/config/niche-labels";
 
-export const metadata: Metadata = { title: "RH" };
+export const generateMetadata = () => moduleTitle("/app/rh", "RH");
 
 type Params = { q?: string; situacao?: string };
 

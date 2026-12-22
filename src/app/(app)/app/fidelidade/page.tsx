@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import {
   getLoyaltySettings,
@@ -14,9 +14,7 @@ import { LoyaltyTiersSection } from "@/components/app/loyalty-tiers-section";
 import { LoyaltyMultipliersSection } from "@/components/app/loyalty-multipliers-section";
 import { LoyaltyCampaignsSection } from "@/components/app/loyalty-campaigns-section";
 
-export const metadata: Metadata = {
-  title: "Fidelidade",
-};
+export const generateMetadata = () => moduleTitle("/app/fidelidade", "Fidelidade");
 
 const VALID_TABS = ["configuracoes", "multiplicadores", "niveis", "campanhas"] as const;
 type TabKey = (typeof VALID_TABS)[number];

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -16,9 +16,7 @@ import { Pagination } from "@/components/app/pagination";
 import type { CustomerStatus } from "@/types/customer";
 import { moduleName } from "@/config/niche-labels";
 
-export const metadata: Metadata = {
-  title: "Clientes",
-};
+export const generateMetadata = () => moduleTitle("/app/clientes", "Clientes");
 
 function parseStatus(value?: string): CustomerStatus | "all" {
   return value === "active" || value === "inactive" ? value : "all";
