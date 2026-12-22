@@ -379,14 +379,26 @@ export async function addSaleItemAction(
     if (same) {
       const quantity = Number(same.quantity) + parsed.data.quantity;
       const subtotal = round2(quantity * Number(same.unit_price));
-      const { error: sumError } = await supabase
+      const { data: sumRows, error: sumError } = await supabase
         .from("sale_items")
         .update({ quantity, subtotal, total_amount: subtotal })
         .eq("id", same.id)
-        .eq("sale_id", saleId);
+        .eq("sale_id", saleId)
+        .eq("quantity", same.quantity) // só grava se ninguém mexeu na linha desde a leitura
+        .select("id");
       if (sumError) return { error: "Não foi possível adicionar o item. Tente novamente." };
+      if (!sumRows?.length) return { error: "Este item foi alterado ao mesmo tempo. Tente adicionar de novo." };
       const recalculatedSum = await recalculateSaleTotals(supabase, saleId, current.company.id);
       if (!recalculatedSum.ok) return { error: recalculatedSum.error };
+      const sumUser = await getCurrentUser();
+      await writeAuditLog(supabase, {
+        companyId: current.company.id,
+        actorUserId: sumUser?.id ?? null,
+        entityType: "sale",
+        entityId: saleId,
+        action: AUDIT_ACTIONS.SALE_UPDATED,
+        metadata: { itemAdded: description, itemType: "product", quantityAdded: parsed.data.quantity },
+      });
       revalidatePath(`/app/vendas/${saleId}`);
       return { success: `"${description}" adicionado à ${nouns(current.company.niche).sale}.` };
     }
