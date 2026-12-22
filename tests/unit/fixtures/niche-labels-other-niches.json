@@ -1,4 +1,115 @@
 {
+ "construcao_civil": {
+  "names": {
+   "/app": {
+    "label": "Início",
+    "hint": "Como estão as suas obras hoje"
+   },
+   "/app/clientes": {
+    "label": "Clientes",
+    "hint": "Quem contratou você"
+   },
+   "/app/produtos": {
+    "label": "Materiais",
+    "hint": "Cimento, areia, tijolo e o preço de cada um"
+   },
+   "/app/servicos": {
+    "label": "Meus serviços",
+    "hint": "Seus preços por m², por diária ou serviço fechado"
+   },
+   "/app/vendas": {
+    "label": "Cobranças",
+    "hint": "Serviço feito e quanto você já recebeu"
+   },
+   "/app/orcamentos": {
+    "label": "Orçamento de obra",
+    "hint": "Faça o orçamento da obra, imprima ou mande para o cliente"
+   },
+   "/app/pedidos": {
+    "label": "Pedidos online",
+    "hint": "Pedidos que chegam pelo seu catálogo na internet"
+   },
+   "/app/fidelidade": {
+    "label": "Fidelidade",
+    "hint": "Pontos para o cliente voltar e indicar você"
+   },
+   "/app/rh": {
+    "label": "Funcionários e diárias",
+    "hint": "Quem trabalha com você e quanto pagar"
+   },
+   "/app/estoque": {
+    "label": "Estoque de material",
+    "hint": "O que tem guardado e o que está acabando"
+   },
+   "/app/compras": {
+    "label": "Compra de material",
+    "hint": "O que você pediu na loja de material"
+   },
+   "/app/caixa": {
+    "label": "Caixa do dia",
+    "hint": "Dinheiro que entrou e saiu hoje"
+   },
+   "/app/fornecedores": {
+    "label": "Lojas de material",
+    "hint": "De quem você compra material"
+   },
+   "/app/agenda": {
+    "label": "Agenda",
+    "hint": "Visitas e vistorias marcadas com os clientes"
+   },
+   "/app/chat": {
+    "label": "Assistente de agenda",
+    "hint": "Marque horários conversando"
+   },
+   "/app/financeiro": {
+    "label": "Dinheiro",
+    "hint": "O que falta pagar e o que falta receber"
+   },
+   "/app/relatorios": {
+    "label": "Resultados",
+    "hint": "Quanto você ganhou e quanto gastou"
+   },
+   "/app/equipe": {
+    "label": "Quem usa o sistema",
+    "hint": "Pessoas com login e os profissionais da agenda"
+   },
+   "/app/assinatura": {
+    "label": "Meu plano",
+    "hint": "Seu plano e os pagamentos do sistema"
+   },
+   "/app/configuracoes": {
+    "label": "Ajustes",
+    "hint": "Dados da empresa e do sistema"
+   }
+  },
+  "texts": {
+   "newSaleLabel": "Nova cobrança",
+   "salesDescription": "Acompanhe os serviços feitos e quanto o cliente já pagou.",
+   "salesEmptyTitle": "Você ainda não possui cobranças.",
+   "salesEmptyDescription": "Registre o primeiro serviço feito para acompanhar quanto já recebeu e quanto falta.",
+   "newQuoteLabel": "Novo orçamento de obra",
+   "quotesDescription": "Monte o orçamento da obra, baixe o PDF e acompanhe se o cliente aprovou.",
+   "quotesEmptyTitle": "Nenhum orçamento de obra ainda.",
+   "quotesEmptyDescription": "Crie o primeiro: escolha o cliente, adicione os serviços e materiais e baixe o PDF para enviar.",
+   "suggestedServiceCategories": [
+    "Pedreiro",
+    "Elétrica",
+    "Hidráulica",
+    "Pintura",
+    "Gesso",
+    "Telhado",
+    "Piso e revestimento"
+   ],
+   "suggestedProductCategories": [
+    "Cimento e areia",
+    "Tijolo e bloco",
+    "Elétrica",
+    "Hidráulica",
+    "Tintas",
+    "Ferragens"
+   ]
+  }
+ },
  "lanchonete": {
   "names": {
    "/app": {
@@ -287,176 +398,6 @@
     "Bebidas"
    ]
   }
- },
- "mercadinho": {
-  "names": {
-   "/app": {
-    "label": "Início",
-    "hint": "Como está o seu negócio hoje"
-   },
-   "/app/clientes": {
-    "label": "Clientes",
-    "hint": "Quem compra de você"
-   },
-   "/app/produtos": {
-    "label": "Produtos",
-    "hint": "O que você vende e o preço"
-   },
-   "/app/servicos": {
-    "label": "Serviços",
-    "hint": "Os serviços que você faz e o preço"
-   },
-   "/app/vendas": {
-    "label": "Vendas",
-    "hint": "Registre o que vendeu e receba"
-   },
-   "/app/orcamentos": {
-    "label": "Orçamentos",
-    "hint": "Monte o orçamento, imprima ou mande para o cliente"
-   },
-   "/app/pedidos": {
-    "label": "Pedidos online",
-    "hint": "Pedidos que chegam pelo seu catálogo na internet"
-   },
-   "/app/fidelidade": {
-    "label": "Fidelidade",
-    "hint": "Pontos para o cliente voltar"
-   },
-   "/app/rh": {
-    "label": "Funcionários",
-    "hint": "Quem trabalha com você, presença e pagamento"
-   },
-   "/app/estoque": {
-    "label": "Estoque",
-    "hint": "O que você tem guardado e o que está acabando"
-   },
-   "/app/compras": {
-    "label": "Compras",
-    "hint": "O que você pediu aos fornecedores"
-   },
-   "/app/caixa": {
-    "label": "Caixa e fechamento do dia",
-    "hint": "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa"
-   },
-   "/app/fornecedores": {
-    "label": "Fornecedores",
-    "hint": "De quem você compra"
-   },
-   "/app/agenda": {
-    "label": "Agenda",
-    "hint": "Horários marcados com os clientes"
-   },
-   "/app/chat": {
-    "label": "Assistente de agenda",
-    "hint": "Marque horários conversando"
-   },
-   "/app/financeiro": {
-    "label": "Financeiro",
-    "hint": "Contas a pagar, a receber e despesas"
-   },
-   "/app/relatorios": {
-    "label": "Relatórios",
-    "hint": "Quanto entrou, quanto saiu e quanto sobrou"
-   },
-   "/app/equipe": {
-    "label": "Quem usa o sistema",
-    "hint": "Pessoas com login e os profissionais da agenda"
-   },
-   "/app/assinatura": {
-    "label": "Meu plano",
-    "hint": "Seu plano e os pagamentos do sistema"
-   },
-   "/app/configuracoes": {
-    "label": "Configurações",
-    "hint": "Dados da empresa e do sistema"
-   }
-  },
-  "texts": {}
- },
- "loja_roupas": {
-  "names": {
-   "/app": {
-    "label": "Início",
-    "hint": "Como está o seu negócio hoje"
-   },
-   "/app/clientes": {
-    "label": "Clientes",
-    "hint": "Quem compra de você"
-   },
-   "/app/produtos": {
-    "label": "Produtos",
-    "hint": "O que você vende e o preço"
-   },
-   "/app/servicos": {
-    "label": "Serviços",
-    "hint": "Os serviços que você faz e o preço"
-   },
-   "/app/vendas": {
-    "label": "Vendas",
-    "hint": "Registre o que vendeu e receba"
-   },
-   "/app/orcamentos": {
-    "label": "Orçamentos",
-    "hint": "Monte o orçamento, imprima ou mande para o cliente"
-   },
-   "/app/pedidos": {
-    "label": "Pedidos online",
-    "hint": "Pedidos que chegam pelo seu catálogo na internet"
-   },
-   "/app/fidelidade": {
-    "label": "Fidelidade",
-    "hint": "Pontos para o cliente voltar"
-   },
-   "/app/rh": {
-    "label": "Funcionários",
-    "hint": "Quem trabalha com você, presença e pagamento"
-   },
-   "/app/estoque": {
-    "label": "Estoque",
-    "hint": "O que você tem guardado e o que está acabando"
-   },
-   "/app/compras": {
-    "label": "Compras",
-    "hint": "O que você pediu aos fornecedores"
-   },
-   "/app/caixa": {
-    "label": "Caixa",
-    "hint": "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa"
-   },
-   "/app/fornecedores": {
-    "label": "Fornecedores",
-    "hint": "De quem você compra"
-   },
-   "/app/agenda": {
-    "label": "Agenda",
-    "hint": "Horários marcados com os clientes"
-   },
-   "/app/chat": {
-    "label": "Assistente de agenda",
-    "hint": "Marque horários conversando"
-   },
-   "/app/financeiro": {
-    "label": "Financeiro",
-    "hint": "Contas a pagar, a receber e despesas"
-   },
-   "/app/relatorios": {
-    "label": "Relatórios",
-    "hint": "Quanto entrou, quanto saiu e quanto sobrou"
-   },
-   "/app/equipe": {
-    "label": "Quem usa o sistema",
-    "hint": "Pessoas com login e os profissionais da agenda"
-   },
-   "/app/assinatura": {
-    "label": "Meu plano",
-    "hint": "Seu plano e os pagamentos do sistema"
-   },
-   "/app/configuracoes": {
-    "label": "Configurações",
-    "hint": "Dados da empresa e do sistema"
-   }
-  },
-  "texts": {}
  },
  "estetica": {
   "names": {
