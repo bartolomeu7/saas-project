@@ -55,8 +55,8 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
     }
-    // o ramo da vez (fase 3: lanchonete e açaí) sai da foto; carro (fase 1) e padaria (fase 2) ficam nela
-    assert.ok(!("lanchonete" in frozen) && !("acai" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria"].every((slug) => slug in frozen));
+    // o ramo da vez (fase 4: salão) sai da foto; carro, padaria, lanchonete e açaí ficam nela
+    assert.ok(!("estetica" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai"].every((slug) => slug in frozen));
   });
 
   it("cada ramo de carro tem a sua lista, com a especialidade dele", () => {
@@ -138,6 +138,35 @@ describe("fase 3: lanchonete, pizzaria e açaí", () => {
     assert.equal(nicheTexts("acai").salesEmptyTitle, "Você ainda não possui pedidos.");
     assert.deepEqual(nicheTexts("lanchonete").suggestedProductCategories, ["Lanches", "Pizzas", "Porções", "Bebidas", "Sobremesas"]);
     assert.deepEqual(nicheTexts("acai").suggestedProductCategories, ["Açaí", "Sorvetes", "Coberturas", "Bebidas"]);
+  });
+});
+
+describe("fase 4: salão, barbearia e estética", () => {
+  const name = (href, fallback) => moduleName("estetica", href, fallback).label;
+
+  it("nomes do menu do salão, com o resto igual ao de sempre", () => {
+    assert.equal(name("/app/equipe", "Equipe"), "Profissionais e acesso");
+    assert.equal(name("/app/vendas", "Vendas"), "Atendimentos");
+    assert.equal(name("/app/produtos", "Produtos"), "Produtos para vender");
+    assert.equal(name("/app/estoque", "Estoque"), "Produtos de uso e estoque");
+    assert.equal(name("/app/caixa", "Caixa"), "Caixa do dia");
+    assert.equal(name("/app/servicos", "Serviços"), "Serviços e preços");
+    assert.equal(name("/app/rh", "RH"), "Funcionários e comissão");
+    assert.equal(name("/app/agenda", "Agenda"), "Agenda");
+    assert.equal(name("/app/pedidos", "Pedidos online"), "Pedidos online");
+    assert.match(moduleName("estetica", "/app/vendas", "Vendas").hint ?? "", /Comanda/);
+  });
+
+  it("palavras das telas e categorias seguem o ramo", () => {
+    assert.equal(nicheTexts("estetica").newSaleLabel, "Novo atendimento");
+    assert.equal(nicheTexts("estetica").salesEmptyTitle, "Você ainda não possui atendimentos.");
+    assert.ok(nicheTexts("estetica").suggestedServiceCategories.includes("Barba"));
+    assert.ok(nicheTexts("estetica").suggestedProductCategories.includes("Barba"));
+  });
+
+  it("o ramo se chama Salão / Barbearia / Estética e o código interno continua estetica", () => {
+    const src = readFileSync(new URL("../../src/config/niches.ts", import.meta.url), "utf8");
+    assert.match(src, /slug: "estetica",\s+name: "Salão \/ Barbearia \/ Estética"/);
   });
 });
 

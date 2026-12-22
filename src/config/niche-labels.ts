@@ -45,6 +45,20 @@ const PADARIA: Names = {
   vendas: { label: "Vendas do balcão", hint: "Venda rápida no balcão, à vista ou fiado" },
 };
 
+// Lista própria do salão, barbearia e estética (ramo "estetica").
+const SALAO: Names = {
+  agenda: { hint: "Horários por profissional e o link para a cliente marcar" },
+  clientes: { hint: "Ficha, histórico, pacotes e anamnese" },
+  servicos: { label: "Serviços e preços", hint: "Os atendimentos que você faz e o preço de cada um" },
+  equipe: { label: "Profissionais e acesso", hint: "Quem atende, dias e horários, e quem tem login" },
+  rh: { label: "Funcionários e comissão", hint: "Quem trabalha com você, presença e quanto cada um ganhou" },
+  vendas: { label: "Atendimentos", hint: "Comanda: fechar o atendimento e receber" },
+  produtos: { label: "Produtos para vender", hint: "Xampu, creme e o que você revende" },
+  estoque: { label: "Produtos de uso e estoque", hint: "Tinta, esmalte e o que está acabando" },
+  caixa: { label: "Caixa do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" },
+  fidelidade: { hint: "Pontos para a cliente voltar" },
+};
+
 const CAIXA_DIA: ModuleName = { label: "Caixa e fechamento do dia", hint: "Dinheiro que entrou e saiu hoje, abrir e fechar o caixa" };
 
 // Lanchonete/pizzaria e açaí têm listas próprias, cada uma muda sem arrastar a outra.
@@ -124,6 +138,11 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     quotesEmptyDescription: "Crie a primeira: escolha o cliente, adicione os itens e baixe o PDF para enviar.",
     suggestedProductCategories: ["Pães", "Bolos", "Salgados", "Bebidas"],
   },
+  estetica: {
+    ...CAR_TEXTS,
+    suggestedServiceCategories: ["Corte", "Coloração", "Escova", "Manicure e pedicure", "Barba", "Estética facial", "Depilação"],
+    suggestedProductCategories: ["Cabelo", "Unhas", "Barba", "Estética", "Consumíveis"],
+  },
   lava_rapido: { ...CAR_TEXTS, suggestedServiceCategories: ["Lavagem", "Enceramento", "Higienização interna", "Polimento"] },
   estetica_automotiva: { ...CAR_TEXTS, suggestedServiceCategories: ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"] },
 };
@@ -156,10 +175,7 @@ const NICHE_NAMES: Record<string, Names> = {
   lava_rapido: LAVA_RAPIDO,
   estetica_automotiva: ESTETICA_AUTOMOTIVA,
   loja_roupas: {},
-  estetica: {
-    servicos: { label: "Serviços e preços", hint: "Os atendimentos que você faz e o preço de cada um" },
-    rh: { label: "Funcionários e comissão", hint: "Quem atende, presença e quanto cada um ganhou" },
-  },
+  estetica: SALAO,
 };
 
 /** Nome e dica do módulo no ramo; `fallback` é o nome de sempre do menu. Ramo genérico/desconhecido: só o `fallback`. */
