@@ -15,6 +15,7 @@ import { CashMovementForm } from "@/components/app/cash-movement-form";
 import { CashMovementsTable } from "@/components/app/cash-movements-table";
 import { CashRegisterSummaryCards } from "@/components/app/cash-register-summary";
 import { formatDate } from "@/lib/format";
+import { staleCashDays, staleCashText } from "@/lib/cash-register/stale";
 import { PageHeader } from "@/components/app/page-header";
 import { moduleName, nouns } from "@/config/niche-labels";
 
@@ -171,6 +172,12 @@ export default async function CashRegisterPage() {
           Aberto por {openRegister.opened_by_name ?? "—"} em {dateTimeFormatter.format(new Date(openRegister.opened_at))}
         </span>
       </div>
+
+      {staleCashDays(openRegister.opened_at) > 0 && (
+        <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+          <strong>Este caixa está {staleCashText(openRegister.opened_at)}.</strong> Confira o dinheiro da gaveta e feche o caixa para começar o dia novo com a conta certa.
+        </div>
+      )}
 
       <CashRegisterSummaryCards summary={summary} />
 
