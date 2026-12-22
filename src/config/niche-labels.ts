@@ -164,6 +164,9 @@ const PEDIDO_TEXTS = {
   salesDescription: "Acompanhe e registre os pedidos do balcão da sua empresa.",
   salesEmptyTitle: "Você ainda não possui pedidos.",
   salesEmptyDescription: "Registre seu primeiro pedido para começar a acompanhar o desempenho da empresa.",
+  salesName: "Pedidos",
+  saleNoun: "pedido",
+  saleMasculine: true,
 };
 
 const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
