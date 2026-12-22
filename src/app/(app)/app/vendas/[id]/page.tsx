@@ -95,7 +95,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{cap(word.sale)} {saleNumber(sale.id)}</h1>
-          <SaleStatusBadge status={sale.status} />
+          <SaleStatusBadge status={sale.status} masculine={word.g === "o"} />
         </div>
         <p className="text-sm text-muted-foreground">
           {formatDate(sale.sold_at)} · Responsável: {sale.user_name ?? "—"}

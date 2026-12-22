@@ -22,6 +22,12 @@ export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
   courtesy: "Cortesia",
 };
 
+/** "Concluída/Cancelada" viram "Concluído/Cancelado" onde a venda tem nome masculino (atendimento, pedido). */
+export function saleStatusLabel(status: SaleStatus, masculine = false): string {
+  const label = SALE_STATUS_LABELS[status];
+  return masculine && (status === "completed" || status === "cancelled") ? `${label.slice(0, -1)}o` : label;
+}
+
 export const SALE_PAYMENT_STATUS_LABELS: Record<SalePaymentStatus, string> = {
   pending: "Pendente",
   paid: "Pago",

@@ -36,7 +36,7 @@ import { listCustomerPackages, listServicePackages } from "@/lib/packages/querie
 import { CustomerLoyaltyTab, CustomerLoyaltyTabSkeleton } from "@/components/app/customer-loyalty-tab";
 import { EmptyState } from "@/components/app/empty-state";
 import { formatDate } from "@/lib/format";
-import { customerWords } from "@/config/niche-labels";
+import { customerWords, nouns } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Cliente",
@@ -209,6 +209,7 @@ export default async function CustomerDetailPage({
                 sales={customerSales}
                 currentRole={current.role}
                 currentUserId={currentUser?.id ?? null}
+                masculine={nouns(current.company.niche).g === "o"}
               />
             ))}
 
