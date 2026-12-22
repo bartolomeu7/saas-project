@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { nouns, ownModuleLabel } from "@/config/niche-labels";
+import { cap, nouns, ownModuleLabel } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
 import { getFinanceWorkspace, RECEIVABLES_LIMIT } from "@/lib/finance/queries";
@@ -203,7 +203,7 @@ export default async function FinancePage({
 
   if (view === "receber") {
     const query = (first(searchParams?.busca) ?? "").slice(0, 80);
-    const debts = groupByCustomer(receivables);
+    const debts = groupByCustomer(receivables, `${cap(nouns(current.company.niche).sale)} sem cliente`);
     const shown = filterDebts(debts, query);
     const listed = receivables.reduce((sum, row) => sum + row.outstanding_amount, 0);
     const templates = await getMessageTemplates(current.company.id);

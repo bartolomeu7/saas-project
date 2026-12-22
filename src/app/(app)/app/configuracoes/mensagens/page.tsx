@@ -6,6 +6,7 @@ import { getCurrentCompany } from "@/lib/companies/queries";
 import { getMessageTemplates } from "@/lib/messages/queries";
 import { MESSAGE_KINDS } from "@/lib/messages/templates";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
+import { nicheTexts } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Mensagens" };
 
@@ -18,7 +19,7 @@ export default async function MessageSettingsPage() {
     <SettingsPageShell title="Mensagens" description="O texto que os botões de WhatsApp abrem. Nada é enviado sozinho: você confere e toca em enviar." nav={appSettingsNav(role)}>
       <div className="grid gap-4">
         {MESSAGE_KINDS.map((info) => (
-          <MessageTemplateForm key={info.kind} kind={info.kind} saved={templates[info.kind] ?? null} companyName={company.name} />
+          <MessageTemplateForm key={info.kind} kind={info.kind} saved={templates[info.kind] ?? null} companyName={company.name} exampleService={nicheTexts(company.niche).exampleService} />
         ))}
       </div>
     </SettingsPageShell>

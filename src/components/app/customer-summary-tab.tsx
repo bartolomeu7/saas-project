@@ -52,11 +52,15 @@ export function CustomerSummaryTab({
   salesStats,
   classification,
   topProducts,
+  countLabel = "Número de compras",
+  lastLabel = "Última compra",
 }: {
   customer: Customer;
   salesStats: CustomerSalesStats;
   classification: CustomerClassification;
   topProducts: CustomerTopProduct[];
+  countLabel?: string;
+  lastLabel?: string;
 }) {
   const hasSales = salesStats.purchaseCount > 0;
   // Dias até o próximo aniversário (0 = hoje), contados no dia de São Paulo (o servidor roda em UTC).
@@ -79,7 +83,7 @@ export function CustomerSummaryTab({
             hint={hasSales ? undefined : EMPTY_HINT}
           />
           <DashboardCard
-            label="Número de compras"
+            label={countLabel}
             value={hasSales ? salesStats.purchaseCount : "—"}
             icon={ShoppingCart}
             hint={hasSales ? undefined : EMPTY_HINT}
@@ -95,7 +99,7 @@ export function CustomerSummaryTab({
             hint={hasSales ? undefined : EMPTY_HINT}
           />
           <DashboardCard
-            label="Última compra"
+            label={lastLabel}
             value={
               hasSales && salesStats.lastPurchaseAt
                 ? formatDate(salesStats.lastPurchaseAt)

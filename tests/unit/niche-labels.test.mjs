@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { cap, moduleName, nicheTexts, nouns, ownModuleLabel } from "../../src/config/niche-labels.ts";
+import { cap, customerWords, moduleName, nicheTexts, nouns, ownModuleLabel } from "../../src/config/niche-labels.ts";
 import { NICHES } from "../../src/config/niches.ts";
 import { NAV_GROUPS } from "../../src/components/app/nav-items.ts";
 
@@ -53,7 +53,9 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
   it("os outros ramos continuam com os mesmos nomes, dicas e textos de antes (foto congelada)", () => {
     for (const [slug, expected] of Object.entries(frozen)) {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
-      assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
+      // as palavras de atendimento (fase "palavras do salão") são as únicas chaves novas dos ramos de carro e do salão
+      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["salesName", "saleNoun", "chatExamples", "exampleService", "preferencesHint"].includes(key)));
+      assert.deepEqual(now, expected.texts, `${slug} textos das telas`);
     }
     // os ramos da vez (fase 5: mercadinho e loja; construção civil ganhou palavras de tela) saem da foto; todos os outros ficam nela
     assert.ok(!("mercadinho" in frozen) && !("loja_roupas" in frozen) && !("construcao_civil" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai", "estetica"].every((slug) => slug in frozen));
@@ -260,8 +262,34 @@ describe("construção civil: palavras de cobrança e material nas telas", () =>
   });
 
   it("os outros ramos e o genérico seguem com venda e produto", () => {
-    for (const niche of [...Object.keys(NICHES).filter((n) => n !== "construcao_civil"), "generico", null, undefined, "sumiu"]) {
+    for (const niche of [...Object.keys(NICHES).filter((n) => !["construcao_civil", "estetica", "lava_rapido", "estetica_automotiva"].includes(n)), "generico", null, undefined, "sumiu"]) {
       assert.deepEqual(nouns(niche), { sale: "venda", sales: "vendas", product: "produto", products: "produtos" }, String(niche));
+    }
+  });
+});
+
+describe("salão e ramos de carro: atendimento por dentro das telas", () => {
+  it("dizem atendimento onde o resto diz venda; produto segue produto", () => {
+    for (const niche of ["estetica", "lava_rapido", "estetica_automotiva"]) {
+      assert.deepEqual(nouns(niche), { sale: "atendimento", sales: "atendimentos", product: "produto", products: "produtos" }, niche);
+    }
+  });
+
+  it("exemplos do Assistente, das mensagens e das preferências são só do salão", () => {
+    const salao = nicheTexts("estetica");
+    assert.match(salao.chatExamples.join(" "), /corte/);
+    assert.ok(!/lavagem|polimento/i.test(salao.chatExamples.join(" ") + salao.exampleService));
+    for (const niche of ["lava_rapido", "estetica_automotiva", "padaria", "construcao_civil", "generico"]) {
+      const t = nicheTexts(niche);
+      assert.ok(!t.chatExamples && !t.exampleService && !t.preferencesHint, niche);
+    }
+  });
+
+  it("ficha do cliente: atendimento no salão e no carro, cobrança na obra, compras nos demais", () => {
+    for (const niche of ["estetica", "lava_rapido", "estetica_automotiva"]) assert.equal(customerWords(niche).tab, "Atendimentos", niche);
+    assert.equal(customerWords("construcao_civil").last, "Última cobrança");
+    for (const niche of ["padaria", "lanchonete", "mercadinho", "generico", null, undefined, "sumiu"]) {
+      assert.deepEqual(customerWords(niche), { tab: "Compras", count: "Número de compras", last: "Última compra", plural: "compras", servicesNote: null }, String(niche));
     }
   });
 });

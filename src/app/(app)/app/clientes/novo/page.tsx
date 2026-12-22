@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createCustomerAction } from "@/lib/customers/actions";
 import { CustomerForm } from "@/components/app/customer-form";
+import { getCurrentCompany } from "@/lib/companies/queries";
+import { nicheTexts } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Novo cliente",
 };
 
-export default function NewCustomerPage() {
+export default async function NewCustomerPage() {
+  const current = await getCurrentCompany();
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
       <div>
@@ -26,7 +29,7 @@ export default function NewCustomerPage() {
       </div>
 
       <div className="max-w-3xl">
-        <CustomerForm action={createCustomerAction} submitLabel="Salvar cliente" />
+        <CustomerForm action={createCustomerAction} submitLabel="Salvar cliente" preferencesHint={nicheTexts(current?.company.niche).preferencesHint} />
       </div>
     </div>
   );

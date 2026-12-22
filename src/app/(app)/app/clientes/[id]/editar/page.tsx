@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { nicheTexts } from "@/config/niche-labels";
 import { getCustomerById } from "@/lib/customers/queries";
 import { updateCustomerAction } from "@/lib/customers/actions";
 import { CustomerForm } from "@/components/app/customer-form";
@@ -44,6 +45,7 @@ export default async function EditCustomerPage({
           action={action}
           defaultValues={customer}
           submitLabel="Salvar alterações"
+          preferencesHint={nicheTexts(current.company.niche).preferencesHint}
         />
       </div>
     </div>

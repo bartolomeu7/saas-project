@@ -4,6 +4,7 @@ import { NoAccess } from "@/components/app/no-access";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { listAccountsReceivable } from "@/lib/finance/queries";
 import { groupByCustomer, saleDate } from "@/lib/finance/collections";
+import { nouns } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 
@@ -74,7 +75,7 @@ export default async function CustomerStatementPage({ params }: { params: Promis
           </footer>
         </>
       ) : (
-        <p className="py-10 text-center text-zinc-500">Este cliente não tem vendas em aberto.</p>
+        <p className="py-10 text-center text-zinc-500">Este cliente não tem {nouns(current.company.niche).sales} em aberto.</p>
       )}
     </div>
   );
