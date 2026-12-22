@@ -141,6 +141,10 @@ export interface NicheTexts {
   /** "cobrança" / "material" no singular, para botões e títulos. */
   saleNoun: string;
   productNoun: string;
+  /** Só do salão: exemplos do Assistente, serviço de amostra das mensagens e dica das preferências do cliente. */
+  chatExamples: string[];
+  exampleService: string;
+  preferencesHint: string;
 }
 
 const CAR_TEXTS = {
@@ -148,6 +152,8 @@ const CAR_TEXTS = {
   salesDescription: "Acompanhe e registre os atendimentos da sua empresa.",
   salesEmptyTitle: "Você ainda não possui atendimentos.",
   salesEmptyDescription: "Registre seu primeiro atendimento para começar a acompanhar o desempenho da empresa.",
+  salesName: "Atendimentos",
+  saleNoun: "atendimento",
 };
 
 const PEDIDO_TEXTS = {
@@ -171,6 +177,9 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     ...CAR_TEXTS,
     suggestedServiceCategories: ["Corte", "Coloração", "Escova", "Manicure e pedicure", "Barba", "Estética facial", "Depilação"],
     suggestedProductCategories: ["Cabelo", "Unhas", "Barba", "Estética", "Consumíveis"],
+    chatExamples: ["Agendar corte para a Maria amanhã às 14h", "Marcar coloração para a Ana na sexta às 10h"],
+    exampleService: "Corte e escova",
+    preferencesHint: "Ex.: tipo de cabelo, alergia, o que a cliente gosta.",
   },
   mercadinho: { suggestedProductCategories: ["Mercearia", "Bebidas", "Hortifruti", "Frios e laticínios", "Higiene e limpeza"] },
   loja_roupas: { suggestedProductCategories: ["Feminino", "Masculino", "Infantil", "Calçados", "Acessórios"] },
@@ -241,6 +250,26 @@ export function nouns(niche: string | null | undefined) {
 }
 
 export const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** Palavras da ficha do cliente (aba, indicadores e textos); só os ramos listados mudam. */
+export interface CustomerWords {
+  tab: string;
+  count: string;
+  last: string;
+  plural: string;
+  servicesNote: string | null;
+}
+const DEFAULT_CUSTOMER_WORDS: CustomerWords = { tab: "Compras", count: "Número de compras", last: "Última compra", plural: "compras", servicesNote: null };
+const ATENDIMENTO_WORDS: CustomerWords = { tab: "Atendimentos", count: "Número de atendimentos", last: "Último atendimento", plural: "atendimentos", servicesNote: "Os atendimentos feitos para este cliente ficam na aba Atendimentos." };
+const CUSTOMER_WORDS: Record<string, CustomerWords> = {
+  estetica: ATENDIMENTO_WORDS,
+  lava_rapido: ATENDIMENTO_WORDS,
+  estetica_automotiva: ATENDIMENTO_WORDS,
+  construcao_civil: { tab: "Cobranças", count: "Número de cobranças", last: "Última cobrança", plural: "cobranças", servicesNote: "Os serviços feitos para este cliente ficam na aba Cobranças." },
+};
+export function customerWords(niche: string | null | undefined): CustomerWords {
+  return (niche ? CUSTOMER_WORDS[niche] : undefined) ?? DEFAULT_CUSTOMER_WORDS;
+}
 
 /** Nome que o próprio ramo deu ao módulo (não vale o nome comum a todos os ramos); sem ele, quem chama usa o título de sempre. */
 export function ownModuleLabel(niche: string | null | undefined, href: string): string | undefined {

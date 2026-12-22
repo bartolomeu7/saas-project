@@ -13,7 +13,7 @@ import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 const initialState: ActionResult = {};
 
 /** Edição de uma mensagem pronta, com os dados que podem ser inseridos e uma amostra de como o cliente vai ler. */
-export function MessageTemplateForm({ kind, saved, companyName }: { kind: MessageKind; saved: string | null; companyName: string }) {
+export function MessageTemplateForm({ kind, saved, companyName, exampleService }: { kind: MessageKind; saved: string | null; companyName: string; exampleService?: string }) {
   const info = messageKind(kind)!;
   const [state, formAction] = useFormState(saveMessageTemplateAction, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -70,7 +70,7 @@ export function MessageTemplateForm({ kind, saved, companyName }: { kind: Messag
         {warning ? <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">⚠ {warning}</p> : null}
         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
           <p className="mb-1 text-xs text-muted-foreground">Como o cliente vai ler (exemplo)</p>
-          <p className="whitespace-pre-wrap break-words text-sm">{renderTemplate(body, { ...info.sample, empresa: companyName })}</p>
+          <p className="whitespace-pre-wrap break-words text-sm">{renderTemplate(body, { ...info.sample, ...(exampleService ? { servico: exampleService, itens: info.sample.itens?.replace("Lavagem simples", exampleService) } : {}), empresa: companyName })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SubmitButton state={state} pendingLabel="Salvando..." className="w-fit">Salvar</SubmitButton>

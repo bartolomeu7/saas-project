@@ -36,6 +36,7 @@ import { listCustomerPackages, listServicePackages } from "@/lib/packages/querie
 import { CustomerLoyaltyTab, CustomerLoyaltyTabSkeleton } from "@/components/app/customer-loyalty-tab";
 import { EmptyState } from "@/components/app/empty-state";
 import { formatDate } from "@/lib/format";
+import { customerWords } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Cliente",
@@ -70,6 +71,7 @@ export default async function CustomerDetailPage({
 }) {
   const [params, searchParams] = await Promise.all([paramsPromise, searchParamsPromise]);
   const current = (await getCurrentCompany())!;
+  const words = customerWords(current.company.niche);
 
   // getCustomerById já filtra por company_id — se o cliente não existir OU
   // pertencer a outra empresa, retorna null. A RLS no banco garante o
@@ -179,7 +181,7 @@ export default async function CustomerDetailPage({
       {vehicles ? <CustomerVehicles customerId={customer.id} vehicles={vehicles} /> : null}
 
       <div className="max-w-3xl">
-        <CustomerProfileTabs customerId={customer.id} activeTab={tab} />
+        <CustomerProfileTabs customerId={customer.id} activeTab={tab} purchasesLabel={words.tab} />
 
         <div className="pt-6">
           {tab === "resumo" && classification && (
@@ -188,6 +190,8 @@ export default async function CustomerDetailPage({
               salesStats={salesStats}
               classification={classification}
               topProducts={topProducts}
+              countLabel={words.count}
+              lastLabel={words.last}
             />
           )}
 
@@ -197,8 +201,8 @@ export default async function CustomerDetailPage({
             (customerSales.length === 0 ? (
               <EmptyState
                 icon={ShoppingCart}
-                title="Nenhuma compra registrada ainda."
-                description="As vendas feitas para este cliente aparecerão aqui."
+                title={words.servicesNote ? `Ainda não há ${words.plural} para este cliente.` : "Nenhuma compra registrada ainda."}
+                description={words.servicesNote ? `Os ${words.plural} feitos para este cliente aparecerão aqui.` : "As vendas feitas para este cliente aparecerão aqui."}
               />
             ) : (
               <SaleTable
@@ -232,8 +236,8 @@ export default async function CustomerDetailPage({
           {tab === "servicos" && (
             <EmptyState
               icon={Wrench}
-              title="Em breve"
-              description="Serviços prestados a este cliente serão exibidos separadamente numa fase futura (Ordens de Serviço)."
+              title={words.servicesNote ? "Serviços do cliente" : "Em breve"}
+              description={words.servicesNote ?? "Serviços prestados a este cliente serão exibidos separadamente numa fase futura (Ordens de Serviço)."}
             />
           )}
 

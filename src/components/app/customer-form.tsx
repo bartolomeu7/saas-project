@@ -21,12 +21,15 @@ interface CustomerFormProps {
   action: (prevState: ActionResult, formData: FormData) => Promise<ActionResult>;
   defaultValues?: Partial<CustomerFormFields>;
   submitLabel: string;
+  /** Exemplo de preferência do ramo; sem ele vale o de sempre. */
+  preferencesHint?: string;
 }
 
 export function CustomerForm({
   action,
   defaultValues,
   submitLabel,
+  preferencesHint = "Ex.: forma de pagamento preferida, produto favorito.",
 }: CustomerFormProps) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -216,7 +219,7 @@ export function CustomerForm({
 
         {preferences.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Nenhuma preferência registrada. Ex.: forma de pagamento preferida, produto favorito.
+            Nenhuma preferência registrada. {preferencesHint}
           </p>
         ) : (
           <div className="flex flex-col gap-2">

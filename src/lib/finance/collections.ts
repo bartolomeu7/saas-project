@@ -23,13 +23,13 @@ export const saleDate = (iso: string) => new Intl.DateTimeFormat("pt-BR", { time
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 /** Um item por cliente, quem deve há mais tempo primeiro; vendas sem cliente ficam no fim, juntas. */
-export function groupByCustomer(rows: readonly AccountReceivable[]): CustomerDebt[] {
+export function groupByCustomer(rows: readonly AccountReceivable[], noCustomerName: string = NO_CUSTOMER): CustomerDebt[] {
   const groups = new Map<string, CustomerDebt>();
   for (const row of [...rows].sort((a, b) => a.sold_at.localeCompare(b.sold_at))) {
     const key = row.customer_id ?? "";
     const group = groups.get(key) ?? {
       customerId: row.customer_id,
-      name: row.customer_id ? row.customer_name ?? "Cliente" : NO_CUSTOMER,
+      name: row.customer_id ? row.customer_name ?? "Cliente" : noCustomerName,
       phone: row.customer_phone ?? null,
       whatsapp: row.customer_whatsapp ?? null,
       total: 0,

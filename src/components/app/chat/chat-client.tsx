@@ -56,7 +56,7 @@ function isSessionProblem(res: Response): boolean {
   return res.status === 401 || res.redirected || !res.headers.get("content-type")?.includes("application/json");
 }
 
-export function ChatClient({ agentName, initialShadow = true, className }: { agentName: string; initialShadow?: boolean; className?: string }) {
+export function ChatClient({ agentName, initialShadow = true, className, examples = EXAMPLES }: { agentName: string; initialShadow?: boolean; className?: string; examples?: string[] }) {
   const { getToken } = useAuth();
   const [items, setItems] = useState<UiMessage[]>([]);
   const [input, setInput] = useState("");
@@ -248,7 +248,7 @@ export function ChatClient({ agentName, initialShadow = true, className }: { age
               <span className="text-muted-foreground">O que você quer agendar?</span>
             </p>
             <ul className="flex w-full flex-col gap-2" aria-label="Exemplos">
-              {EXAMPLES.map((ex) => (
+              {examples.map((ex) => (
                 <li key={ex}>
                   <Button
                     type="button"

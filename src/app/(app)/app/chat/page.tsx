@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { ChatClient } from "@/components/app/chat/chat-client";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { getChatSettings } from "@/lib/chat/server/store";
+import { nicheTexts } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Assistente de agenda" };
 export const dynamic = "force-dynamic";
@@ -53,7 +54,7 @@ export default async function ChatPage() {
           ) e conferir tudo antes de confirmar. Nada é gravado sem o seu clique em Confirmar.
         </p>
       </details>
-      <ChatClient agentName={agentName} initialShadow={process.env.CHAT_AI_CONFIRM_ENABLED !== "true"} className="flex-1" />
+      <ChatClient agentName={agentName} examples={nicheTexts(current?.company.niche).chatExamples} initialShadow={process.env.CHAT_AI_CONFIRM_ENABLED !== "true"} className="flex-1" />
     </div>
   );
 }

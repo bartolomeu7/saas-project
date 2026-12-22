@@ -17,13 +17,16 @@ const TABS = [
 export function CustomerProfileTabs({
   customerId,
   activeTab,
+  purchasesLabel = "Compras",
 }: {
   customerId: string;
   activeTab: string;
+  purchasesLabel?: string;
 }) {
   return (
     <div className="flex gap-1 overflow-x-auto border-b border-border">
-      {TABS.map((tab) => {
+      {TABS.map((base) => {
+        const tab = base.key === "compras" ? { ...base, label: purchasesLabel } : base;
         const isActive = activeTab === tab.key;
         const href =
           tab.key === "resumo"
