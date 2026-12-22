@@ -25,6 +25,7 @@ export default async function NewQuotePage() {
         <p className="text-sm text-muted-foreground">Ele nasce como rascunho: você revisa, baixa o PDF e só depois marca como enviado.</p>
       </div>
       <QuoteForm
+        productTypeLabel={nicheTexts(current.company.niche).quoteProductType}
         action={createQuoteAction}
         customers={options.customers}
         products={options.products}

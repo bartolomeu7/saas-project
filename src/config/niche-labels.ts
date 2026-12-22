@@ -133,6 +133,11 @@ export interface NicheTexts {
   quotesEmptyTitle: string;
   quotesEmptyDescription: string;
   suggestedProductCategories: string[];
+  /** Palavras do painel e do orçamento; sem valor, valem as de sempre (Vendas, Produtos, Produto). */
+  salesName: string;
+  productsName: string;
+  productsCount: string;
+  quoteProductType: string;
 }
 
 const CAR_TEXTS = {
@@ -177,6 +182,10 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     quotesEmptyDescription: "Crie o primeiro: escolha o cliente, adicione os serviços e materiais e baixe o PDF para enviar.",
     suggestedServiceCategories: ["Pedreiro", "Elétrica", "Hidráulica", "Pintura", "Gesso", "Telhado", "Piso e revestimento"],
     suggestedProductCategories: ["Cimento e areia", "Tijolo e bloco", "Elétrica", "Hidráulica", "Tintas", "Ferragens"],
+    salesName: "Cobranças",
+    productsName: "Materiais",
+    productsCount: "material(is)",
+    quoteProductType: "Material",
   },
   lava_rapido: { ...CAR_TEXTS, suggestedServiceCategories: ["Lavagem", "Enceramento", "Higienização interna", "Polimento"] },
   estetica_automotiva: { ...CAR_TEXTS, suggestedServiceCategories: ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"] },
@@ -214,6 +223,12 @@ const NICHE_NAMES: Record<string, Names> = {
   loja_roupas: LOJA_ROUPAS,
   estetica: SALAO,
 };
+
+/** Nome que o próprio ramo deu ao módulo (não vale o nome comum a todos os ramos); sem ele, quem chama usa o título de sempre. */
+export function ownModuleLabel(niche: string | null | undefined, href: string): string | undefined {
+  const id = href === "/app" ? "dashboard" : (href.replace(/^\/app\//, "").split("/")[0] ?? "");
+  return (niche ? NICHE_NAMES[niche] : undefined)?.[id]?.label;
+}
 
 /** Nome e dica do módulo no ramo; `fallback` é o nome de sempre do menu. Ramo genérico/desconhecido: só o `fallback`. */
 export function moduleName(niche: string | null | undefined, href: string, fallback: string): { label: string; hint?: string } {

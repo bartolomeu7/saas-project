@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { moduleName } from "@/config/niche-labels";
 import { daysUntilExpiry, isSubscriptionAccessActive } from "@/lib/billing/access";
 import {
   getCurrentSubscription,
@@ -36,7 +37,7 @@ export default async function SubscriptionPage() {
 
   return (
     <div className="prime-module-page prime-module-page--assinatura flex flex-col gap-6 px-4 py-6 sm:px-6">
-      <PageHeader title="Assinatura" description="Gerencie o plano e os pagamentos do Prime Ges." />
+      <PageHeader title={moduleName(current.company.niche, "/app/assinatura", "Assinatura").label} description="Gerencie o plano e os pagamentos do Prime Ges." />
 
       {!subscription && (
         <div role={trialStatus.denied ? "alert" : "status"} className="flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">

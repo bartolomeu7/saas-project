@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { moduleName, nicheTexts } from "../../src/config/niche-labels.ts";
+import { moduleName, nicheTexts, ownModuleLabel } from "../../src/config/niche-labels.ts";
 import { NICHES } from "../../src/config/niches.ts";
 import { NAV_GROUPS } from "../../src/components/app/nav-items.ts";
 
@@ -55,8 +55,8 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       assert.deepEqual(nicheTexts(slug), expected.texts, `${slug} textos das telas`);
     }
-    // os ramos da vez (fase 5: mercadinho e loja) saem da foto; todos os outros ficam nela
-    assert.ok(!("mercadinho" in frozen) && !("loja_roupas" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai", "estetica", "construcao_civil"].every((slug) => slug in frozen));
+    // os ramos da vez (fase 5: mercadinho e loja; construção civil ganhou palavras de tela) saem da foto; todos os outros ficam nela
+    assert.ok(!("mercadinho" in frozen) && !("loja_roupas" in frozen) && !("construcao_civil" in frozen) && ["lava_rapido", "estetica_automotiva", "padaria", "lanchonete", "acai", "estetica"].every((slug) => slug in frozen));
   });
 
   it("cada ramo de carro tem a sua lista, com a especialidade dele", () => {
@@ -226,3 +226,29 @@ describe("fase 5: mercadinho e loja de roupas", () => {
   });
 });
 
+
+describe("construção civil: palavras dentro das telas", () => {
+  it("painel, cobrança nova e item do orçamento falam de obra", () => {
+    const t = nicheTexts("construcao_civil");
+    assert.equal(t.salesName, "Cobranças");
+    assert.equal(t.productsName, "Materiais");
+    assert.equal(t.productsCount, "material(is)");
+    assert.equal(t.quoteProductType, "Material");
+    assert.equal(t.newSaleLabel, "Nova cobrança");
+  });
+
+  it("os outros ramos não ganham essas palavras (as telas seguem iguais)", () => {
+    for (const niche of Object.keys(NICHES).filter((n) => n !== "construcao_civil")) {
+      const t = nicheTexts(niche);
+      assert.equal(t.salesName, undefined, niche);
+      assert.equal(t.productsName, undefined, niche);
+      assert.equal(t.quoteProductType, undefined, niche);
+    }
+  });
+
+  it("ownModuleLabel só devolve o nome que o próprio ramo deu", () => {
+    assert.equal(ownModuleLabel("construcao_civil", "/app/financeiro"), "Dinheiro");
+    assert.equal(ownModuleLabel("generico", "/app/financeiro"), undefined);
+    assert.equal(ownModuleLabel(null, "/app/financeiro"), undefined);
+  });
+});

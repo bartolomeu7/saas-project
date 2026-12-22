@@ -55,7 +55,7 @@ export interface DraftItem {
   discount: string;
 }
 
-const TYPE_LABELS: Record<QuoteItemType, string> = { product: "Produto", service: "Serviço", custom: "Item livre" };
+const typeLabels = (productLabel: string): Record<QuoteItemType, string> => ({ product: productLabel, service: "Serviço", custom: "Item livre" });
 
 const emptyItem = (): DraftItem => ({ type: "custom", refId: "", description: "", unit: "un", quantity: "1", unitPrice: "", discount: "" });
 
@@ -70,6 +70,7 @@ export function QuoteForm({
   services,
   submitLabel,
   pendingLabel,
+  productTypeLabel = "Produto",
 }: {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
   values: QuoteFormValues;
@@ -78,6 +79,8 @@ export function QuoteForm({
   services: QuoteFormCatalogItem[];
   submitLabel: string;
   pendingLabel: string;
+  /** Como o ramo chama o item de produto (ex.: Material). */
+  productTypeLabel?: string;
 }) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -203,9 +206,9 @@ export function QuoteForm({
                 <div className={`${field} md:col-span-2`}>
                   <Label htmlFor={`type-${index}`}>Tipo</Label>
                   <NativeSelect id={`type-${index}`} value={item.type} onChange={(event) => changeType(index, event.target.value as QuoteItemType)}>
-                    {(Object.keys(TYPE_LABELS) as QuoteItemType[]).map((type) => (
+                    {(Object.keys(typeLabels(productTypeLabel)) as QuoteItemType[]).map((type) => (
                       <option key={type} value={type}>
-                        {TYPE_LABELS[type]}
+                        {typeLabels(productTypeLabel)[type]}
                       </option>
                     ))}
                   </NativeSelect>

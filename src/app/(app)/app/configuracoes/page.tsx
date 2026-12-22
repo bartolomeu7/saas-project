@@ -18,6 +18,7 @@ import {
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { moduleName } from "@/config/niche-labels";
 import { formatDate } from "@/lib/format";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
 import { BUSINESS_TYPE_LABELS, type CompanyRole } from "@/types/company";
@@ -97,7 +98,7 @@ export default async function SettingsPage() {
 
   return (
     <SettingsPageShell
-      title="Configurações"
+      title={moduleName(company.niche, "/app/configuracoes", "Configurações").label}
       description="Sua conta, os dados da empresa e atalhos para os ajustes do sistema."
       nav={appSettingsNav(role)}
       wide
