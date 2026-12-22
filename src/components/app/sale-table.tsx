@@ -35,11 +35,13 @@ export function SaleTable({
   currentRole,
   currentUserId,
   noun = "venda",
+  masculine = false,
 }: {
   sales: SaleWithCustomer[];
   currentRole: CompanyRole;
   currentUserId: string | null;
   noun?: string;
+  masculine?: boolean;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
@@ -106,7 +108,7 @@ export function SaleTable({
                   {sale.status === "cancelled" || sale.courtesy_reason ? <span className="text-muted-foreground">—</span> : <SalePaymentStatusBadge status={sale.payment_status} />}
                 </TableCell>
                 <TableCell className="px-4 py-3">
-                  <SaleStatusBadge status={sale.status} />
+                  <SaleStatusBadge status={sale.status} masculine={masculine} />
                 </TableCell>
                 <TableCell className="hidden px-4 py-3 text-muted-foreground xl:table-cell">
                   {sale.user_name ?? "—"}

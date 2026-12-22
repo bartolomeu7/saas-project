@@ -291,7 +291,7 @@ export default async function DashboardPage() {
             <Link href="/app/vendas" className="prime-panel-link">Ver vendas <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <div className="prime-mini-stat"><span>Concluídas</span><strong>{saleStats.completedCount}</strong></div>
+            <div className="prime-mini-stat"><span>Concluíd{word.g}s</span><strong>{saleStats.completedCount}</strong></div>
             <div className="prime-mini-stat"><span>Ticket médio</span><strong>{saleStats.averageTicket === null ? "—" : money(saleStats.averageTicket)}</strong></div>
             <div className="prime-mini-stat"><span>Cancelad{word.g}s</span><strong>{saleStats.cancelledCount}</strong></div>
           </div>
@@ -339,7 +339,7 @@ export default async function DashboardPage() {
                   <strong className="block truncate">{sale.customer_name ?? "Cliente não informado"}</strong>
                   <small>{new Date(sale.sold_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" })} · {money(sale.total_amount)}</small>
                 </span>
-                <SaleStatusBadge status={sale.status} />
+                <SaleStatusBadge status={sale.status} masculine={word.g === "o"} />
               </Link>
             )) : (
               <div className="prime-inline-empty">

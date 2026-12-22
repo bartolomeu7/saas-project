@@ -6,12 +6,13 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { saleStatusLabel } from "@/types/sale";
 
-const STATUS_FILTERS: { label: string; value: "all" | "draft" | "completed" | "cancelled" | "courtesy" }[] = [
+const STATUS_FILTERS = (masculine: boolean): { label: string; value: "all" | "draft" | "completed" | "cancelled" | "courtesy" }[] => [
   { label: "Todos", value: "all" },
   { label: "Rascunho", value: "draft" },
-  { label: "Concluídas", value: "completed" },
-  { label: "Canceladas", value: "cancelled" },
+  { label: `${saleStatusLabel("completed", masculine)}s`, value: "completed" },
+  { label: `${saleStatusLabel("cancelled", masculine)}s`, value: "cancelled" },
   { label: "Cortesias", value: "courtesy" },
 ];
 
@@ -31,7 +32,7 @@ const PERIOD_FILTERS: { label: string; value: string }[] = [
   { label: "Personalizado", value: "custom" },
 ];
 
-export function SaleFilters() {
+export function SaleFilters({ masculine = false }: { masculine?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -58,7 +59,7 @@ export function SaleFilters() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex max-w-full flex-wrap rounded-md border border-border p-1">
-          {STATUS_FILTERS.map((filter) => (
+          {STATUS_FILTERS(masculine).map((filter) => (
             <button
               key={filter.value}
               type="button"

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { cap, customerWords, moduleName, nicheTexts, nouns, ownModuleLabel } from "../../src/config/niche-labels.ts";
 import { NICHES } from "../../src/config/niches.ts";
+import { saleStatusLabel } from "../../src/types/sale.ts";
 import { NAV_GROUPS } from "../../src/components/app/nav-items.ts";
 
 const items = NAV_GROUPS.flatMap((g) => g.items);
@@ -279,6 +280,11 @@ describe("salão e ramos de carro: atendimento por dentro das telas", () => {
     for (const niche of ["lanchonete", "acai"]) {
       assert.deepEqual(nouns(niche), { g: "o", sale: "pedido", sales: "pedidos", product: "produto", products: "produtos" }, niche);
     }
+  });
+
+  it("concluído/cancelado no masculino; rascunho e cortesia não mudam", () => {
+    assert.deepEqual(["completed", "cancelled", "draft", "courtesy"].map((s) => saleStatusLabel(s, true)), ["Concluído", "Cancelado", "Rascunho", "Cortesia"]);
+    assert.deepEqual(["completed", "cancelled"].map((s) => saleStatusLabel(s)), ["Concluída", "Cancelada"]);
   });
 
   it("exemplos do Assistente, das mensagens e das preferências são só do salão", () => {
