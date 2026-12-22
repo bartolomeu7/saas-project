@@ -5,6 +5,7 @@ import { getCurrentCompany } from "@/lib/companies/queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getSaleById } from "@/lib/sales/queries";
 import { getSaleSegmentHints } from "@/config/sale-segments";
+import { cap, nouns } from "@/config/niche-labels";
 import { listAuditLogsForEntity } from "@/lib/audit/queries";
 import { getLoyaltySettings, getLoyaltyAccount } from "@/lib/loyalty/queries";
 import { calculateMarginPercentage, saleBalanceDue } from "@/types/sale";
@@ -48,6 +49,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
   }
 
   const hints = getSaleSegmentHints(current.company.business_type, current.company.niche);
+  const word = nouns(current.company.niche);
   const auditLogs = await listAuditLogsForEntity(current.company.id, "sale", sale.id);
 
   const isDraft = sale.status === "draft";
@@ -89,10 +91,10 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
           href="/app/vendas"
           className="text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
-          ← Voltar para Vendas
+          ← Voltar para {cap(word.sales)}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Venda {saleNumber(sale.id)}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{cap(word.sale)} {saleNumber(sale.id)}</h1>
           <SaleStatusBadge status={sale.status} />
         </div>
         <p className="text-sm text-muted-foreground">
@@ -116,7 +118,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
 
       {canCancel && (
         <div>
-          <CancelSaleButton saleId={sale.id} />
+          <CancelSaleButton saleId={sale.id} noun={word.sale} />
         </div>
       )}
 
@@ -182,7 +184,7 @@ export default async function SaleDetailPage({ params: paramsPromise }: { params
                 </p>
               )}
               {/* key: qualquer mudança na venda limpa o aviso da tentativa anterior */}
-              <CompleteSaleButton key={sale.updated_at} saleId={sale.id} />
+              <CompleteSaleButton key={sale.updated_at} saleId={sale.id} noun={word.sale} />
               {canCourtesy && (
                 <div className="mt-4">
                   <CourtesySaleForm key={sale.updated_at} saleId={sale.id} />

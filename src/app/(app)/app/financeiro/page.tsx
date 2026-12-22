@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { ownModuleLabel } from "@/config/niche-labels";
+import { nouns, ownModuleLabel } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
 import { getFinanceWorkspace, RECEIVABLES_LIMIT } from "@/lib/finance/queries";
@@ -207,12 +207,13 @@ export default async function FinancePage({
     const shown = filterDebts(debts, query);
     const listed = receivables.reduce((sum, row) => sum + row.outstanding_amount, 0);
     const templates = await getMessageTemplates(current.company.id);
+    const word = nouns(current.company.niche);
     return (
       <PageShell current="receber" niche={current.company.niche}>
         <div className="grid gap-3 sm:grid-cols-3">
           <Kpi label="A receber" value={money(dashboard.accountsReceivable)} />
-          <Kpi label="Vencidas" value={String(dashboard.overdueReceivableCount)} detail="vendas pendentes" />
-          <Kpi label="Clientes devendo" value={String(debts.filter((debt) => debt.customerId).length)} detail={`${receivables.length} venda${receivables.length === 1 ? "" : "s"} em aberto`} />
+          <Kpi label="Vencidas" value={String(dashboard.overdueReceivableCount)} detail={`${word.sales} pendentes`} />
+          <Kpi label="Clientes devendo" value={String(debts.filter((debt) => debt.customerId).length)} detail={`${receivables.length} ${receivables.length === 1 ? word.sale : word.sales} em aberto`} />
         </div>
 
         {!canOperate && (
@@ -240,14 +241,14 @@ export default async function FinancePage({
         ) : null}
 
         {shown.length ? (
-          <CustomerDebts debts={shown} companyName={current.company.name} canOperate={canOperate} template={templates.charge} />
+          <CustomerDebts debts={shown} companyName={current.company.name} canOperate={canOperate} template={templates.charge} sale={word.sale} sales={word.sales} />
         ) : (
           <div className="rounded-xl border border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
             {query ? "Nenhum cliente com valor em aberto para essa busca." : "Nenhum recebível pendente."}
           </div>
         )}
         {listed < dashboard.accountsReceivable - 0.005 && (
-          <p className="text-xs text-muted-foreground">Mostrando as {RECEIVABLES_LIMIT} vendas pendentes mais antigas; o total a receber acima considera todas.</p>
+          <p className="text-xs text-muted-foreground">Mostrando as {RECEIVABLES_LIMIT} {word.sales} pendentes mais antigas; o total a receber acima considera todas.</p>
         )}
       </PageShell>
     );

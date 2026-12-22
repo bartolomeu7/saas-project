@@ -34,17 +34,19 @@ export function SaleTable({
   sales,
   currentRole,
   currentUserId,
+  noun = "venda",
 }: {
   sales: SaleWithCustomer[];
   currentRole: CompanyRole;
   currentUserId: string | null;
+  noun?: string;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
       <Table className="w-full text-sm sm:min-w-[640px]">
         <TableHeader className="bg-secondary/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
           <TableRow>
-            <TableHead className="px-4 py-3 font-semibold">Venda</TableHead>
+            <TableHead className="px-4 py-3 font-semibold">{noun.charAt(0).toUpperCase() + noun.slice(1)}</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold md:table-cell">Cliente</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold sm:table-cell">Data</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold xl:table-cell">Itens</TableHead>
@@ -65,7 +67,7 @@ export function SaleTable({
                 >
                   Ver
                 </Link>
-                {canCancel(sale, currentRole, currentUserId) && <CancelSaleButton saleId={sale.id} />}
+                {canCancel(sale, currentRole, currentUserId) && <CancelSaleButton saleId={sale.id} noun={noun} />}
               </>
             );
 

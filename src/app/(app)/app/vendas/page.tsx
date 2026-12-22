@@ -17,7 +17,7 @@ import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { SaleStatus, SalePaymentStatus } from "@/types/sale";
 import type { SalePeriod } from "@/lib/sales/queries";
-import { moduleName, nicheTexts } from "@/config/niche-labels";
+import { cap, moduleName, nicheTexts, nouns } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Vendas",
@@ -62,6 +62,7 @@ export default async function SalesPage({
   const companyId = current.company.id;
   const hints = getSaleSegmentHints(current.company.business_type, current.company.niche);
   const texts = nicheTexts(current.company.niche);
+  const word = nouns(current.company.niche);
 
   const q = searchParams?.q ?? "";
   const status = parseStatus(searchParams?.status);
@@ -110,11 +111,11 @@ export default async function SalesPage({
       ) : (
         <>
           {/* vindo dos Relatórios, a lista é das concluídas: o primeiro cartão conta as abertas, e precisa dizer isso */}
-          <SaleStats stats={stats} totalLabel={byCompletion ? "Vendas abertas no período" : undefined} />
+          <SaleStats stats={stats} totalLabel={byCompletion ? `${cap(word.sales)} abertas no período` : `${cap(word.sales)} no período`} />
 
           {byCompletion && range.from && range.to ? (
             <p role="status" className="rounded-lg border border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
-              Vendas concluídas de {formatDate(range.from)} a {formatDate(range.to)}, pela data da conclusão.{" "}
+              {cap(word.sales)} concluídas de {formatDate(range.from)} a {formatDate(range.to)}, pela data da conclusão.{" "}
               <Link href="/app/vendas" className="font-medium text-primary hover:underline">Limpar filtro</Link>
             </p>
           ) : null}
@@ -126,23 +127,24 @@ export default async function SalesPage({
 
           {result.sales.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              Nenhuma venda encontrada com esses filtros.
+              Nenhuma {word.sale} encontrada com esses filtros.
             </p>
           ) : (
             <>
-              <ListSummary page={result.page} pageSize={result.pageSize} total={result.total} itemLabel="venda" itemLabelPlural="vendas" />
+              <ListSummary page={result.page} pageSize={result.pageSize} total={result.total} itemLabel={word.sale} itemLabelPlural={word.sales} />
               <SaleTable
                 sales={result.sales}
                 currentRole={current.role}
                 currentUserId={user?.id ?? null}
+                noun={word.sale}
               />
               <Pagination
                 page={result.page}
                 pageSize={result.pageSize}
                 total={result.total}
                 basePath="/app/vendas"
-                itemLabel="venda"
-                itemLabelPlural="vendas"
+                itemLabel={word.sale}
+                itemLabelPlural={word.sales}
                 searchParams={{
                   q: searchParams?.q,
                   status: searchParams?.status,

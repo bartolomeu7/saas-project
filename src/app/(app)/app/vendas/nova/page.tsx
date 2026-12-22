@@ -6,7 +6,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { NewSaleButton } from "@/components/app/new-sale-button";
-import { moduleName, nicheTexts } from "@/config/niche-labels";
+import { moduleName, nicheTexts, nouns } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Nova venda",
@@ -27,6 +27,7 @@ export default async function NewSalePage() {
   const current = (await getCurrentCompany())!;
   const supabase = await createSessionClient();
   const newSaleTitle = nicheTexts(current.company.niche).newSaleLabel ?? "Nova venda";
+  const word = nouns(current.company.niche);
   const salesBack = moduleName(current.company.niche, "/app/vendas", "Vendas").label;
 
   const [{ count: productCount }, { count: serviceCount }] = await Promise.all([
@@ -80,13 +81,13 @@ export default async function NewSalePage() {
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
           <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
         </span>
-        <p className="font-medium text-foreground">Iniciar uma nova venda balcão</p>
+        <p className="font-medium text-foreground">Iniciar uma nova {word.sale === "venda" ? "venda balcão" : word.sale}</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Uma venda em rascunho será criada e você poderá adicionar cliente,
+          {word.sale === "venda" ? "Uma venda" : `Uma ${word.sale}`} em rascunho será criada e você poderá adicionar cliente,
           itens e pagamento na tela seguinte.
         </p>
         <div className="mt-2">
-          <NewSaleButton />
+          <NewSaleButton noun={word.sale} />
         </div>
       </div>
     </div>

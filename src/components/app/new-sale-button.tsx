@@ -9,11 +9,11 @@ import { SubmitButton } from "@/components/shared/auth/submit-button";
  * <form action={...}> só invoca a Server Action numa submissão real,
  * nunca por navegação, refresh, back/forward ou prefetch de <Link>.
  */
-export function NewSaleButton() {
+export function NewSaleButton({ noun = "venda" }: { noun?: string }) {
   return (
     <form action={createSaleAction}>
-      <SubmitButton pendingLabel="Iniciando venda..." className="w-full sm:w-fit">
-        Iniciar venda
+      <SubmitButton pendingLabel={`Iniciando ${noun}...`} className="w-full sm:w-fit">
+        Iniciar {noun}
       </SubmitButton>
     </form>
   );

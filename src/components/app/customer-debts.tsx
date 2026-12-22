@@ -12,12 +12,17 @@ export function CustomerDebts({
   companyName,
   canOperate,
   template,
+  sale = "venda",
+  sales = "vendas",
 }: {
   debts: CustomerDebt[];
   companyName: string;
   canOperate: boolean;
   /** mensagem de cobrança personalizada */
   template?: string;
+  /** Como o ramo chama a venda, no singular e no plural. */
+  sale?: string;
+  sales?: string;
 }) {
   return (
     <ul className="grid gap-3">
@@ -32,7 +37,7 @@ export function CustomerDebts({
                   {debt.customerId ? <Link href={`/app/clientes/${debt.customerId}`} className="hover:underline">{debt.name}</Link> : debt.name}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {count} venda{count === 1 ? "" : "s"} em aberto · desde {saleDate(debt.since)}
+                  {count} {count === 1 ? sale : sales} em aberto · desde {saleDate(debt.since)}
                   {debt.phone ? ` · ${debt.phone}` : ""}
                 </p>
               </div>
