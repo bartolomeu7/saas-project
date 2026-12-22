@@ -138,6 +138,9 @@ export interface NicheTexts {
   productsName: string;
   productsCount: string;
   quoteProductType: string;
+  /** "cobrança" / "material" no singular, para botões e títulos. */
+  saleNoun: string;
+  productNoun: string;
 }
 
 const CAR_TEXTS = {
@@ -186,6 +189,8 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     productsName: "Materiais",
     productsCount: "material(is)",
     quoteProductType: "Material",
+    saleNoun: "cobrança",
+    productNoun: "material",
   },
   lava_rapido: { ...CAR_TEXTS, suggestedServiceCategories: ["Lavagem", "Enceramento", "Higienização interna", "Polimento"] },
   estetica_automotiva: { ...CAR_TEXTS, suggestedServiceCategories: ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"] },
@@ -223,6 +228,19 @@ const NICHE_NAMES: Record<string, Names> = {
   loja_roupas: LOJA_ROUPAS,
   estetica: SALAO,
 };
+
+/** Palavras de venda e produto do ramo, no singular e no plural; sem palavra própria valem as de sempre. */
+export function nouns(niche: string | null | undefined) {
+  const t = nicheTexts(niche);
+  return {
+    sale: t.saleNoun ?? "venda",
+    sales: t.salesName?.toLowerCase() ?? "vendas",
+    product: t.productNoun ?? "produto",
+    products: t.productsName?.toLowerCase() ?? "produtos",
+  };
+}
+
+export const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** Nome que o próprio ramo deu ao módulo (não vale o nome comum a todos os ramos); sem ele, quem chama usa o título de sempre. */
 export function ownModuleLabel(niche: string | null | undefined, href: string): string | undefined {

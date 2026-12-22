@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { cap, nouns } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { listActiveCategories } from "@/lib/product-categories/queries";
 import { getProductSegmentHints } from "@/config/product-segments";
@@ -15,6 +16,7 @@ export default async function NewProductPage() {
   const current = (await getCurrentCompany())!;
   const categories = await listActiveCategories(current.company.id);
   const hints = getProductSegmentHints(current.company.business_type);
+  const word = nouns(current.company.niche);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
@@ -23,9 +25,9 @@ export default async function NewProductPage() {
           href="/app/produtos"
           className="text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
-          ← Voltar para Produtos
+          ← Voltar para {cap(word.products)}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Novo produto</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Novo {word.product}</h1>
         <p className="text-sm text-muted-foreground">
           Apenas o nome é obrigatório — os demais campos podem ser preenchidos depois.
         </p>
@@ -36,7 +38,7 @@ export default async function NewProductPage() {
           action={createProductAction}
           categories={categories}
           segmentHints={hints}
-          submitLabel="Salvar produto"
+          submitLabel={`Salvar ${word.product}`}
           canViewCost={can(current.role, "cost.view")}
         />
       </div>

@@ -27,7 +27,7 @@ const initialState: ActionResult = {};
  * pede o motivo antes de confirmar; o estoque de produtos é restaurado pela
  * própria Server Action.
  */
-export function CancelSaleButton({ saleId }: { saleId: string }) {
+export function CancelSaleButton({ saleId, noun = "venda" }: { saleId: string; noun?: string }) {
   const action = cancelSaleAction.bind(null, saleId);
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -44,12 +44,12 @@ export function CancelSaleButton({ saleId }: { saleId: string }) {
           type="button"
           className="whitespace-nowrap text-sm font-medium text-destructive underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Cancelar venda
+          Cancelar {noun}
         </button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancelar venda</DialogTitle>
+          <DialogTitle>Cancelar {noun}</DialogTitle>
           <DialogDescription>
             Informe o motivo do cancelamento. O estoque de produtos será restaurado, os pagamentos ficam como estornados e os pontos de fidelidade são devolvidos ou retirados. Se a venda veio de um atendimento da Agenda, ele volta para &ldquo;agendado&rdquo; e deixa de contar como concluído nos relatórios.
           </DialogDescription>

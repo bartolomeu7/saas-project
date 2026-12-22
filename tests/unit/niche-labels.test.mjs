@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { moduleName, nicheTexts, ownModuleLabel } from "../../src/config/niche-labels.ts";
+import { cap, moduleName, nicheTexts, nouns, ownModuleLabel } from "../../src/config/niche-labels.ts";
 import { NICHES } from "../../src/config/niches.ts";
 import { NAV_GROUPS } from "../../src/components/app/nav-items.ts";
 
@@ -250,5 +250,18 @@ describe("construção civil: palavras dentro das telas", () => {
     assert.equal(ownModuleLabel("construcao_civil", "/app/financeiro"), "Dinheiro");
     assert.equal(ownModuleLabel("generico", "/app/financeiro"), undefined);
     assert.equal(ownModuleLabel(null, "/app/financeiro"), undefined);
+  });
+});
+
+describe("construção civil: palavras de cobrança e material nas telas", () => {
+  it("a obra diz cobrança e material", () => {
+    assert.deepEqual(nouns("construcao_civil"), { sale: "cobrança", sales: "cobranças", product: "material", products: "materiais" });
+    assert.equal(cap("cobrança"), "Cobrança");
+  });
+
+  it("os outros ramos e o genérico seguem com venda e produto", () => {
+    for (const niche of [...Object.keys(NICHES).filter((n) => n !== "construcao_civil"), "generico", null, undefined, "sumiu"]) {
+      assert.deepEqual(nouns(niche), { sale: "venda", sales: "vendas", product: "produto", products: "produtos" }, String(niche));
+    }
   });
 });

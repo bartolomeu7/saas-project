@@ -15,7 +15,7 @@ import type { StockLevel } from "@/types/product";
 import { getStockLevel } from "@/types/product";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { moduleName } from "@/config/niche-labels";
+import { cap, moduleName, nouns } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Estoque" };
 
@@ -34,6 +34,7 @@ export default async function StockPage({
 }) {
   const searchParams = await searchParamsPromise;
   const current = (await getCurrentCompany())!;
+  const word = nouns(current.company.niche);
   const search = (searchParams?.q ?? "").slice(0, 80);
   const levelFilter = (LEVEL_FILTERS.find((item) => item.value === searchParams?.nivel)?.value ?? "") as "" | StockLevel;
   const [result, listed, movements] = await Promise.all([
@@ -51,10 +52,10 @@ export default async function StockPage({
     <div className="prime-module-page prime-module-page--estoque flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         title={moduleName(current.company.niche, "/app/estoque", "Estoque").label}
-        description="Visão operacional do saldo, alertas e ajustes de produtos."
+        description={`Visão operacional do saldo, alertas e ajustes de ${word.products}.`}
         actions={
           <Link href="/app/produtos" className={cn(buttonVariants({ variant: "outline" }))}>
-            Gerenciar produtos
+            Gerenciar {word.products}
           </Link>
         }
       />
@@ -68,7 +69,7 @@ export default async function StockPage({
       <section className="overflow-hidden rounded-xl border border-border bg-card/40" aria-labelledby="estoque-atencao">
         <div className="border-b border-border bg-secondary/40 p-4">
           <h2 id="estoque-atencao" className="font-semibold">
-            Produtos que precisam de atenção
+            {cap(word.products)} que precisam de atenção
           </h2>
           {attention.length > 20 && (
             <p className="mt-0.5 text-xs text-muted-foreground">Mostrando os 20 primeiros de {attention.length}.</p>
@@ -115,7 +116,7 @@ export default async function StockPage({
 
       <section className="overflow-hidden rounded-xl border border-border bg-card/40" aria-labelledby="estoque-lista">
         <div className="flex flex-col gap-3 border-b border-border bg-secondary/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="estoque-lista" className="font-semibold">Saldo por produto</h2>
+          <h2 id="estoque-lista" className="font-semibold">Saldo por {word.product}</h2>
           <form className="flex w-full flex-wrap items-center gap-2 sm:max-w-xl" role="search">
             <div className="relative min-w-[12rem] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -123,8 +124,8 @@ export default async function StockPage({
                 name="q"
                 type="search"
                 defaultValue={search}
-                aria-label="Buscar produto no estoque"
-                placeholder="Buscar produto, SKU ou código..."
+                aria-label={`Buscar ${word.product} no estoque`}
+                placeholder={`Buscar ${word.product}, SKU ou código...`}
                 className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
@@ -142,13 +143,13 @@ export default async function StockPage({
           </form>
         </div>
         {listed.products.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">Nenhum produto encontrado com esse filtro.</p>
+          <p className="p-8 text-center text-sm text-muted-foreground">Nenhum {word.product} encontrado com esse filtro.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Produto</th>
+                  <th className="px-4 py-2 font-medium">{cap(word.product)}</th>
                   <th className="px-3 py-2 text-right font-medium">Atual</th>
                   <th className="px-3 py-2 text-right font-medium">Mínimo</th>
                   <th className="px-4 py-2 font-medium">Situação</th>
@@ -181,7 +182,7 @@ export default async function StockPage({
         )}
         {listed.total > LIST_LIMIT && (
           <p className="border-t border-border p-3 text-xs text-muted-foreground">
-            Mostrando {LIST_LIMIT} de {listed.total} produtos. Use a busca para achar o restante.
+            Mostrando {LIST_LIMIT} de {listed.total} {word.products}. Use a busca para achar o restante.
           </p>
         )}
       </section>
@@ -199,7 +200,7 @@ export default async function StockPage({
               <thead className="text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2 font-medium">Quando</th>
-                  <th className="px-3 py-2 font-medium">Produto</th>
+                  <th className="px-3 py-2 font-medium">{cap(word.product)}</th>
                   <th className="px-3 py-2 font-medium">Origem</th>
                   <th className="px-3 py-2 text-right font-medium">Variação</th>
                   <th className="px-3 py-2 text-right font-medium">Saldo</th>

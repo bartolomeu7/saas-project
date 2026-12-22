@@ -32,7 +32,7 @@ function useBlockUnsaved() {
  * extra. A proteção real contra duplicidade é do banco (complete_sale
  * trava a linha da venda), isto aqui é só UX.
  */
-export function CompleteSaleButton({ saleId }: { saleId: string }) {
+export function CompleteSaleButton({ saleId, noun = "venda" }: { saleId: string; noun?: string }) {
   const action = completeSaleAction.bind(null, saleId);
   const [state, formAction] = useFormState(action, initialState);
   const unsaved = useBlockUnsaved();
@@ -42,7 +42,7 @@ export function CompleteSaleButton({ saleId }: { saleId: string }) {
       <FormMessage state={state} />
       {unsaved.alert}
       <SubmitButton state={state} pendingLabel="Concluindo..." className="w-full sm:w-fit">
-        Concluir venda
+        Concluir {noun}
       </SubmitButton>
     </form>
   );

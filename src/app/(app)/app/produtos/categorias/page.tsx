@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { cap, nouns } from "@/config/niche-labels";
 import { listCategories } from "@/lib/product-categories/queries";
 import { createSessionClient } from "@/lib/supabase/server";
 import { CategoryTable } from "@/components/app/category-table";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 
 export default async function ProductCategoriesPage() {
   const current = (await getCurrentCompany())!;
+  const word = nouns(current.company.niche);
   const categories = await listCategories({ companyId: current.company.id });
 
   // Contagem de produtos por categoria, para avisar antes de desativar.
@@ -41,13 +43,13 @@ export default async function ProductCategoriesPage() {
             href="/app/produtos"
             className="text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
-            ← Voltar para Produtos
+            ← Voltar para {cap(word.products)}
           </Link>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-            Categorias de produtos
+            Categorias de {word.products}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Organize seus produtos em categorias.
+            Organize {word.product === "produto" ? "seus produtos" : `seus ${word.products}`} em categorias.
           </p>
         </div>
         <Link

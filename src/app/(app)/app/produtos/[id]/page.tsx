@@ -5,6 +5,7 @@ import { DollarSign, TrendingUp, Package, AlertTriangle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { cap, nouns } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { getProductById, getProductPhotoSrc } from "@/lib/products/queries";
 import { ProductPhotoCard } from "@/components/app/product-photo-card";
@@ -45,6 +46,7 @@ export default async function ProductDetailPage({
   const photo = await getProductPhotoSrc(current.company.id, product.id);
   const auditLogs = await listAuditLogsForEntity(current.company.id, "product", product.id);
   const margin = calculateMargin(product.cost_price, product.sale_price);
+  const word = nouns(current.company.niche);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
@@ -53,7 +55,7 @@ export default async function ProductDetailPage({
           href="/app/produtos"
           className="text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
-          ← Voltar para Produtos
+          ← Voltar para {cap(word.products)}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>

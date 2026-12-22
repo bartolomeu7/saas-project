@@ -15,7 +15,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { ProductStatus, StockLevel } from "@/types/product";
-import { moduleName } from "@/config/niche-labels";
+import { cap, moduleName, nouns } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Produtos",
@@ -72,12 +72,13 @@ export default async function ProductsPage({
   ]);
 
   const hasAnyProduct = stats.total > 0;
+  const word = nouns(current.company.niche);
 
   return (
     <div className="prime-module-page prime-module-page--produtos flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         title={moduleName(current.company.niche, "/app/produtos", hints.productsLabel).label}
-        description="Cadastre e organize os produtos da sua empresa."
+        description={`Cadastre e organize ${word.product === "produto" ? "os produtos da sua empresa" : `os ${word.products} da sua obra`}.`}
         actions={
           <>
             <Link
@@ -87,7 +88,7 @@ export default async function ProductsPage({
               Categorias
             </Link>
             <Link href="/app/produtos/novo" className={cn(buttonVariants())}>
-              + Novo produto
+              + Novo {word.product}
             </Link>
           </>
         }
@@ -115,19 +116,19 @@ export default async function ProductsPage({
 
           {result.products.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              Nenhum produto encontrado com esses filtros.
+              Nenhum {word.product} encontrado com esses filtros.
             </p>
           ) : (
             <>
-              <ListSummary page={result.page} pageSize={result.pageSize} total={result.total} itemLabel="produto" itemLabelPlural="produtos" />
+              <ListSummary page={result.page} pageSize={result.pageSize} total={result.total} itemLabel={word.product} itemLabelPlural={word.products} />
               <ProductTable products={result.products} />
               <Pagination
                 page={result.page}
                 pageSize={result.pageSize}
                 total={result.total}
                 basePath="/app/produtos"
-                itemLabel="produto"
-                itemLabelPlural="produtos"
+                itemLabel={word.product}
+                itemLabelPlural={word.products}
                 searchParams={{
                   q: searchParams?.q,
                   status: searchParams?.status,
