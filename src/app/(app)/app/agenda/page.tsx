@@ -45,7 +45,7 @@ import { APPOINTMENT_STATUS_LABELS } from "@/types/appointment";
 import { cn } from "@/lib/utils";
 import { getCurrentOpenCashRegister } from "@/lib/cash-register/queries";
 import { getMessageTemplates } from "@/lib/messages/queries";
-import { moduleName } from "@/config/niche-labels";
+import { moduleName, nouns } from "@/config/niche-labels";
 
 export const generateMetadata = () => moduleTitle("/app/agenda", "Agenda");
 
@@ -261,6 +261,7 @@ export default async function AgendaPage({
             professionalId={professional}
             registerOpen={registerOpen}
             companyName={current.company.name}
+            saleWord={nouns(current.company.niche)}
             formData={formData}
             blocks={blocks}
             templates={templates}

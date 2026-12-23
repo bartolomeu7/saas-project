@@ -13,12 +13,15 @@ export function CustomerPackagesTab({
   models,
   packages,
   canManage,
+  saleWord = { sale: "venda", g: "a" },
 }: {
   customerId: string;
   customerActive: boolean;
   models: PackageModel[];
   packages: CustomerPackage[];
   canManage: boolean;
+  /** A palavra do ramo para a cobrança (venda, atendimento…); `g` é "o" ou "a". */
+  saleWord?: { sale: string; g: string };
 }) {
   const today = todayDateSaoPaulo();
 
@@ -55,7 +58,7 @@ export function CustomerPackagesTab({
                 <p className="text-sm text-muted-foreground">
                   {formatCurrency(pack.price)} · comprado em {formatDate(pack.created_at)} ·{" "}
                   {pack.expires_on ? `vence em ${formatDate(pack.expires_on)}` : "sem validade"} ·{" "}
-                  <Link href={`/app/vendas/${pack.sale_id}`} className="text-primary underline-offset-2 hover:underline">Ver a venda</Link>
+                  <Link href={`/app/vendas/${pack.sale_id}`} className="text-primary underline-offset-2 hover:underline">Ver {saleWord.g} {saleWord.sale}</Link>
                 </p>
                 <ul className="mt-2 grid gap-1 text-sm">
                   {pack.credits.map((credit) => (

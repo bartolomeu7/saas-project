@@ -383,3 +383,17 @@ describe("gráfico do Início", () => {
     assert.doesNotMatch(src, /"venda" : "vendas"/);
   });
 });
+
+describe("Agenda, Pacotes e orçamento: sem 'venda' fixa", () => {
+  const src = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+  it("a janela do agendamento e a aba Pacotes usam a palavra do ramo", () => {
+    assert.doesNotMatch(src("src/components/app/agenda-week-calendar.tsx"), /Ver a venda|>Venda</);
+    assert.doesNotMatch(src("src/components/app/customer-packages-tab.tsx"), /Ver a venda/);
+    assert.match(src("src/app/(app)/app/agenda/page.tsx"), /saleWord=\{nouns\(/);
+  });
+
+  it("serviço do orçamento vem com a unidade por extenso", () => {
+    assert.doesNotMatch(src("src/components/app/quote-form.tsx"), /"serv"/);
+  });
+});

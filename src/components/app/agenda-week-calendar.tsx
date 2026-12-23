@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { AppointmentStatusForm, CompleteAppointmentForm, CompletePackageForm, PackageChargeForm, ReopenPackageSessionForm, RescheduleForm } from "@/components/app/agenda-action-forms";
 import { hasPackageItems, isPackageOnly } from "@/lib/agenda/items";
+import { cap } from "@/config/niche-labels";
 import {
   AGENDA_VISUAL_LABELS,
   appointmentVisualState,
@@ -71,6 +72,8 @@ interface AgendaWeekCalendarProps {
   registerOpen: boolean;
   /** Nome da empresa, usado na mensagem de WhatsApp. */
   companyName: string;
+  /** A palavra do ramo para a cobrança do atendimento (venda, atendimento…); `g` é "o" ou "a". */
+  saleWord?: { sale: string; g: string };
   /** Mensagens prontas personalizadas pela empresa. */
   templates: MessageTemplates;
   /** O que o formulário de novo agendamento precisa (aberto ao tocar num horário vazio). */
@@ -91,6 +94,7 @@ export function AgendaWeekCalendar({
   professionalId,
   registerOpen,
   companyName,
+  saleWord = { sale: "venda", g: "a" },
   templates,
   formData,
   blocks,
@@ -255,7 +259,7 @@ export function AgendaWeekCalendar({
 
       <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
         <DialogContent>
-          {selected ? <AppointmentDetails appointment={selected} now={now} registerOpen={registerOpen} companyName={companyName} templates={templates} catalog={formData} /> : null}
+          {selected ? <AppointmentDetails appointment={selected} now={now} registerOpen={registerOpen} companyName={companyName} templates={templates} catalog={formData} saleWord={saleWord} /> : null}
         </DialogContent>
       </Dialog>
     </div>
@@ -339,7 +343,7 @@ function DayList({ days, byDay, todayDate, now, dayHref, onSelect, blocks, onNew
   );
 }
 
-function AppointmentDetails({ appointment, now, registerOpen, companyName, templates, catalog }: { appointment: Appointment; now: Date; registerOpen: boolean; companyName: string; templates: MessageTemplates; catalog: AgendaFormData }) {
+function AppointmentDetails({ appointment, now, registerOpen, companyName, templates, catalog, saleWord }: { appointment: Appointment; now: Date; registerOpen: boolean; companyName: string; templates: MessageTemplates; catalog: AgendaFormData; saleWord: { sale: string; g: string } }) {
   const state = appointmentVisualState(appointment, now);
   const open = appointment.status === "scheduled" || appointment.status === "confirmed";
   const date = dayKeyOf(appointment.starts_at);
@@ -381,10 +385,10 @@ function AppointmentDetails({ appointment, now, registerOpen, companyName, templ
         {appointment.cancellation_reason ? <div><dt className="text-xs text-muted-foreground">Motivo do cancelamento</dt><dd>{appointment.cancellation_reason}</dd></div> : null}
         {appointment.sale_id ? (
           <div>
-            <dt className="text-xs text-muted-foreground">Venda</dt>
+            <dt className="text-xs text-muted-foreground">{cap(saleWord.sale)}</dt>
             <dd>
               <Link href={`/app/vendas/${appointment.sale_id}`} className="text-primary underline-offset-2 hover:underline">
-                Ver a venda deste atendimento
+                Ver {saleWord.g} {saleWord.sale}
               </Link>
             </dd>
           </div>

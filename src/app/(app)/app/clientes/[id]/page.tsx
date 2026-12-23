@@ -233,6 +233,7 @@ export default async function CustomerDetailPage({
               models={packageModels}
               packages={customerPackages}
               canManage={current.role === "owner" || current.role === "admin"}
+              saleWord={nouns(current.company.niche)}
             />
           )}
 
