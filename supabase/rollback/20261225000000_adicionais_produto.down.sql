@@ -4,6 +4,7 @@ begin;
 
 revoke update (is_addon, accepts_addons) on public.products from authenticated;
 alter table public.products drop constraint if exists products_addon_not_accepts_addons;
+alter table public.products drop constraint if exists products_addon_no_stock_control;
 alter table public.products drop column if exists accepts_addons;
 alter table public.products drop column if exists is_addon;
 

@@ -43,7 +43,7 @@ describe("Adicionais no balcão: servidor", () => {
   it("o navegador só manda os ids; preço, custo e nome vêm do cadastro da empresa", () => {
     assert.match(actions, /addonIds: formData\.getAll\("addonIds"\)/);
     const block = actions.slice(actions.indexOf("const addonIds = [...new Set(parsed.data.addonIds)]"));
-    assert.match(block, /\.in\("id", addonIds\)\s*\.eq\("company_id", current\.company\.id\)\s*\.eq\("is_addon", true\)\s*\.eq\("status", "active"\)/);
+    assert.match(block, /\.in\("id", addonIds\)\s*\.eq\("company_id", current\.company\.id\)\s*\.eq\("is_addon", true\)\s*\.eq\("tracks_stock", false\)[^\n]*\s*\.eq\("status", "active"\)/);
     assert.match(block, /addons\.length !== addonIds\.length/);
     assert.match(block, /!product\.accepts_addons/);
     assert.match(block, /withAddons\(product,/);
@@ -61,6 +61,7 @@ describe("Adicionais no balcão: servidor", () => {
     const queries = read("src/lib/sales/queries.ts");
     const fn = queries.slice(queries.indexOf("export async function listAddonsForSale"));
     assert.match(fn.slice(0, 500), /\.select\("id, name, sale_price"\)/);
+    assert.match(fn.slice(0, 600), /\.eq\("tracks_stock", false\)/);
     assert.doesNotMatch(fn.slice(0, 500), /cost_price/);
   });
 });
@@ -73,7 +74,17 @@ describe("Adicionais: cadastro do produto e banco", () => {
     assert.match(form, /<option value="addon">/);
     const actions = read("src/lib/products/actions.ts");
     assert.match(actions, /is_addon: role === "addon", accepts_addons: role === "accepts"/);
-    assert.equal((actions.match(/\.\.\.addonFlags\(formData\)/g) ?? []).length, 2);
+    assert.equal((actions.match(/\.\.\.addon,/g) ?? []).length, 2);
+  });
+
+  it("só owner/admin definem o papel; sem o campo no formulário nada é apagado; adicional força sem controle de estoque", () => {
+    const actions = read("src/lib/products/actions.ts");
+    assert.match(actions, /if \(!canSet \|\| !formData\.has\("addonRole"\)\) return null;/);
+    assert.equal((actions.match(/addonFlags\(formData, canControlStock\)/g) ?? []).length, 2);
+    assert.equal((actions.match(/!addon\?\.is_addon/g) ?? []).length, 2);
+    const form = read("src/components/app/product-form.tsx");
+    assert.match(form, /\{canControlStock && \(\s*<div[^>]*>\s*<Label htmlFor="addonRole">/);
+    assert.match(form, /const stockOn = tracksStock && addonRole !== "addon"/);
   });
 
   it("migration cria os marcadores, a regra de um só papel e o grant; tem script de volta", () => {
@@ -81,9 +92,11 @@ describe("Adicionais: cadastro do produto e banco", () => {
     assert.match(up, /add column is_addon boolean not null default false/);
     assert.match(up, /add column accepts_addons boolean not null default false/);
     assert.match(up, /check \(not \(is_addon and accepts_addons\)\)/);
+    assert.match(up, /products_addon_no_stock_control check \(not \(is_addon and tracks_stock\)\)/);
     assert.match(up, /grant update \(is_addon, accepts_addons\) on public\.products to authenticated/);
     const down = read("supabase/rollback/20261225000000_adicionais_produto.down.sql");
     assert.match(down, /revoke update \(is_addon, accepts_addons\)/);
+    assert.match(down, /drop constraint if exists products_addon_no_stock_control/);
     assert.match(down, /drop column if exists is_addon/);
     assert.match(down, /drop column if exists accepts_addons/);
   });

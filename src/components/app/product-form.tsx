@@ -63,6 +63,9 @@ export function ProductForm({
   const [costPrice, setCostPrice] = useState(String(defaultValues?.cost_price ?? ""));
   const [salePrice, setSalePrice] = useState(String(defaultValues?.sale_price ?? ""));
   const [tracksStock, setTracksStock] = useState(defaultValues?.tracks_stock ?? true);
+  const [addonRole, setAddonRole] = useState(defaultValues?.is_addon ? "addon" : defaultValues?.accepts_addons ? "accepts" : "");
+  // adicional não controla estoque (vende sem saldo e não baixa)
+  const stockOn = tracksStock && addonRole !== "addon";
   // Edição (defaultValues presente) nunca deve poder sobrescrever o
   // estoque real através do formulário de cadastro — só a criação de um
   // produto novo define o estoque inicial livremente.
@@ -133,21 +136,24 @@ export function ProductForm({
             <input type="checkbox" name="showInCatalog" defaultChecked={defaultValues?.show_in_catalog ?? true} className="h-4 w-4" />
             Mostrar no catálogo online
           </label>
+          {canControlStock && (
           <div className="flex flex-col gap-2 sm:col-span-2">
             <Label htmlFor="addonRole">Adicionais</Label>
             <NativeSelect
               id="addonRole"
               name="addonRole"
-              defaultValue={defaultValues?.is_addon ? "addon" : defaultValues?.accepts_addons ? "accepts" : ""}
+              value={addonRole}
+              onChange={(event) => setAddonRole(event.target.value)}
             >
               <option value="">Produto comum</option>
               <option value="accepts">Aceita adicionais (ex.: açaí, lanche)</option>
               <option value="addon">É um adicional (ex.: granola, bacon)</option>
             </NativeSelect>
             <p className="text-xs text-muted-foreground">
-              Ao vender um produto que aceita adicionais, aparece a lista dos adicionais cadastrados, cada um com o seu preço. Cadastre o adicional com &ldquo;Controlar estoque&rdquo; desmarcado.
+              Ao vender um produto que aceita adicionais, aparece a lista dos adicionais cadastrados, cada um com o seu preço. Adicional vende sem controle de estoque.
             </p>
           </div>
+          )}
           <div className="flex flex-col gap-2 sm:col-span-2">
             <Label htmlFor="description">Descrição</Label>
             <textarea
@@ -270,7 +276,8 @@ export function ProductForm({
           <input
             type="checkbox"
             name="tracksStock"
-            checked={tracksStock}
+            checked={stockOn}
+            disabled={addonRole === "addon"}
             onChange={(event) => setTracksStock(event.target.checked)}
             className="mt-0.5 h-4 w-4"
           />
@@ -282,7 +289,7 @@ export function ProductForm({
           </span>
         </label>
         )}
-        {tracksStock && (
+        {stockOn && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="stockQuantity">Estoque atual</Label>

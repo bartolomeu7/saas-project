@@ -516,6 +516,7 @@ export async function listAddonsForSale(companyId: string): Promise<AddonPick[]>
     .select("id, name, sale_price")
     .eq("company_id", companyId)
     .eq("is_addon", true)
+    .eq("tracks_stock", false)
     .eq("status", "active")
     .order("name", { ascending: true })
     .limit(60); // shortcut: 60 adicionais cabem na tela; paginar só se alguém passar disso

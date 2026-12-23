@@ -369,6 +369,7 @@ export async function addSaleItemAction(
         .in("id", addonIds)
         .eq("company_id", current.company.id)
         .eq("is_addon", true)
+        .eq("tracks_stock", false) // adicional não baixa estoque; o banco também recusa adicional com controle
         .eq("status", "active");
       if (!addons || addons.length !== addonIds.length) return { error: "Adicional não encontrado ou inativo." };
       const priced = withAddons(product, addonIds.map((id) => addons.find((addon) => addon.id === id)!));
