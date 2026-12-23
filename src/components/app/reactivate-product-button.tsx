@@ -15,7 +15,7 @@ export function ReactivateProductButton({
       action={reactivateProductAction.bind(null, productId)}
       label="Reativar"
       title={`Reativar "${productName}"?`}
-      description="O produto voltará a aparecer como ativo."
+      description="Voltará a aparecer como ativo."
       confirmLabel="Reativar"
       triggerClassName="text-success"
     />

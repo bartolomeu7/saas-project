@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { cap, customerWords, moduleName, nicheTexts, nouns, ownModuleLabel } from "../../src/config/niche-labels.ts";
+import { cap, customerWords, moduleName, nicheTexts, nouns, ownModuleLabel, productGender } from "../../src/config/niche-labels.ts";
 import { NICHES } from "../../src/config/niches.ts";
 import { saleStatusLabel } from "../../src/types/sale.ts";
 import { NAV_GROUPS } from "../../src/components/app/nav-items.ts";
@@ -244,8 +244,8 @@ describe("construção civil: palavras dentro das telas", () => {
     for (const niche of Object.keys(NICHES).filter((n) => n !== "construcao_civil")) {
       const t = nicheTexts(niche);
       assert.equal(t.salesName, undefined, niche);
-      assert.equal(t.productsName, undefined, niche);
-      assert.equal(t.quoteProductType, undefined, niche);
+      if (niche !== "loja_roupas") assert.equal(t.productsName, undefined, niche);
+      if (niche !== "loja_roupas") assert.equal(t.quoteProductType, undefined, niche);
     }
   });
 
@@ -335,5 +335,22 @@ describe("abas que dependem de módulo (PR 2 das pendências)", () => {
     const { hiddenReportTabs } = await import("../../src/lib/reports/people.ts");
     assert.deepEqual(hiddenReportTabs([]), []);
     assert.deepEqual(hiddenReportTabs(["agenda", "orcamentos", "rh"]), ["agenda", "orcamentos", "comissao"]);
+  });
+});
+
+describe("loja de roupas: peça nas telas de produto", () => {
+  it("diz peça no feminino", () => {
+    const w = nouns("loja_roupas");
+    assert.equal(w.product, "peça");
+    assert.equal(w.products, "peças");
+    assert.deepEqual(productGender("loja_roupas"), { f: true, art: "a", newP: "Nova", noneP: "Nenhuma" });
+    assert.equal(nicheTexts("loja_roupas").productsCount, "peça(s)");
+  });
+
+  it("os outros ramos seguem no masculino", () => {
+    for (const niche of ["generico", "mercadinho", "construcao_civil", null]) {
+      assert.deepEqual(productGender(niche), { f: false, art: "o", newP: "Novo", noneP: "Nenhum" }, String(niche));
+    }
+    assert.equal(nouns("mercadinho").product, "produto");
   });
 });

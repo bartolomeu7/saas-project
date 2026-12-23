@@ -280,7 +280,7 @@ describe("Onda E (lote 2): Produtos, Serviços e Vendas no mesmo padrão, mesma 
 
     it(`${m.dir}: busca com rótulo acessível e ainda guiada pela URL (?q)`, () => {
       const search = read(`src/components/app/${m.search}.tsx`);
-      assert.match(search, /aria-label="Buscar /);
+      assert.match(search, /aria-label=\{?[`"]Buscar /);
       assert.match(search, /useSearchBox\(\)/);
       const hook = read("src/components/app/use-search-box.ts");
       assert.match(hook, /params\.set\("q", value\)/);

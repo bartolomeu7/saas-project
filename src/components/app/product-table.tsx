@@ -22,13 +22,13 @@ function formatMoney(value: number): string {
  * Tabela de produtos no visual de "data table": avatar, colunas extras só quando cabem e ações agrupadas.
  * No celular as ações ficam abaixo do nome (sem rolar para o lado). Mesmos dados, links e botões de antes.
  */
-export function ProductTable({ products }: { products: ProductWithCategory[] }) {
+export function ProductTable({ products, label = "Produto" }: { products: ProductWithCategory[]; label?: string }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
       <Table className="w-full text-sm sm:min-w-[640px]">
         <TableHeader className="bg-secondary/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
           <TableRow>
-            <TableHead className="px-4 py-3 font-semibold">Produto</TableHead>
+            <TableHead className="px-4 py-3 font-semibold">{label}</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold md:table-cell">SKU</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold lg:table-cell">Categoria</TableHead>
             <TableHead className="hidden px-4 py-3 font-semibold sm:table-cell">Preço de venda</TableHead>

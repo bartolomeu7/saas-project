@@ -15,7 +15,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { ListSummary, ListToolbar } from "@/components/app/list-toolbar";
 import { Pagination } from "@/components/app/pagination";
 import type { ProductStatus, StockLevel } from "@/types/product";
-import { cap, moduleName, nouns } from "@/config/niche-labels";
+import { cap, moduleName, nouns, productGender } from "@/config/niche-labels";
 
 export const generateMetadata = () => moduleTitle("/app/produtos", "Produtos");
 
@@ -71,12 +71,13 @@ export default async function ProductsPage({
 
   const hasAnyProduct = stats.total > 0;
   const word = nouns(current.company.niche);
+  const pg = productGender(current.company.niche);
 
   return (
     <div className="prime-module-page prime-module-page--produtos flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         title={moduleName(current.company.niche, "/app/produtos", hints.productsLabel).label}
-        description={`Cadastre e organize ${word.product === "produto" ? "os produtos da sua empresa" : `os ${word.products} da sua obra`}.`}
+        description={`Cadastre e organize ${pg.art}s ${word.products} da sua ${current.company.niche === "construcao_civil" ? "obra" : "empresa"}.`}
         actions={
           <>
             <Link
@@ -86,7 +87,7 @@ export default async function ProductsPage({
               Categorias
             </Link>
             <Link href="/app/produtos/novo" className={cn(buttonVariants())}>
-              + Novo {word.product}
+              + {pg.newP} {word.product}
             </Link>
           </>
         }
@@ -94,9 +95,9 @@ export default async function ProductsPage({
 
       {!hasAnyProduct ? (
         <EmptyState
-          title="Você ainda não possui produtos."
-          description="Cadastre seu primeiro produto para começar a organizar sua operação."
-          actionLabel="Adicionar produto"
+          title={`Você ainda não possui ${word.products}.`}
+          description={`Cadastre ${pg.f ? "sua primeira" : "seu primeiro"} ${word.product} para começar a organizar sua operação.`}
+          actionLabel={`Adicionar ${word.product}`}
           actionHref="/app/produtos/novo"
         />
       ) : (
@@ -108,18 +109,18 @@ export default async function ProductsPage({
           )}
 
           <ListToolbar className="sm:flex-col sm:items-stretch">
-            <ProductSearch />
+            <ProductSearch singular={word.product} plural={word.products} />
             <ProductFilters categories={categories} />
           </ListToolbar>
 
           {result.products.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              Nenhum {word.product} encontrado com esses filtros.
+              {pg.noneP} {word.product} encontrad{pg.art} com esses filtros.
             </p>
           ) : (
             <>
               <ListSummary page={result.page} pageSize={result.pageSize} total={result.total} itemLabel={word.product} itemLabelPlural={word.products} />
-              <ProductTable products={result.products} />
+              <ProductTable products={result.products} label={cap(word.product)} />
               <Pagination
                 page={result.page}
                 pageSize={result.pageSize}

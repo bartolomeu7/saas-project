@@ -3,16 +3,17 @@ import { PackagePlus, Pencil, PackageCheck, PackageX, ArrowRightLeft, History } 
 import type { AuditLog } from "@/types/audit";
 import { EmptyState } from "@/components/app/empty-state";
 import { formatQuantity } from "@/lib/products/stock-labels";
+import { cap } from "@/config/niche-labels";
 
-const ACTION_META: Record<string, { label: string; icon: LucideIcon }> = {
-  "product.created": { label: "Produto cadastrado", icon: PackagePlus },
+const ACTION_META = (noun: string, f: boolean): Record<string, { label: string; icon: LucideIcon }> => ({
+  "product.created": { label: `${cap(noun)} ${f ? "cadastrada" : "cadastrado"}`, icon: PackagePlus },
   "product.updated": { label: "Dados atualizados", icon: Pencil },
-  "product.activated": { label: "Produto reativado", icon: PackageCheck },
-  "product.deactivated": { label: "Produto desativado", icon: PackageX },
+  "product.activated": { label: `${cap(noun)} ${f ? "reativada" : "reativado"}`, icon: PackageCheck },
+  "product.deactivated": { label: `${cap(noun)} ${f ? "desativada" : "desativado"}`, icon: PackageX },
   "product.stock_adjusted": { label: "Estoque ajustado", icon: ArrowRightLeft },
   // O banco grava este ajuste como "product_stock_adjusted" (com sublinhado).
   product_stock_adjusted: { label: "Estoque ajustado", icon: ArrowRightLeft },
-};
+});
 
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
@@ -34,13 +35,14 @@ function describeMetadata(log: AuditLog): string | null {
   return null;
 }
 
-export function ProductHistoryList({ logs }: { logs: AuditLog[] }) {
+export function ProductHistoryList({ logs, noun = "produto", feminine = false }: { logs: AuditLog[]; noun?: string; feminine?: boolean }) {
+  const meta = ACTION_META(noun, feminine);
   if (logs.length === 0) {
     return (
       <EmptyState
         icon={History}
         title="Nenhuma atividade registrada ainda."
-        description="Cadastro, edições e ajustes de estoque deste produto vão aparecer aqui."
+        description={`Cadastro, edições e ajustes de estoque ${feminine ? "desta" : "deste"} ${noun} vão aparecer aqui.`}
       />
     );
   }
@@ -48,8 +50,8 @@ export function ProductHistoryList({ logs }: { logs: AuditLog[] }) {
   return (
     <ol className="flex flex-col gap-5">
       {logs.map((log) => {
-        const meta = ACTION_META[log.action] ?? { label: log.action, icon: History };
-        const Icon = meta.icon;
+        const m = meta[log.action] ?? { label: log.action, icon: History };
+        const Icon = m.icon;
         const detail = describeMetadata(log);
 
         return (
@@ -58,7 +60,7 @@ export function ProductHistoryList({ logs }: { logs: AuditLog[] }) {
               <Icon className="h-4 w-4" strokeWidth={1.75} />
             </span>
             <div>
-              <p className="text-sm font-medium text-foreground">{meta.label}</p>
+              <p className="text-sm font-medium text-foreground">{m.label}</p>
               {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
               <p className="text-xs text-muted-foreground">
                 {dateTimeFormatter.format(new Date(log.created_at))}

@@ -15,7 +15,7 @@ import type { StockLevel } from "@/types/product";
 import { getStockLevel } from "@/types/product";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { cap, moduleName, nouns } from "@/config/niche-labels";
+import { cap, moduleName, nouns, productGender } from "@/config/niche-labels";
 
 export const generateMetadata = () => moduleTitle("/app/estoque", "Estoque");
 
@@ -159,7 +159,7 @@ export default async function StockPage({
           </form>
         </div>
         {listed.products.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">Nenhum {word.product} encontrado com esse filtro.</p>
+          <p className="p-8 text-center text-sm text-muted-foreground">{productGender(current.company.niche).noneP} {word.product} encontrad{productGender(current.company.niche).art} com esse filtro.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
