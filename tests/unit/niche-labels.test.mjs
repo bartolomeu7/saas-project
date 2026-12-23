@@ -376,3 +376,10 @@ describe("palavras da venda nos Relatórios, Início e Agenda", () => {
     assert.equal(`d${nouns("lava_rapido").g}s ${nouns("lava_rapido").sales}`, "dos atendimentos");
   });
 });
+
+describe("gráfico do Início", () => {
+  it("o texto de cada dia usa a palavra do ramo", () => {
+    const src = readFileSync(new URL("../../src/app/(app)/app/page.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(src, /"venda" : "vendas"/);
+  });
+});
