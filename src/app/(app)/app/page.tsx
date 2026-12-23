@@ -316,7 +316,7 @@ export default async function DashboardPage() {
               data={dailyRevenue.map((point) => ({
                 label: point.label,
                 value: point.value,
-                detail: `${money(point.value)} · ${point.count} ${point.count === 1 ? "venda" : "vendas"}`,
+                detail: `${money(point.value)} · ${point.count} ${point.count === 1 ? word.sale : word.sales}`,
               }))}
             />
           </div>
