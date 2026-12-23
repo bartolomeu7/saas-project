@@ -36,5 +36,7 @@ const SALE_SEGMENT_HINTS: Partial<Record<BusinessType, SaleSegmentHints>> = {
 /** O ramo da empresa, quando tem texto próprio, vale mais que o tipo de empresa. */
 export function getSaleSegmentHints(businessType: BusinessType, niche?: string | null): SaleSegmentHints {
   const base = SALE_SEGMENT_HINTS[businessType] ?? DEFAULT_HINTS;
-  return { ...base, newSaleLabel: nicheTexts(niche).newSaleLabel ?? base.newSaleLabel };
+  // Com ramo escolhido, o botão usa a mesma palavra da tela ("Nova venda"); o tipo de empresa só decide quando não há ramo.
+  const fallback = niche ? DEFAULT_HINTS.newSaleLabel : base.newSaleLabel;
+  return { ...base, newSaleLabel: nicheTexts(niche).newSaleLabel ?? fallback };
 }

@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 import { submitCatalogOrderAction, type CatalogOrderState } from "@/lib/catalog/actions";
 import { catalogLayout, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
+import { nouns, productGender } from "@/config/niche-labels";
 import type { CatalogInfo } from "@/lib/catalog/public";
 
 const initialState: CatalogOrderState = {};
@@ -17,7 +18,10 @@ const field = "h-11 w-full min-w-0 rounded-md border bg-background px-3 text-bas
 const label = "grid gap-1 text-sm";
 
 export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; info: CatalogInfo; layout: ReturnType<typeof catalogLayout>; openedAt: number }) {
-  const word = layout.service ? "serviço" : "produto";
+  const nn = nouns(info.company.niche);
+  const word = layout.service ? "serviço" : nn.product;
+  const words = layout.service ? "serviços" : nn.products;
+  const um = !layout.service && productGender(info.company.niche).f ? "uma" : "um";
   const { sections } = layout;
   const hasItems = (name: string) => info.products.some((product) => sectionOf(product.category, sections) === name);
   const [section, setSection] = useState(() => sections.find(hasItems) ?? sections[0]);
@@ -94,7 +98,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
             ))}
           </nav>
         ) : null}
-        {info.products.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há {word}s neste catálogo.</p> : null}
+        {info.products.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há {words} neste catálogo.</p> : null}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {shown.map((product) => (
           <li key={product.id} className={`flex min-w-0 flex-col gap-2 rounded-lg border bg-card/40 p-3 ${cart[product.id] ? "border-primary ring-1 ring-primary" : ""}`}>
@@ -127,7 +131,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
       <section id="carrinho" aria-label="Carrinho" className="grid scroll-mt-4 gap-3">
         <h2 className="text-lg font-semibold">Seu carrinho</h2>
         {lines.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione um {word} para fazer o pedido.</p>
+          <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione {um} {word} para fazer o pedido.</p>
         ) : (
           <ul className="grid gap-2">
             {lines.map((line) => (

@@ -65,13 +65,13 @@ export default async function PurchasesPage({
         description="Pedido → recebimento → estoque → conta a pagar."
         actions={
           <Link href="/app/compras/nova" className={cn(buttonVariants())}>
-            + Novo pedido
+            + Novo pedido de compra
           </Link>
         }
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <MetricCard label="Pedidos" value={String(stats.totalOrders)} icon={ClipboardList} />
+        <MetricCard label="Pedidos de compra" value={String(stats.totalOrders)} icon={ClipboardList} />
         <MetricCard label="Em aberto" value={String(stats.ordered)} icon={Truck} />
         <MetricCard label="Recebimento parcial" value={String(stats.partiallyReceived)} icon={PackageOpen} />
         <MetricCard label="Recebidos" value={String(stats.received)} icon={PackageCheck} />
@@ -82,7 +82,7 @@ export default async function PurchasesPage({
         <EmptyState
           title="Nenhum pedido de compra ainda."
           description="Crie o primeiro para conectar compras ao estoque."
-          actionLabel="Novo pedido"
+          actionLabel="Novo pedido de compra"
           actionHref="/app/compras/nova"
           icon={ClipboardList}
         />

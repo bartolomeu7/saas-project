@@ -5,11 +5,13 @@ import { getCommissionReport } from "@/lib/reports/commission-queries";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 import type { ReportRange } from "@/types/report";
+import type { NicheNouns } from "@/config/niche-labels";
 
 const percent = (value: number) => value.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
 
 /** Aba Comissão: quanto cada profissional tem a receber, percentuais e quem fez cada serviço. */
-export async function ReportCommission({ companyId, range }: { companyId: string; range: ReportRange }) {
+export async function ReportCommission({ companyId, range, words }: { companyId: string; range: ReportRange; words: NicheNouns }) {
+  const { sale, sales, g } = words;
   const report = await getCommissionReport(companyId, range);
   const monthStart = todayDateSaoPaulo().slice(0, 8) + "01";
   const activeTeam = report.team.filter((member) => member.active);
@@ -17,12 +19,12 @@ export async function ReportCommission({ companyId, range }: { companyId: string
   return (
     <>
       <p className="text-xs text-muted-foreground">
-        Serviços de vendas totalmente recebidas de {formatDate(range.fromDate)} a {formatDate(range.toDate)}, pelo valor já com descontos. Produtos não entram.
+        Serviços d{g}s {sales} totalmente recebid{g}s de {formatDate(range.fromDate)} a {formatDate(range.toDate)}, pelo valor já com descontos. Produtos não entram.
       </p>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <ReportStat label="Comissão do período" value={formatCurrency(report.commission)} detail={`sobre ${formatCurrency(report.base)} recebidos em serviços`} />
-        <ReportStat label="Prevista a receber" value={formatCurrency(report.pendingCommission)} detail={`${formatCurrency(report.pendingBase)} em vendas concluídas no período e ainda não recebidas`} />
+        <ReportStat label="Prevista a receber" value={formatCurrency(report.pendingCommission)} detail={`${formatCurrency(report.pendingBase)} em ${sales} concluíd${g}s no período e ainda não recebid${g}s`} />
         <ReportStat label="Serviços recebidos" value={report.itemsTotal} detail="itens contados no período" />
         <ReportStat label="Sem profissional" value={report.unassigned.services} detail={`${formatCurrency(report.unassigned.base)} sem comissão: escolha quem fez abaixo`} />
       </section>
@@ -53,7 +55,7 @@ export async function ReportCommission({ companyId, range }: { companyId: string
       <section className="rounded-xl border border-border bg-card/40 print:hidden">
         <div className="border-b p-4">
           <h2 className="font-semibold">Percentual de cada profissional</h2>
-          <p className="text-sm text-muted-foreground">Vale a partir da data escolhida, pela data em que a venda foi recebida. O que foi recebido antes dela não muda.</p>
+          <p className="text-sm text-muted-foreground">Vale a partir da data escolhida, pela data em que {g === "o" ? "o" : "a"} {sale} foi recebid{g}. O que foi recebido antes dela não muda.</p>
         </div>
         <ul className="divide-y divide-border">
           {activeTeam.map((member) => (
@@ -77,7 +79,7 @@ export async function ReportCommission({ companyId, range }: { companyId: string
 
       <ReportTable
         title="Serviços recebidos"
-        description="Quem fez vem do atendimento da agenda. Nas vendas feitas direto, escolha aqui."
+        description={`Quem fez vem do atendimento da agenda. N${g}s ${sales} feit${g}s direto, escolha aqui.`}
         columns={[{ label: "Serviço" }, { label: "Recebido em", numeric: true }, { label: "Valor", numeric: true }, { label: "Profissional" }, { label: "%", numeric: true }, { label: "Comissão", numeric: true }]}
         rows={report.items.map((item) => ({
           key: item.itemId,

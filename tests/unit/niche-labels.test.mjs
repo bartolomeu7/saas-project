@@ -55,7 +55,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
     for (const [slug, expected] of Object.entries(frozen)) {
       for (const item of items) assert.deepEqual(moduleName(slug, item.href, item.label), expected.names[item.href], `${slug} ${item.href}`);
       // as palavras de atendimento (fase "palavras do salão") são as únicas chaves novas dos ramos de carro e do salão
-      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["quoteNoun", "salesName", "saleNoun", "saleMasculine", "chatExamples", "exampleService", "preferencesHint"].includes(key)));
+      const now = Object.fromEntries(Object.entries(nicheTexts(slug)).filter(([key]) => !["quoteNoun", "salesName", "saleNoun", "saleMasculine", "chatExamples", "exampleService", "preferencesHint", "purchaseItem"].includes(key)));
       assert.deepEqual(now, expected.texts, `${slug} textos das telas`);
     }
     // os ramos da vez (fase 5: mercadinho e loja; construção civil ganhou palavras de tela) saem da foto; todos os outros ficam nela
@@ -77,7 +77,7 @@ describe("fase 1: lava-rápido e estética automotiva", () => {
     assert.deepEqual(nicheTexts("estetica_automotiva").suggestedServiceCategories, ["Polimento", "Vitrificação", "Higienização", "Proteção de pintura"]);
     for (const slug of ["generico", null, undefined, "sumiu"]) assert.deepEqual(nicheTexts(slug), {});
     const sale = read("src/config/sale-segments.ts");
-    assert.match(sale, /nicheTexts\(niche\)\.newSaleLabel \?\? base\.newSaleLabel/);
+    assert.match(sale, /nicheTexts\(niche\)\.newSaleLabel \?\? fallback/);
     assert.match(read("src/config/service-segments.ts"), /nicheTexts\(niche\)\.suggestedServiceCategories \?\? base\.suggestedCategories/);
   });
 
@@ -395,5 +395,50 @@ describe("Agenda, Pacotes e orçamento: sem 'venda' fixa", () => {
 
   it("serviço do orçamento vem com a unidade por extenso", () => {
     assert.doesNotMatch(src("src/components/app/quote-form.tsx"), /"serv"/);
+  });
+});
+
+describe("sobras de 'venda' e 'produto' (revisão de 23/12)", () => {
+  const read = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
+
+  it("Caixa troca a palavra também na descrição do pagamento", async () => {
+    const { cashDescriptionLabel } = await import("../../src/lib/cash-register/origin.ts");
+    assert.equal(cashDescriptionLabel("Pagamento de venda", "pedido"), "Pagamento de pedido");
+    assert.equal(cashDescriptionLabel("Estorno de venda 40058318", "atendimento"), "Estorno de atendimento 40058318");
+    assert.equal(cashDescriptionLabel("Pagamento de venda", "venda"), "Pagamento de venda");
+    assert.equal(cashDescriptionLabel("Pagamento de fornecedor — Fulano", "pedido"), "Pagamento de fornecedor — Fulano");
+  });
+
+  it("histórico do Estoque usa a palavra do ramo, com o gênero certo", async () => {
+    const { stockSourceLabel, stockReasonLabel } = await import("../../src/lib/products/stock-labels.ts");
+    assert.equal(stockSourceLabel("sale"), "Venda");
+    assert.equal(stockSourceLabel("sale_cancellation"), "Venda cancelada");
+    assert.equal(stockSourceLabel("sale", nouns("lanchonete")), "Pedido");
+    assert.equal(stockSourceLabel("sale_cancellation", nouns("lanchonete")), "Pedido cancelado");
+    assert.equal(stockSourceLabel("sale_cancellation", nouns("construcao_civil")), "Cobrança cancelada");
+    assert.equal(stockReasonLabel("sale_cancelled", nouns("estetica")), "Atendimento cancelado");
+    assert.equal(stockReasonLabel("contagem de sábado", nouns("estetica")), "contagem de sábado");
+  });
+
+  it("item da compra: Insumo na comida, Material, Peça ou Produto", async () => {
+    const { purchaseItemWord } = await import("../../src/config/niche-labels.ts");
+    assert.deepEqual(["lanchonete", "acai", "padaria", "construcao_civil", "loja_roupas", "mercadinho", "generico", null].map(purchaseItemWord), ["Insumo", "Insumo", "Insumo", "Material", "Peça", "Produto", "Produto", "Produto"]);
+  });
+
+  it("atalho de produto e seletor de módulos seguem o ramo", () => {
+    for (const file of ["src/components/app/quick-actions.tsx", "src/components/app/command-menu.tsx"]) {
+      assert.match(read(file), /productGender\(niche\)\.newP\} \$\{nouns\(niche\)\.product\}/);
+      assert.doesNotMatch(read(file), /label: "Novo produto"/);
+    }
+    assert.match(read("src/components/shared/module-picker.tsx"), /moduleName\(niche, `\/app\/\$\{id\}`, fallback\)/);
+  });
+
+  it("Relatórios, Fidelidade, Financeiro e ficha do cliente recebem as palavras do ramo", () => {
+    const reports = read("src/app/(app)/app/relatorios/page.tsx");
+    for (const tab of ["ReportCustomers", "ReportAgenda", "ReportQuotes", "ReportCommission"]) assert.match(reports, new RegExp(`<${tab} [^>]*words=\\{word\\}`));
+    assert.match(read("src/app/(app)/app/fidelidade/page.tsx"), /<LoyaltySettingsForm [^>]*words=\{nouns\(current\.company\.niche\)\}/);
+    assert.doesNotMatch(read("src/components/app/report-customers.tsx"), /Vendas sem cliente/);
+    assert.doesNotMatch(read("src/app/(app)/app/financeiro/page.tsx"), /CMV estimado pelas vendas|Custo dos produtos/);
+    assert.doesNotMatch(read("src/components/app/product-form.tsx"), /sobre a venda/);
   });
 });

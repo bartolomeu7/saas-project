@@ -36,7 +36,7 @@ import { listCustomerPackages, listServicePackages } from "@/lib/packages/querie
 import { CustomerLoyaltyTab, CustomerLoyaltyTabSkeleton } from "@/components/app/customer-loyalty-tab";
 import { EmptyState } from "@/components/app/empty-state";
 import { formatDate } from "@/lib/format";
-import { customerWords, nouns } from "@/config/niche-labels";
+import { cap, customerWords, nouns, productGender } from "@/config/niche-labels";
 
 export const metadata: Metadata = {
   title: "Cliente",
@@ -72,6 +72,8 @@ export default async function CustomerDetailPage({
   const [params, searchParams] = await Promise.all([paramsPromise, searchParamsPromise]);
   const current = (await getCurrentCompany())!;
   const words = customerWords(current.company.niche);
+  const word = nouns(current.company.niche);
+  const gender = productGender(current.company.niche);
 
   // getCustomerById já filtra por company_id — se o cliente não existir OU
   // pertencer a outra empresa, retorna null. A RLS no banco garante o
@@ -193,7 +195,9 @@ export default async function CustomerDetailPage({
               topProducts={topProducts}
               countLabel={words.count}
               lastLabel={words.last}
-              emptyHint={words.servicesNote ? `Esse indicador estará disponível quando houver ${words.plural} registrad${nouns(current.company.niche).g}s.` : undefined}
+              emptyHint={`Esse indicador estará disponível quando houver ${word.sales} registrad${word.g}s.`}
+              productsTitle={`${cap(word.products)} mais comprad${gender.art}s`}
+              noProductHint={`Esse cliente ainda não comprou ${gender.noneP.toLowerCase()} ${word.product} (só serviços, ou nenhum item de ${word.product} registrado).`}
             />
           )}
 
@@ -204,7 +208,7 @@ export default async function CustomerDetailPage({
               <EmptyState
                 icon={ShoppingCart}
                 title={words.servicesNote ? `Ainda não há ${words.plural} para este cliente.` : "Nenhuma compra registrada ainda."}
-                description={words.servicesNote ? `Os ${words.plural} feitos para este cliente aparecerão aqui.` : "As vendas feitas para este cliente aparecerão aqui."}
+                description={words.servicesNote ? `Os ${words.plural} feitos para este cliente aparecerão aqui.` : `${word.g === "o" ? "Os" : "As"} ${word.sales} feit${word.g}s para este cliente aparecerão aqui.`}
               />
             ) : (
               <SaleTable
@@ -249,7 +253,7 @@ export default async function CustomerDetailPage({
             <EmptyState
               icon={Wallet}
               title="Financeiro do cliente — Em breve"
-              description="O resumo financeiro individual do cliente ainda não está disponível. Os recebimentos e pendências das vendas ficam em Financeiro › Contas a receber."
+              description={`O resumo financeiro individual do cliente ainda não está disponível. Os recebimentos e pendências d${word.g}s ${word.sales} ficam em Financeiro › Contas a receber.`}
             />
           )}
 

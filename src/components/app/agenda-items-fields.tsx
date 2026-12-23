@@ -17,7 +17,7 @@ export function ItemsFields({
   onChange,
   catalog,
   professionalId,
-  addLabel = "+ Adicionar serviço ou produto",
+  addLabel = "+ Adicionar item",
 }: {
   rows: ItemRow[];
   onChange: (rows: ItemRow[]) => void;
@@ -37,7 +37,7 @@ export function ItemsFields({
         return (
           <fieldset key={index} className="grid grid-cols-[1fr_1fr] gap-2 rounded-md border p-2">
             <legend className="px-1 text-xs text-muted-foreground">Item {index + 1}{row.credit ? " · sessão do pacote (já paga)" : ""}</legend>
-            <NativeSelect aria-label={`Item ${index + 1}: serviço ou produto`} disabled={Boolean(row.credit)} value={row.key} onChange={(event) => change(index, { key: event.target.value, price: "" })} className={`${field} col-span-2`}>
+            <NativeSelect aria-label={`Item ${index + 1}`} disabled={Boolean(row.credit)} value={row.key} onChange={(event) => change(index, { key: event.target.value, price: "" })} className={`${field} col-span-2`}>
               <option value="">Selecione...</option>
               {missing ? <option value={row.key}>Item desativado (mantido)</option> : null}
               <optgroup label="Serviços">

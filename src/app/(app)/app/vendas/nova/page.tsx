@@ -82,7 +82,7 @@ export default async function NewSalePage() {
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
           <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
         </span>
-        <p className="font-medium text-foreground">Iniciar {word.g === "o" ? "um novo" : "uma nova"} {word.sale === "venda" ? "venda balcão" : word.sale}</p>
+        <p className="font-medium text-foreground">Iniciar {word.g === "o" ? "um novo" : "uma nova"} {word.sale === "venda" ? "venda de balcão" : word.sale}</p>
         <p className="max-w-sm text-sm text-muted-foreground">
           {word.g === "o" ? "Um" : "Uma"} {word.sale} em rascunho será {word.g === "o" ? "criado" : "criada"} e você poderá adicionar cliente,
           itens e pagamento na tela seguinte.

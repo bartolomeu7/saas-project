@@ -5,6 +5,7 @@ import { useFormState } from "react-dom";
 import { upsertLoyaltySettingsAction } from "@/lib/loyalty/actions";
 import type { ActionResult } from "@/lib/auth/actions";
 import type { LoyaltySettings } from "@/types/loyalty";
+import { cap, type NicheNouns } from "@/config/niche-labels";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormField, fieldError } from "@/components/shared/form-field";
@@ -41,10 +42,13 @@ function FieldHint({ children }: { children: React.ReactNode }) {
 export function LoyaltySettingsForm({
   settings,
   canEdit,
+  words,
 }: {
   settings: LoyaltySettings | null;
   canEdit: boolean;
+  words: NicheNouns;
 }) {
+  const { sale, sales, g } = words;
   const initial = settings ?? FALLBACK_SETTINGS;
   const [state, formAction] = useFormState(upsertLoyaltySettingsAction, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -138,7 +142,7 @@ export function LoyaltySettingsForm({
 
           <FormField
             label="Valor mínimo da compra"
-            hint="Vendas abaixo deste valor não geram pontos. Use 0 para não ter mínimo."
+            hint={`${cap(sales)} abaixo deste valor não geram pontos. Use 0 para não ter mínimo.`}
             error={fieldError(state, "minPurchaseAmountForPoints")}
           >
             <Input
@@ -193,7 +197,7 @@ export function LoyaltySettingsForm({
       <fieldset {...fieldsetProps} className="flex flex-col gap-4 disabled:opacity-60">
         <div>
           <h2 className="text-sm font-semibold text-foreground">3. Resgate</h2>
-          <FieldHint>Como os pontos viram desconto numa venda.</FieldHint>
+          <FieldHint>Como os pontos viram desconto num{g === "a" ? "a" : ""} {sale}.</FieldHint>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField
@@ -232,8 +236,8 @@ export function LoyaltySettingsForm({
           </FormField>
 
           <FormField
-            label="Percentual máximo por venda"
-            hint="Limita o desconto por pontos a até X% do valor da venda. Deixe em branco para não ter limite."
+            label={`Percentual máximo por ${sale}`}
+            hint={`Limita o desconto por pontos a até X% do valor d${g} ${sale}. Deixe em branco para não ter limite.`}
             error={fieldError(state, "maxRedeemPercentPerSale")}
           >
             <Input
@@ -294,7 +298,7 @@ export function LoyaltySettingsForm({
       <fieldset {...fieldsetProps} className="flex flex-col gap-4 disabled:opacity-60">
         <div>
           <h2 className="text-sm font-semibold text-foreground">5. Concessão</h2>
-          <FieldHint>Em qual momento da venda os pontos são concedidos.</FieldHint>
+          <FieldHint>Em qual momento d{g} {sale} os pontos são concedidos.</FieldHint>
         </div>
         <FormField label="Conceder pontos" hint="Conceder somente após o pagamento total ainda não está disponível nesta versão." className="sm:max-w-xs">
           <NativeSelect
@@ -303,7 +307,7 @@ export function LoyaltySettingsForm({
             defaultValue="completion"
             className="flex h-10 w-full rounded-md border border-input bg-secondary/50 px-3 py-2 text-sm text-muted-foreground disabled:cursor-not-allowed"
           >
-            <option value="completion">Na conclusão da venda</option>
+            <option value="completion">Na conclusão d{g} {sale}</option>
           </NativeSelect>
         </FormField>
       </fieldset>

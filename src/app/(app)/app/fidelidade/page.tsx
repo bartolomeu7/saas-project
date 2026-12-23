@@ -8,6 +8,7 @@ import {
 } from "@/lib/loyalty/queries";
 import { DEFAULT_TIER_THRESHOLDS } from "@/lib/loyalty/tiers";
 import { LoyaltyTabs } from "@/components/app/loyalty-tabs";
+import { nouns } from "@/config/niche-labels";
 import { PageHeader } from "@/components/app/page-header";
 import { LoyaltySettingsForm } from "@/components/app/loyalty-settings-form";
 import { LoyaltyTiersSection } from "@/components/app/loyalty-tiers-section";
@@ -56,7 +57,7 @@ export default async function LoyaltyPage({
 
         <div className="pt-6">
           {tab === "configuracoes" && (
-            <LoyaltySettingsForm settings={settings} canEdit={canEdit} />
+            <LoyaltySettingsForm settings={settings} canEdit={canEdit} words={nouns(current.company.niche)} />
           )}
 
           {tab === "niveis" && (
@@ -72,7 +73,7 @@ export default async function LoyaltyPage({
           )}
 
           {tab === "campanhas" && (
-            <LoyaltyCampaignsSection campaigns={campaigns} canEdit={canEdit} />
+            <LoyaltyCampaignsSection campaigns={campaigns} canEdit={canEdit} words={nouns(current.company.niche)} />
           )}
         </div>
       </div>

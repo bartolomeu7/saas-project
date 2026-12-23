@@ -140,6 +140,8 @@ export interface NicheTexts {
   quoteProductType: string;
   /** Como o ramo chama o orçamento ("encomenda" na padaria); sem valor, "orçamento". */
   quoteNoun: string;
+  /** Como se chama o item numa compra ("Insumo" na comida); sem valor, vale a palavra do produto do ramo. */
+  purchaseItem: string;
   /** "cobrança" / "material" no singular, para botões e títulos. */
   saleNoun: string;
   productNoun: string;
@@ -174,14 +176,15 @@ const PEDIDO_TEXTS = {
 };
 
 const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
-  lanchonete: { ...PEDIDO_TEXTS, suggestedProductCategories: ["Lanches", "Pizzas", "Porções", "Bebidas", "Sobremesas"] },
-  acai: { ...PEDIDO_TEXTS, suggestedProductCategories: ["Açaí", "Sorvetes", "Coberturas", "Bebidas"] },
+  lanchonete: { ...PEDIDO_TEXTS, purchaseItem: "Insumo", suggestedProductCategories: ["Lanches", "Pizzas", "Porções", "Bebidas", "Sobremesas"] },
+  acai: { ...PEDIDO_TEXTS, purchaseItem: "Insumo", suggestedProductCategories: ["Açaí", "Sorvetes", "Coberturas", "Bebidas"] },
   padaria: {
     newQuoteLabel: "Nova encomenda",
     quotesDescription: "Monte a encomenda, baixe o PDF e acompanhe se o cliente aprovou.",
     quotesEmptyTitle: "Nenhuma encomenda ainda.",
     quotesEmptyDescription: "Crie a primeira: escolha o cliente, adicione os itens e baixe o PDF para enviar.",
     quoteNoun: "encomenda",
+    purchaseItem: "Insumo",
     suggestedProductCategories: ["Pães", "Bolos", "Salgados", "Bebidas"],
   },
   estetica: {
@@ -275,7 +278,13 @@ export function productGender(niche: string | null | undefined) {
   return { f, art: f ? "a" : "o", newP: f ? "Nova" : "Novo", noneP: f ? "Nenhuma" : "Nenhum" };
 }
 
+/** Resultado de nouns(): as palavras de venda e produto do ramo. */
+export type NicheNouns = ReturnType<typeof nouns>;
+
 export const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** Nome do item na compra: "Insumo", "Material", "Peça" ou "Produto". */
+export const purchaseItemWord = (niche: string | null | undefined) => nicheTexts(niche).purchaseItem ?? cap(nouns(niche).product);
 
 /** Palavra do orçamento no ramo: "orçamento/orçamentos" ou "encomenda/encomendas" (feminino). */
 export function quoteWord(niche: string | null | undefined) {

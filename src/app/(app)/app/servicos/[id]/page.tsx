@@ -86,7 +86,7 @@ export default async function ServiceDetailPage({
             label="Margem"
             value={formatMoney(margin.value)}
             icon={TrendingUp}
-            hint={margin.percentage === null ? "Sem preço de venda definido" : `${formatPercent(margin.percentage, 2)} sobre a venda`}
+            hint={margin.percentage === null ? "Sem preço de venda definido" : `${formatPercent(margin.percentage, 2)} sobre o preço de venda`}
             indicator={margin.value > 0 ? "success" : margin.value < 0 ? "warning" : "neutral"}
           />
           )}

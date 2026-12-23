@@ -4,11 +4,13 @@ import { getCustomersReport } from "@/lib/reports/people-queries";
 import { INACTIVE_OPTIONS } from "@/lib/reports/people";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { ReportRange } from "@/types/report";
+import { cap, type NicheNouns } from "@/config/niche-labels";
 
 const customerLink = (id: string, name: string) => <Link href={`/app/clientes/${id}`} className="font-medium hover:underline">{name}</Link>;
 
 /** Aba Clientes: quem comprou no período e quem parou de comprar. Só leitura. */
-export async function ReportCustomers({ companyId, range, inactiveDays }: { companyId: string; range: ReportRange; inactiveDays: number }) {
+export async function ReportCustomers({ companyId, range, inactiveDays, words }: { companyId: string; range: ReportRange; inactiveDays: number; words: NicheNouns }) {
+  const { sale, sales, g } = words;
   const report = await getCustomersReport(companyId, range, inactiveDays);
   const periodParams = range.period === "custom" ? `period=custom&from=${range.fromDate}&to=${range.toDate}&` : range.period === "month" ? "" : `period=${range.period}&`;
 
@@ -19,9 +21,9 @@ export async function ReportCustomers({ companyId, range, inactiveDays }: { comp
         <ReportStat label="Novos" value={report.new.customers} detail={`primeira compra · ${formatCurrency(report.new.revenue)}`} />
         <ReportStat label="Recorrentes" value={report.returning.customers} detail={`já tinham comprado · ${formatCurrency(report.returning.revenue)}`} />
         <ReportStat
-          label="Vendas sem cliente"
+          label={`${cap(sales)} sem cliente`}
           value={report.anonymous.sales}
-          detail={`${report.anonymousShare === null ? "—" : report.anonymousShare.toLocaleString("pt-BR") + "% das vendas"} · ${formatCurrency(report.anonymous.revenue)}`}
+          detail={`${report.anonymousShare === null ? "—" : report.anonymousShare.toLocaleString("pt-BR") + `% d${g}s ${sales}`} · ${formatCurrency(report.anonymous.revenue)}`}
         />
       </section>
 
@@ -33,7 +35,7 @@ export async function ReportCustomers({ companyId, range, inactiveDays }: { comp
           key: row.id,
           cells: [<>{customerLink(row.id, row.name)}{row.isNew ? <span className="ml-2 text-xs text-primary">novo</span> : null}</>, row.sales, formatCurrency(row.revenue)],
         }))}
-        empty="Nenhuma venda com cliente neste período."
+        empty={`Nenhum${g === "a" ? "a" : ""} ${sale} com cliente neste período.`}
         footer={<Link href={`/app/clientes/ranking?period=custom&from=${range.fromDate}&to=${range.toDate}`} className="font-medium text-primary hover:underline">Ver o ranking completo</Link>}
       />
 

@@ -9,7 +9,6 @@ import { upcomingBirthdays } from "@/lib/customers/birthdays";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 import { formatQuantity } from "@/lib/products/stock-labels";
 
-const DEFAULT_EMPTY_HINT = "Esse indicador estará disponível quando houver vendas registradas.";
 
 function formatMoney(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -54,7 +53,9 @@ export function CustomerSummaryTab({
   topProducts,
   countLabel = "Número de compras",
   lastLabel = "Última compra",
-  emptyHint: EMPTY_HINT = DEFAULT_EMPTY_HINT,
+  emptyHint: EMPTY_HINT,
+  productsTitle = "Produtos mais comprados",
+  noProductHint = "Esse cliente ainda não comprou nenhum produto (só serviços, ou nenhum item de produto registrado).",
 }: {
   customer: Customer;
   salesStats: CustomerSalesStats;
@@ -63,7 +64,10 @@ export function CustomerSummaryTab({
   countLabel?: string;
   lastLabel?: string;
   /** Frase dos indicadores vazios, com a palavra do ramo (atendimentos, cobranças). */
-  emptyHint?: string;
+  emptyHint: string;
+  /** Título e frase da lista de itens, com a palavra do ramo (materiais, peças). */
+  productsTitle?: string;
+  noProductHint?: string;
 }) {
   const hasSales = salesStats.purchaseCount > 0;
   // Dias até o próximo aniversário (0 = hoje), contados no dia de São Paulo (o servidor roda em UTC).
@@ -150,12 +154,12 @@ export function CustomerSummaryTab({
 
       <div>
         <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
-          Produtos mais comprados
+          {productsTitle}
         </h2>
         {topProducts.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border bg-card/40 p-6 text-center text-sm text-muted-foreground">
             {hasSales
-              ? "Esse cliente ainda não comprou nenhum produto (só serviços, ou nenhum item de produto registrado)."
+              ? noProductHint
               : EMPTY_HINT}
           </p>
         ) : (

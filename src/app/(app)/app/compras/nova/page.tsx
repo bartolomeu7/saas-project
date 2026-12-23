@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { purchaseItemWord } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
 import { listProducts } from "@/lib/products/queries";
@@ -89,6 +90,7 @@ export default async function NewPurchasePage() {
         suppliers={suppliers}
         products={products.products}
         lastCosts={lastCosts}
+        itemLabel={purchaseItemWord(current.company.niche)}
       />
     </div>
   );

@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { moduleTitle } from "@/lib/companies/module-title";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { cap, nouns, ownModuleLabel } from "@/config/niche-labels";
+import { cap, nouns, ownModuleLabel, productGender } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
 import { getFinanceWorkspace, RECEIVABLES_LIMIT } from "@/lib/finance/queries";
@@ -100,12 +100,13 @@ function PageShell({
   niche?: string | null;
   children: React.ReactNode;
 }) {
+  const w = nouns(niche);
   return (
     <div className="prime-module-page prime-module-page--financeiro flex flex-col gap-6 px-4 py-6 sm:px-6">
       <PageHeader
         eyebrow="Financeiro"
         title={ownModuleLabel(niche, "/app/financeiro") ?? "Visão financeira da empresa"}
-        description="Caixa, contas, resultado e lançamentos conectados às vendas e compras reais."
+        description={`Caixa, contas, resultado e lançamentos conectados ${w.g === "o" ? "aos" : "às"} ${w.sales} e compras reais.`}
         className="sm:flex-col sm:items-start xl:flex-row xl:items-end"
         actions={<NavTabs current={current} />}
       />
@@ -124,6 +125,7 @@ export default async function FinancePage({
   if (!can(current.role, "finance.view")) return <NoAccess area="o Financeiro" />;
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const view = first(searchParams?.view) ?? "visao";
+  const word = nouns(current.company.niche);
 
   // detalhe de um número dos Relatórios: só a lista daquele período
   const composition = parseComposition(first(searchParams?.composicao));
@@ -203,11 +205,10 @@ export default async function FinancePage({
 
   if (view === "receber") {
     const query = (first(searchParams?.busca) ?? "").slice(0, 80);
-    const debts = groupByCustomer(receivables, `${cap(nouns(current.company.niche).sale)} sem cliente`);
+    const debts = groupByCustomer(receivables, `${cap(word.sale)} sem cliente`);
     const shown = filterDebts(debts, query);
     const listed = receivables.reduce((sum, row) => sum + row.outstanding_amount, 0);
     const templates = await getMessageTemplates(current.company.id);
-    const word = nouns(current.company.niche);
     return (
       <PageShell current="receber" niche={current.company.niche}>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -262,7 +263,7 @@ export default async function FinancePage({
           <div className="rounded-xl border border-border bg-card/40 p-5">
             <h2 className="text-base font-semibold">Novo lançamento</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Use para receitas/despesas que não passam por vendas ou compras.
+              Use para receitas/despesas que não passam por {word.sales} ou compras.
             </p>
             {canOperate ? (
               <FinancialEntryForm categories={categories} costCenters={costCenters} />
@@ -303,7 +304,7 @@ export default async function FinancePage({
                             }}
                           />
                         ) : (
-                          <span className="text-xs text-muted-foreground" title="Estorne na venda, compra ou folha de origem">Origem</span>
+                          <span className="text-xs text-muted-foreground" title={`Estorne ${word.g === "o" ? "no" : "na"} ${word.sale}, compra ou folha de origem`}>Origem</span>
                         )}
                       </TableCell>
                     )}
@@ -352,8 +353,8 @@ export default async function FinancePage({
   return (
     <PageShell current="visao" niche={current.company.niche}>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <Kpi label="Faturamento" value={money(dashboard.revenue)} detail="vendas concluídas no mês" icon={CircleDollarSign} />
-        <Kpi label="Custo dos produtos" value={money(dashboard.costOfGoods)} detail="CMV estimado pelas vendas" icon={Package} />
+        <Kpi label="Faturamento" value={money(dashboard.revenue)} detail={`${word.sales} concluíd${word.g}s no mês`} icon={CircleDollarSign} />
+        <Kpi label={`Custo d${productGender(current.company.niche).art}s ${word.products}`} value={money(dashboard.costOfGoods)} detail={`CMV estimado pel${word.g}s ${word.sales}`} icon={Package} />
         <Kpi label="Resultado" value={money(dashboard.netResult)} detail="inclui outras receitas, após despesas" icon={TrendingUp} />
         <Kpi icon={Wallet} label="Caixa do período" value={money(dashboard.cashNet)} detail={money(dashboard.cashIn) + " entrada • " + money(dashboard.cashOut) + " saída"} />
         <Kpi label="Saldo financeiro" value={money(dashboard.accountsReceivable - dashboard.accountsPayable)} detail="a receber − a pagar" icon={Scale} />
@@ -364,7 +365,7 @@ export default async function FinancePage({
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-semibold">DRE simplificada</h2>
-              <p className="text-sm text-muted-foreground">Período atual, usando vendas e lançamentos reais.</p>
+              <p className="text-sm text-muted-foreground">Período atual, usando {word.sales} e lançamentos reais.</p>
             </div>
             <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">Mês atual</span>
           </div>
@@ -397,7 +398,7 @@ export default async function FinancePage({
 
       <section className="rounded-xl border border-border bg-card/40">
         <div className="flex items-center justify-between border-b px-5 py-4">
-          <div><h2 className="font-semibold">Últimos movimentos financeiros</h2><p className="text-sm text-muted-foreground">Recebimentos de vendas e lançamentos registrados.</p></div>
+          <div><h2 className="font-semibold">Últimos movimentos financeiros</h2><p className="text-sm text-muted-foreground">Recebimentos d{word.g}s {word.sales} e lançamentos registrados.</p></div>
           <Link href="/app/financeiro?view=lancamentos" className="text-sm font-medium text-primary hover:underline">Ver lançamentos</Link>
         </div>
         <div className="overflow-x-auto">
@@ -416,7 +417,7 @@ export default async function FinancePage({
               ))}
             </TableBody>
           </Table>
-          {!entries.length && <div className="p-10 text-center text-sm text-muted-foreground">Ainda não há movimentos financeiros. Conclua uma venda paga ou registre uma despesa.</div>}
+          {!entries.length && <div className="p-10 text-center text-sm text-muted-foreground">Ainda não há movimentos financeiros. Conclua um{word.g === "a" ? "a" : ""} {word.sale} pag{word.g} ou registre uma despesa.</div>}
         </div>
       </section>
     </PageShell>

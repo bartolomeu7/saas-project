@@ -3,6 +3,7 @@ import { formatDateTime } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { purchaseItemWord } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { NoAccess } from "@/components/app/no-access";
 import { getPurchaseOrderById, listPurchaseReceipts } from "@/lib/purchases/queries";
@@ -82,7 +83,7 @@ export default async function PurchaseOrderPage({
         <Table className="w-full text-sm">
           <TableHeader>
             <TableRow className="border-b text-left text-muted-foreground">
-              <TableHead className="p-3">Produto</TableHead>
+              <TableHead className="p-3">{purchaseItemWord(current.company.niche)}</TableHead>
               <TableHead className="p-3">Qtd.</TableHead>
               <TableHead className="p-3">Recebido</TableHead>
               <TableHead className="p-3">Custo</TableHead>
@@ -120,6 +121,7 @@ export default async function PurchaseOrderPage({
             key={receipts.map((receipt) => receipt.status).join()}
             action={receivePurchaseOrderAction.bind(null, order.id)}
             order={order}
+            itemLabel={purchaseItemWord(current.company.niche)}
           />
         </section>
       )}

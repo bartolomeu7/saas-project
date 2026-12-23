@@ -15,6 +15,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { getSaleSegmentHints } from "@/config/sale-segments";
+import { nouns, productGender } from "@/config/niche-labels";
 import type { BusinessType, CompanyRole } from "@/types/company";
 
 /**
@@ -48,7 +49,7 @@ export function CommandMenu({ businessType, role, disabledModules = [], niche }:
 
   const quickActions = [
     { label: "Novo cliente", href: "/app/clientes/novo", icon: UserPlus },
-    { label: "Novo produto", href: "/app/produtos/novo", icon: Package },
+    { label: `${productGender(niche).newP} ${nouns(niche).product}`, href: "/app/produtos/novo", icon: Package },
     { label: saleLabel, href: "/app/vendas/nova", icon: ShoppingCart },
     { label: "Novo serviço", href: "/app/servicos/novo", icon: Wrench },
   ].filter((action) => !disabledModules.includes(action.href.split("/")[2] ?? ""));

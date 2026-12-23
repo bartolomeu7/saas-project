@@ -12,7 +12,7 @@ export function cashOriginLabel(origin: CashOrigin, saleWord = "venda"): string 
 
 /** A descrição "Estorno de pagamento de venda — 40058318" é gravada pelo banco; aqui só troca a palavra na tela. */
 export function cashDescriptionLabel(description: string, saleWord = "venda"): string {
-  return saleWord === "venda" ? description : description.replace(/^(Estorno de (?:pagamento de )?)venda/, `$1${saleWord}`);
+  return saleWord === "venda" ? description : description.replace(/^((?:Estorno de )?(?:pagamento de )?)venda/i, `$1${saleWord}`);
 }
 
 export function cashMovementOrigin(movement: { source: string; description: string }): CashOrigin {
