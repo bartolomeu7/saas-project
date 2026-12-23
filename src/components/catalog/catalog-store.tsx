@@ -167,7 +167,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
             </p>
             {withAddons ? (
               picking === product.id ? (
-                <fieldset className="grid gap-2 rounded-md border p-2">
+                <fieldset className="grid min-w-0 gap-2 rounded-md border p-2">
                   <legend className="px-1 text-xs font-medium">Adicionais</legend>
                   {info.addons.map((addon) => (
                     <label key={addon.id} className="flex items-start gap-2 text-xs">
