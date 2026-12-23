@@ -177,6 +177,38 @@ select pg_temp.chk('sem cor volta ao padrao', $q$select coalesce((select backgro
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
+-- ---------------------------------------------------------------- observação por item (20261224000000_observacao_por_item)
+create or replace function pg_temp.item_n(n text, q text, nota text) returns jsonb language sql as $$
+  select jsonb_build_object('product_id', 'cacacaca-2000-0000-0000-00000000000' || n, 'quantity', q, 'note', nota) $$;
+create or replace function pg_temp.notas(num int) returns text language sql security definer as $$
+  select coalesce(string_agg(i.quantity || 'x' || i.name || ':' || coalesce(i.note, '-'), '|' order by i.name, i.note), 'nenhum')
+    from public.catalog_order_items i join public.catalog_orders o on o.id = i.order_id
+   where o.company_id = 'cacacaca-1000-0000-0000-00000000000a' and o.number = num $$;
+create or replace function pg_temp.ultimo() returns int language sql security definer as $$
+  select max(number) from public.catalog_orders where company_id = 'cacacaca-1000-0000-0000-00000000000a' $$;
+select pg_temp.chk('pedido com observacao', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '2', '  sem   cebola' || chr(10) || 'bem gelado ')), fone => '11933330001'), ' ', 1)$q$, 'OK=ok');
+select pg_temp.chk('observacao gravada e limpa', $q$select pg_temp.notas(pg_temp.ultimo())$q$, 'OK=2xCT Bolo:sem cebola bem gelado');
+select pg_temp.chk('mesma observacao junta as linhas', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('2', '1', 'sem sal'), pg_temp.item_n('2', '2', 'sem sal')), fone => '11933330002'), ' ', 1) || ' ' || pg_temp.notas(pg_temp.ultimo())$q$, 'OK=ok 3xCT Pao:sem sal');
+select pg_temp.chk('observacoes diferentes ficam separadas', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '1', 'sem cebola'), pg_temp.item_n('1', '1', 'com cebola')), fone => '11933330003'), ' ', 1) || ' ' || pg_temp.notas(pg_temp.ultimo())$q$, 'OK=ok 1xCT Bolo:com cebola|1xCT Bolo:sem cebola');
+select pg_temp.chk('sem observacao segue igual (e junta como antes)', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item('1', '1'), pg_temp.item('1', '2')), fone => '11933330004'), ' ', 1) || ' ' || pg_temp.notas(pg_temp.ultimo())$q$, 'OK=ok 3xCT Bolo:-');
+select pg_temp.chk('observacao so com espacos vira nula', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('2', '1', '   ')), fone => '11933330005'), ' ', 1) || ' ' || pg_temp.notas(pg_temp.ultimo())$q$, 'OK=ok 1xCT Pao:-');
+select pg_temp.chk('observacao com 121 caracteres e recusada', $q$select pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '1', repeat('a', 121))), fone => '11933330006')$q$, 'OK=invalid');
+select pg_temp.chk('observacao com 120 caracteres passa', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '1', repeat('a', 120))), fone => '11933330006'), ' ', 1)$q$, 'OK=ok');
+select pg_temp.chk('resposta da funcao traz a observacao', $q$select public.public_catalog_order('padaria-ct', jsonb_build_array(pg_temp.item_n('2', '1', 'bem passado')), 'Maria', '11933330007', jsonb_build_object('street', 'Rua A', 'number', '1', 'neighborhood', 'Centro'), null, 'pix', true, null) -> 'items' -> 0 ->> 'note'$q$, 'OK=bem passado');
+
+-- venda do balcão: a equipe grava a observação do item; outra empresa não
+insert into public.sales (id, company_id, user_id) values ('cacacaca-5000-0000-0000-000000000001', 'cacacaca-1000-0000-0000-00000000000a', 'cacacaca-0000-0000-0000-000000000001');
+insert into public.sale_items (id, company_id, sale_id, item_type, product_id, description, quantity, unit_price, unit_cost, discount_amount, subtotal, total_amount)
+  values ('cacacaca-6000-0000-0000-000000000001', 'cacacaca-1000-0000-0000-00000000000a', 'cacacaca-5000-0000-0000-000000000001', 'product', 'cacacaca-2000-0000-0000-000000000001', 'CT Bolo', 1, 25.5, 0, 0, 25.5, 25.5);
+set local role authenticated;
+select pg_temp.como(2);
+select pg_temp.chk('funcionario grava a observacao do item', $q$with u as (update public.sale_items set note = 'sem gelo' where id = 'cacacaca-6000-0000-0000-000000000001' returning note) select note from u$q$, 'OK=sem gelo');
+select pg_temp.chk('observacao do item acima de 120 e barrada', $q$update public.sale_items set note = repeat('a', 121) where id = 'cacacaca-6000-0000-0000-000000000001'$q$, 'ERR=sale_items_note_check');
+select pg_temp.como(3);
+select pg_temp.chk('outra empresa nao grava observacao', $q$with u as (update public.sale_items set note = 'x' where id = 'cacacaca-6000-0000-0000-000000000001' returning 1) select count(*)::text from u$q$, 'OK=0');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+
 -- ---------------------------------------------------------------- desligado e sem assinatura
 update public.catalog_settings set enabled = false where company_id = 'cacacaca-1000-0000-0000-00000000000a';
 select pg_temp.chk('desligado: info nula', $q$select coalesce(public.public_catalog_info('padaria-ct')::text, 'nulo')$q$, 'OK=nulo');

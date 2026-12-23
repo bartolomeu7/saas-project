@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useFormState } from "react-dom";
 import { ImageIcon, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 import { submitCatalogOrderAction, type CatalogOrderState } from "@/lib/catalog/actions";
-import { catalogLayout, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
+import { catalogLayout, ITEM_NOTE_MAX, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
 import { nouns, productGender } from "@/config/niche-labels";
 import type { CatalogInfo } from "@/lib/catalog/public";
 
@@ -29,6 +30,8 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
   const [state, formAction] = useFormState(submitCatalogOrderAction, initialState);
   const keepInput = useKeepInputOnError(state);
   const [cart, setCart] = useState<Record<string, number>>({});
+  // uma observação por produto, vale para todas as unidades (shortcut: duas versões do mesmo produto só com as opções da Etapa 3)
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const [neighborhoodId, setNeighborhoodId] = useState("");
 
   const lines = info.products.filter((product) => cart[product.id]).map((product) => ({ ...product, quantity: cart[product.id]! }));
@@ -144,6 +147,14 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
                 <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${line.name}`} onClick={() => change(line.id, -line.quantity)}>
                   <Trash2 aria-hidden="true" />
                 </Button>
+                <Input
+                  value={notes[line.id] ?? ""}
+                  maxLength={ITEM_NOTE_MAX}
+                  placeholder="Observação (opcional)"
+                  aria-label={`Observação para ${line.name}`}
+                  onChange={(event) => setNotes((current) => ({ ...current, [line.id]: event.target.value }))}
+                  className="h-9 basis-full text-sm"
+                />
               </li>
             ))}
           </ul>
@@ -161,7 +172,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
         <h2 className="text-lg font-semibold">Finalizar pedido</h2>
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="openedAt" value={openedAt} />
-        <input type="hidden" name="items" value={JSON.stringify(lines.map((line) => ({ product_id: line.id, quantity: line.quantity })))} />
+        <input type="hidden" name="items" value={JSON.stringify(lines.map((line) => ({ product_id: line.id, quantity: line.quantity, note: notes[line.id] ?? "" })))} />
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0" />
 
         <label className={label}>

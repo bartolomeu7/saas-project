@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { boundedMoney, boundedQuantity, cleanText, requiredText } from "./common";
+import { boundedMoney, boundedQuantity, cleanText, optionalCleanText, requiredText } from "./common";
 
 const positiveQuantity = boundedQuantity("a quantidade").refine((value) => value > 0, "A quantidade deve ser maior que zero.");
 
@@ -23,6 +23,8 @@ export type AddSaleItemInput = z.infer<typeof addSaleItemSchema>;
 export const updateSaleItemSchema = z.object({
   quantity: positiveQuantity,
   discountAmount: nonNegativeMoney("o desconto do item").default(0),
+  // observação do item (ex.: sem cebola); vazio apaga
+  note: optionalCleanText(120),
 });
 export type UpdateSaleItemInput = z.infer<typeof updateSaleItemSchema>;
 

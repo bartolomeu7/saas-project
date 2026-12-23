@@ -46,7 +46,7 @@ export function SaleItemsTable({
           {items.map((item) =>
             editable ? (
               // a chave leva quantidade e desconto do servidor: se mudarem por fora (mesmo código lido de novo), a linha recomeça com o valor certo
-              <EditableSaleItemRow key={`${item.id}:${item.quantity}:${item.discount_amount}`} saleId={saleId} item={item} />
+              <EditableSaleItemRow key={`${item.id}:${item.quantity}:${item.discount_amount}:${item.note ?? ""}`} saleId={saleId} item={item} />
             ) : (
               <ReadOnlySaleItemRow key={item.id} item={item} />
             )
@@ -60,7 +60,10 @@ export function SaleItemsTable({
 function ReadOnlySaleItemRow({ item }: { item: SaleItem }) {
   return (
     <TableRow>
-      <TableCell className="px-2 py-3 text-foreground sm:px-4">{item.description}</TableCell>
+      <TableCell className="px-2 py-3 text-foreground sm:px-4">
+        {item.description}
+        {item.note && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">Obs.: {item.note}</p>}
+      </TableCell>
       <TableCell className="px-2 py-3 text-muted-foreground sm:px-4">{formatQuantity(item.quantity)}</TableCell>
       <TableCell className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{formatMoney(item.unit_price)}</TableCell>
       <TableCell className="px-2 py-3 text-muted-foreground sm:px-4">{formatMoney(item.discount_amount)}</TableCell>
@@ -72,11 +75,12 @@ function ReadOnlySaleItemRow({ item }: { item: SaleItem }) {
 function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem }) {
   const [quantity, setQuantity] = useState(String(item.quantity));
   const [discount, setDiscount] = useState(String(item.discount_amount));
+  const [note, setNote] = useState(item.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
   const [isRemoving, startRemoving] = useTransition();
 
-  const dirty = Number(quantity) !== Number(item.quantity) || Number(discount || 0) !== Number(item.discount_amount);
+  const dirty = Number(quantity) !== Number(item.quantity) || Number(discount || 0) !== Number(item.discount_amount) || note.trim() !== (item.note ?? "");
 
   function handleSave() {
     setError(null);
@@ -84,6 +88,7 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
       const formData = new FormData();
       formData.set("quantity", quantity);
       formData.set("discountAmount", discount || "0");
+      formData.set("note", note);
       const result = await updateSaleItemAction(saleId, item.id, {}, formData);
       if (result?.error) {
         setError(result.error);
@@ -148,6 +153,20 @@ function EditableSaleItemRow({ saleId, item }: { saleId: string; item: SaleItem 
     <TableRow>
       <TableCell className="px-2 py-3 text-foreground sm:min-w-[9rem] sm:px-4">
         {item.description}
+        <Input
+          value={note}
+          maxLength={120}
+          placeholder="Observação (ex.: sem cebola)"
+          data-unsaved={note.trim() !== (item.note ?? "") || undefined}
+          aria-label={`Observação de ${item.description}`}
+          onChange={(event) => {
+            setNote(event.target.value);
+            setError(null);
+          }}
+          onKeyDown={handleEnter}
+          onBlur={handleBlur}
+          className="mt-1 h-8 text-xs"
+        />
         {error && <p className="text-xs text-destructive">{error}</p>}
         {/* no celular o total e as ações vêm aqui: em colunas ficavam fora da tela */}
         <div className="mt-1 flex flex-col gap-1 sm:hidden">

@@ -611,6 +611,7 @@ export type Database = {
           company_id: string
           product_id: string | null
           name: string
+          note: string | null
           unit: string
           quantity: number
           unit_price: number
@@ -621,6 +622,7 @@ export type Database = {
           company_id: string
           product_id?: string | null
           name: string
+          note?: string | null
           unit: string
           quantity: number
           unit_price: number
@@ -631,6 +633,7 @@ export type Database = {
           company_id?: string
           product_id?: string | null
           name?: string
+          note?: string | null
           unit?: string
           quantity?: number
           unit_price?: number
@@ -3134,6 +3137,7 @@ export type Database = {
           discount_amount: number
           id: string
           item_type: Database["public"]["Enums"]["sale_item_type"]
+          note: string | null
           product_id: string | null
           quantity: number
           sale_id: string
@@ -3150,6 +3154,7 @@ export type Database = {
           discount_amount?: number
           id?: string
           item_type: Database["public"]["Enums"]["sale_item_type"]
+          note?: string | null
           product_id?: string | null
           quantity: number
           sale_id: string
@@ -3166,6 +3171,7 @@ export type Database = {
           discount_amount?: number
           id?: string
           item_type?: Database["public"]["Enums"]["sale_item_type"]
+          note?: string | null
           product_id?: string | null
           quantity?: number
           sale_id?: string

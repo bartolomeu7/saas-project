@@ -448,7 +448,7 @@ export async function addSaleItemAction(
   return { success: `"${description}" adicionado à venda.` };
 }
 
-/** Altera quantidade/desconto de um item já existente numa venda em rascunho. */
+/** Altera quantidade, desconto e observação de um item já existente numa venda em rascunho. */
 export async function updateSaleItemAction(
   saleId: string,
   itemId: string,
@@ -458,6 +458,7 @@ export async function updateSaleItemAction(
   const parsed = updateSaleItemSchema.safeParse({
     quantity: formData.get("quantity"),
     discountAmount: formData.get("discountAmount") || "0",
+    note: formData.get("note") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -531,6 +532,7 @@ export async function updateSaleItemAction(
       discount_amount: parsed.data.discountAmount,
       subtotal: grossSubtotal,
       total_amount: totalAmount,
+      note: parsed.data.note,
     })
     .eq("id", itemId)
     .eq("sale_id", saleId);

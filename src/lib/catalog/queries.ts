@@ -42,7 +42,7 @@ export interface CatalogOrder {
   status: OrderStatus;
   seen_at: string | null;
   created_at: string;
-  catalog_order_items: { id: string; name: string; unit: string; quantity: number; unit_price: number }[];
+  catalog_order_items: { id: string; name: string; unit: string; quantity: number; unit_price: number; note: string | null }[];
 }
 
 /** Os pedidos mais recentes. ponytail: só os 100 últimos; paginar quando alguém precisar do histórico. */
@@ -50,7 +50,7 @@ export async function listCatalogOrders(companyId: string): Promise<CatalogOrder
   const supabase = await createSessionClient();
   const result = await supabase
     .from("catalog_orders")
-    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,status,seen_at,created_at,catalog_order_items(id,name,unit,quantity,unit_price)")
+    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,status,seen_at,created_at,catalog_order_items(id,name,unit,quantity,unit_price,note)")
     .eq("company_id", companyId)
     .order("created_at", { ascending: false })
     .limit(100);
