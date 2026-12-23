@@ -24,12 +24,15 @@ export function PurchaseOrderForm({
   suppliers,
   products,
   lastCosts,
+  itemLabel = "Produto",
 }: {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
   suppliers: Supplier[];
   products: Product[];
   /** Último custo pedido, por "fornecedor:produto". */
   lastCosts: Record<string, number>;
+  /** Palavra do item no ramo (Insumo, Material, Peça). */
+  itemLabel?: string;
 }) {
   const [supplierId, setSupplierId] = useState("");
   const [state, formAction] = useFormState(action, initialState);
@@ -140,7 +143,7 @@ export function PurchaseOrderForm({
               className="grid grid-cols-1 gap-3 p-4 md:grid-cols-[1.5fr_0.6fr_0.8fr_auto] md:items-end"
             >
               <div className="flex flex-col gap-2">
-                <Label>Produto</Label>
+                <Label>{itemLabel}</Label>
                 <NativeSelect
                   value={item.productId}
                   onChange={(event) =>

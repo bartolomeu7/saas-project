@@ -201,7 +201,7 @@ export function QuoteForm({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4">
           <div>
             <h2 className="font-semibold">Itens</h2>
-            <p className="text-xs text-muted-foreground">Escolha um produto/serviço do cadastro ou escreva um item livre. O preço pode ser ajustado só {quoteNoun === "orçamento" ? "neste orçamento" : `nesta ${quoteNoun}`}.</p>
+            <p className="text-xs text-muted-foreground">Escolha um item do cadastro ou escreva um item livre. O preço pode ser ajustado só {quoteNoun === "orçamento" ? "neste orçamento" : `nesta ${quoteNoun}`}.</p>
           </div>
           <Button type="button" variant="outline" size="sm" disabled={items.length >= MAX_QUOTE_ITEMS} onClick={() => setItems((current) => [...current, emptyItem()])}>
             <Plus aria-hidden="true" /> Adicionar item

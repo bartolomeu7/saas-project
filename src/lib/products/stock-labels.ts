@@ -1,3 +1,6 @@
+type SaleWord = { sale: string; g: string };
+const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** Texto das movimentações de estoque em português (o banco guarda os códigos em inglês). Código novo aparece como está. */
 export const STOCK_SOURCE_LABELS: Record<string, string> = {
   opening: "Saldo inicial",
@@ -9,8 +12,10 @@ export const STOCK_SOURCE_LABELS: Record<string, string> = {
 };
 
 /** Motivos que o próprio sistema grava em código; texto digitado pela pessoa aparece como está. */
-export function stockReasonLabel(reason: string): string {
-  return reason === "sale" ? "Venda" : reason === "sale_cancelled" ? "Venda cancelada" : reason;
+export function stockReasonLabel(reason: string, word?: SaleWord): string {
+  if (reason === "sale") return stockSourceLabel("sale", word);
+  if (reason === "sale_cancelled") return stockSourceLabel("sale_cancellation", word);
+  return reason;
 }
 
 export const STOCK_DIRECTION_LABELS: Record<string, string> = {
@@ -19,7 +24,10 @@ export const STOCK_DIRECTION_LABELS: Record<string, string> = {
   adjustment: "Ajuste",
 };
 
-export function stockSourceLabel(source: string): string {
+/** `word` é a palavra do ramo (nouns(niche)): "Pedido", "Atendimento cancelado", "Cobrança cancelada". */
+export function stockSourceLabel(source: string, word?: SaleWord): string {
+  if (word && source === "sale") return cap(word.sale);
+  if (word && source === "sale_cancellation") return `${cap(word.sale)} cancelad${word.g}`;
   return STOCK_SOURCE_LABELS[source] ?? source;
 }
 

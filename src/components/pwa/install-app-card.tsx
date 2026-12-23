@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { promptInstall, useInstallState } from "@/lib/pwa/install";
 
 /** Tela de Configurações → Aplicativo: instalar o Prime Ges na tela inicial do celular. */
-export function InstallAppCard() {
+export function InstallAppCard({ salesName = "vendas" }: { salesName?: string }) {
   const state = useInstallState();
   const [busy, setBusy] = useState(false);
 
@@ -26,7 +26,7 @@ export function InstallAppCard() {
         <div>
           <h2 className="font-semibold">Instalar o Prime Ges no celular</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Fica na tela inicial como um aplicativo, abre em tela cheia e leva direto para a agenda, vendas, clientes ou caixa.
+            Fica na tela inicial como um aplicativo, abre em tela cheia e leva direto para a agenda, {salesName}, clientes ou caixa.
             Você continua entrando com o seu login de sempre.
           </p>
         </div>

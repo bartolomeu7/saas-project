@@ -224,7 +224,7 @@ export function ProductForm({
                   ? "Defina o preço de venda para calcular %"
                   : margin.value < 0
                     ? `Custo maior que o preço de venda: margem negativa (${formatPercent(margin.percentage, 2)})`
-                    : `${formatPercent(margin.percentage, 2)} sobre a venda`}
+                    : `${formatPercent(margin.percentage, 2)} sobre o preço de venda`}
               </span>
             </div>
           </div>

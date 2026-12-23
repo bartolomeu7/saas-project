@@ -18,7 +18,7 @@ import {
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { moduleName } from "@/config/niche-labels";
+import { moduleName, nouns, productGender } from "@/config/niche-labels";
 import { formatDate } from "@/lib/format";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
 import { BUSINESS_TYPE_LABELS, type CompanyRole } from "@/types/company";
@@ -51,7 +51,10 @@ interface SettingsGroup {
  * leitura e navegação (não altera nenhum dado nem cria permissão nova: cada destino continua com a sua própria regra de
  * acesso, aplicada no servidor). As alterações acontecem nas abas Perfil, Segurança, Aparência e Empresa.
  */
-const GROUPS: SettingsGroup[] = [
+const settingsGroups = (niche: string | null | undefined): SettingsGroup[] => {
+  const products = nouns(niche).products;
+  const art = productGender(niche).art;
+  return [
   {
     title: "Minha conta",
     description: "Seus dados pessoais, a segurança do login e o visual do sistema.",
@@ -72,9 +75,9 @@ const GROUPS: SettingsGroup[] = [
   },
   {
     title: "Catálogo e programa de pontos",
-    description: "Como produtos, serviços e fidelidade são organizados.",
+    description: `Como ${products}, serviços e fidelidade são organizados.`,
     links: [
-      { label: "Categorias de produtos", description: "Agrupe os produtos para filtrar e relatar melhor.", href: "/app/produtos/categorias", icon: Tags },
+      { label: `Categorias de ${products}`, description: `Agrupe ${art}s ${products} para filtrar e relatar melhor.`, href: "/app/produtos/categorias", icon: Tags },
       { label: "Categorias de serviços", description: "Agrupe os serviços oferecidos.", href: "/app/servicos/categorias", icon: Tags },
       { label: "Programa de fidelidade", description: "Pontos, níveis, multiplicadores e campanhas.", href: "/app/fidelidade", icon: Gift },
     ],
@@ -90,7 +93,8 @@ const GROUPS: SettingsGroup[] = [
       { label: "Direitos do Titular", description: "Como exercer seus direitos sobre os dados.", href: "/direitos-do-titular", icon: FileText, external: true },
     ],
   },
-];
+  ];
+};
 
 export default async function SettingsPage() {
   const current = (await getCurrentCompany())!;
@@ -149,7 +153,7 @@ export default async function SettingsPage() {
         </p>
       </section>
 
-      {GROUPS.map((group) => (
+      {settingsGroups(company.niche).map((group) => (
         <section key={group.title} aria-labelledby={`grupo-${group.title}`}>
           <div className="mb-3">
             <h2 id={`grupo-${group.title}`} className="text-base font-semibold text-foreground">

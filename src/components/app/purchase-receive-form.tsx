@@ -17,9 +17,11 @@ const initialState: ActionResult = {};
 export function PurchaseReceiveForm({
   action,
   order,
+  itemLabel = "Produto",
 }: {
   action: (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
   order: PurchaseOrderDetail;
+  itemLabel?: string;
 }) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -56,7 +58,7 @@ export function PurchaseReceiveForm({
         <Table className="w-full text-sm">
           <TableHeader>
             <TableRow className="border-b bg-muted/20 text-left">
-              <TableHead className="p-3">Produto</TableHead>
+              <TableHead className="p-3">{itemLabel}</TableHead>
               <TableHead className="p-3">Pedido</TableHead>
               <TableHead className="p-3">Recebido</TableHead>
               <TableHead className="p-3">Saldo</TableHead>

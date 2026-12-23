@@ -10,6 +10,7 @@ import {
 } from "@/lib/loyalty/actions";
 import type { ActionResult } from "@/lib/auth/actions";
 import type { LoyaltyCampaign } from "@/types/loyalty";
+import type { NicheNouns } from "@/config/niche-labels";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
@@ -254,9 +255,11 @@ function CampaignRow({ campaign, canEdit }: { campaign: LoyaltyCampaign; canEdit
 export function LoyaltyCampaignsSection({
   campaigns,
   canEdit,
+  words,
 }: {
   campaigns: LoyaltyCampaign[];
   canEdit: boolean;
+  words: NicheNouns;
 }) {
   const [isAdding, setIsAdding] = useState(false);
 
@@ -265,7 +268,7 @@ export function LoyaltyCampaignsSection({
       <div>
         <h2 className="text-sm font-semibold text-foreground">Campanhas</h2>
         <p className="text-xs text-muted-foreground">
-          Campanhas alteram as regras de pontuação somente para novas vendas dentro do período
+          Campanhas alteram as regras de pontuação somente para nov{words.g}s {words.sales} dentro do período
           configurado. Campanhas por produto ou serviço ainda não estão disponíveis nesta versão.
         </p>
       </div>

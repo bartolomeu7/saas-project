@@ -117,7 +117,7 @@ export const NICHES: NicheProfile[] = [
     recommended_modules: ["agenda", "servicos", "clientes", "vendas", "caixa"],
     extra_modules: ["chat", "produtos", "estoque", "fidelidade", "rh"],
     welcome_title: "Seu lava-rápido hoje.",
-    welcome_subtitle: "Organize a fila, os serviços e o caixa do dia.",
+    welcome_subtitle: "Organize a agenda, os serviços e o caixa do dia.",
     shortcut_order: ["agenda", "servicos", "clientes", "vendas", "caixa", "orcamentos", "fidelidade", "financeiro"],
   },
   {

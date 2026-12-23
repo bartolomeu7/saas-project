@@ -3,11 +3,13 @@ import { ReportStat, ReportTable } from "@/components/app/report-table";
 import { getQuotesReport } from "@/lib/reports/people-queries";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { ReportRange } from "@/types/report";
+import type { NicheNouns } from "@/config/niche-labels";
 
 const percent = (value: number | null) => (value === null ? "—" : value.toLocaleString("pt-BR") + "%");
 
 /** Aba Orçamentos: situação, aprovação e o que virou venda. Só leitura. */
-export async function ReportQuotes({ companyId, range }: { companyId: string; range: ReportRange }) {
+export async function ReportQuotes({ companyId, range, words }: { companyId: string; range: ReportRange; words: NicheNouns }) {
+  const { sale, sales, g } = words;
   const report = await getQuotesReport(companyId, range);
 
   return (
@@ -17,8 +19,8 @@ export async function ReportQuotes({ companyId, range }: { companyId: string; ra
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <ReportStat label="Emitidos" value={report.issued} detail={formatCurrency(report.issuedAmount)} />
         <ReportStat label="Aprovação" value={percent(report.approvalRate)} detail={`${report.approved} de ${report.decided} com resposta ou vencidos`} />
-        <ReportStat label="Viraram venda" value={percent(report.conversionRate)} detail={`${report.converted} de ${report.approved} aprovados`} />
-        <ReportStat label="Vendido" value={formatCurrency(report.sold)} detail="vendas concluídas vindas desses orçamentos" />
+        <ReportStat label={`Viraram ${sale}`} value={percent(report.conversionRate)} detail={`${report.converted} de ${report.approved} aprovados`} />
+        <ReportStat label="Vendido" value={formatCurrency(report.sold)} detail={`${sales} concluíd${g}s vind${g}s desses orçamentos`} />
       </section>
 
       <ReportTable

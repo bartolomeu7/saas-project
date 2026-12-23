@@ -9,6 +9,7 @@ import { catalogLayout, suggestSlug } from "@/lib/catalog/order";
 import { getCatalogSettings } from "@/lib/catalog/queries";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
+import { moduleName, nouns, productGender } from "@/config/niche-labels";
 
 export const metadata: Metadata = { title: "Catálogo online" };
 
@@ -17,11 +18,14 @@ export default async function CatalogSettingsPage() {
   if (!canEditCompany(role)) return <NoAccess area="o Catálogo online" />;
   const settings = await getCatalogSettings(company.id);
   const { sections } = catalogLayout(company.niche ?? nicheFromBusinessType(company.business_type));
+  const products = nouns(company.niche).products;
+  const art = productGender(company.niche).art;
+  const productsName = moduleName(company.niche, "/app/produtos", "Produtos").label;
 
   return (
     <SettingsPageShell
       title="Catálogo online"
-      description="Seus clientes montam um pedido por um link, sem login. O pedido aparece em Pedidos online e eles podem avisar você pelo WhatsApp. Aparecem os produtos ativos, com preço e marcados como “Mostrar no catálogo online”."
+      description={`Seus clientes montam um pedido por um link, sem login. O pedido aparece em Pedidos online e eles podem avisar você pelo WhatsApp. Aparecem ${art}s ${products} ativ${art}s, com preço e marcad${art}s como “Mostrar no catálogo online”.`}
       nav={appSettingsNav(role)}
     >
       <div className="grid gap-6">
@@ -30,7 +34,7 @@ export default async function CatalogSettingsPage() {
         ) : null}
         {sections.length ? (
           <p className="text-sm text-muted-foreground">
-            O seu catálogo tem as seções {sections.join(", ")}. Para um item aparecer em uma delas, dê a ele em Produtos uma categoria com o mesmo nome; os demais ficam em {sections[0]}.
+            O seu catálogo tem as seções {sections.join(", ")}. Para um item aparecer em uma delas, dê a ele em {productsName} uma categoria com o mesmo nome; os demais ficam em {sections[0]}.
           </p>
         ) : null}
         <CatalogSettingsForm

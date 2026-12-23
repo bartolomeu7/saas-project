@@ -12,6 +12,7 @@ import { RankingPeriodSelector } from "@/components/app/ranking-period-selector"
 import { RankingSortSelector } from "@/components/app/ranking-sort-selector";
 import { EmptyState } from "@/components/app/empty-state";
 import { formatDate } from "@/lib/format";
+import { nouns } from "@/config/niche-labels";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 export const metadata: Metadata = {
@@ -59,6 +60,7 @@ export default async function CustomerRankingPage({
   const range = resolvePeriodRange(period, searchParams?.from, searchParams?.to);
   const ranking = await getCustomerRanking(current.company.id, period, range);
   const sorted = sortEntries(ranking.entries, sortBy);
+  const word = nouns(current.company.niche);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
@@ -87,7 +89,7 @@ export default async function CustomerRankingPage({
         <EmptyState
           icon={Trophy}
           title="Ainda não há dados suficientes para calcular o ranking."
-          description="Esse indicador aparece assim que houver vendas concluídas vinculadas a um cliente no período selecionado."
+          description={`Esse indicador aparece assim que houver ${word.sales} concluíd${word.g}s vinculad${word.g}s a um cliente no período selecionado.`}
         />
       ) : (
         <div className="flex flex-col gap-3">
@@ -160,7 +162,7 @@ export default async function CustomerRankingPage({
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Considera receita gerada, frequência de compras e — a partir do custo
-          registrado em cada produto/serviço no momento da venda — a{" "}
+          registrado em cada {word.product}/serviço no momento {word.g === "o" ? "do" : "da"} {word.sale} — a{" "}
           <strong className="text-foreground">contribuição estimada</strong>.{" "}
           <strong className="text-foreground">
             Nunca é definido apenas pelo valor total gasto, e nunca chamado de lucro líquido

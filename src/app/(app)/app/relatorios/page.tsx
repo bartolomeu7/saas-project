@@ -168,10 +168,10 @@ export default async function ReportsPage({
       <div className="prime-module-page prime-report flex flex-col gap-6 px-4 py-6 sm:px-6">
         {header}
         {tab === "vendas" ? <ReportSales companyId={companyId} range={range} filters={filters} words={word} /> : null}
-        {tab === "clientes" ? <ReportCustomers companyId={companyId} range={range} inactiveDays={inactiveDays} /> : null}
-        {tab === "agenda" ? <ReportAgenda companyId={companyId} range={range} /> : null}
-        {tab === "orcamentos" ? <ReportQuotes companyId={companyId} range={range} /> : null}
-        {tab === "comissao" ? <ReportCommission companyId={companyId} range={range} /> : null}
+        {tab === "clientes" ? <ReportCustomers companyId={companyId} range={range} inactiveDays={inactiveDays} words={word} /> : null}
+        {tab === "agenda" ? <ReportAgenda companyId={companyId} range={range} words={word} /> : null}
+        {tab === "orcamentos" ? <ReportQuotes companyId={companyId} range={range} words={word} /> : null}
+        {tab === "comissao" ? <ReportCommission companyId={companyId} range={range} words={word} /> : null}
       </div>
     );
   }
@@ -326,7 +326,7 @@ export default async function ReportsPage({
           <div className="mt-4 space-y-3">
             {report.topItems.length ? report.topItems.map((item) => (
               <div key={item.itemType + ":" + item.description} className="prime-health-row">
-                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{item.description}</span><small>{item.itemType === "service" ? "Serviço" : "Produto"} · {formatQuantity(item.quantity)} vendidos</small></span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{item.description}</span><small>{item.itemType === "service" ? "Serviço" : cap(word.product)} · {formatQuantity(item.quantity)} vendidos</small></span>
                 <strong>{money(item.revenue)}</strong>
                 <div className="hidden w-28 sm:block"><div className="h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: Math.max(5, (item.revenue / maxItem) * 100) + "%" }} /></div></div>
               </div>
