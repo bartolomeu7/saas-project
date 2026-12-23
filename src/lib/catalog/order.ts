@@ -50,7 +50,7 @@ export interface OrderSummary {
   name: string;
   phone: string;
   address: OrderAddress;
-  items: { name: string; quantity: number; unit_price: number }[];
+  items: { name: string; quantity: number; unit_price: number; note?: string | null }[];
   delivery_type: string;
   delivery_fee: number;
   total: number;
@@ -68,7 +68,10 @@ export function orderMessage(order: OrderSummary): string {
     `📍 Endereço: ${formatAddress(order.address)}`,
     "",
     "🛒 Itens:",
-    ...order.items.map((item) => `• ${item.quantity}x ${item.name} - ${money(item.unit_price * item.quantity)}`),
+    ...order.items.flatMap((item) => [
+      `• ${item.quantity}x ${item.name} - ${money(item.unit_price * item.quantity)}`,
+      ...(item.note ? [`   ↳ Obs.: ${item.note}`] : []),
+    ]),
     "",
     ...(order.delivery_type === "disabled" ? [] : [`🚚 Taxa de entrega: ${money(order.delivery_fee)}`]),
     `💰 Total: ${money(order.total)}`,
@@ -158,7 +161,9 @@ export const CATALOG_ERRORS: Record<string, string> = {
 export const catalogError = (code: unknown) => CATALOG_ERRORS[String(code)] ?? "Não foi possível enviar o pedido. Tente de novo em instantes.";
 
 /** Itens do carrinho como chegam do formulário: só id e quantidade inteira de 1 a 99. null = não dá para ler. */
-export function parseCart(raw: string): { product_id: string; quantity: number }[] | null {
+export const ITEM_NOTE_MAX = 120;
+
+export function parseCart(raw: string): { product_id: string; quantity: number; note?: string }[] | null {
   let list: unknown;
   try {
     list = JSON.parse(raw);
@@ -166,11 +171,14 @@ export function parseCart(raw: string): { product_id: string; quantity: number }
     return null;
   }
   if (!Array.isArray(list) || list.length > 50) return null;
-  const items: { product_id: string; quantity: number }[] = [];
+  const items: { product_id: string; quantity: number; note?: string }[] = [];
   for (const entry of list) {
-    const { product_id, quantity } = (entry ?? {}) as Record<string, unknown>;
+    const { product_id, quantity, note } = (entry ?? {}) as Record<string, unknown>;
     if (typeof product_id !== "string" || !Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 99) return null;
-    items.push({ product_id, quantity: quantity as number });
+    // a observação é opcional; o banco limpa e confere de novo
+    const cleanNote = typeof note === "string" ? note.trim() : "";
+    if (cleanNote.length > ITEM_NOTE_MAX) return null;
+    items.push({ product_id, quantity: quantity as number, ...(cleanNote && { note: cleanNote }) });
   }
   return items;
 }

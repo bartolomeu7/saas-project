@@ -86,6 +86,8 @@ export interface SaleItem {
   discount_amount: number;
   subtotal: number;
   total_amount: number;
+  /** Observação do item (ex.: sem cebola), até 120 caracteres. */
+  note: string | null;
   created_at: string;
 }
 

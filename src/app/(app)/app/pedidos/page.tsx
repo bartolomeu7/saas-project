@@ -64,9 +64,12 @@ export default async function CatalogOrdersPage() {
               <p className="text-sm text-muted-foreground">{formatAddress(order.customer_address)}</p>
               <ul className="grid gap-1 border-t pt-2 text-sm">
                 {order.catalog_order_items.map((item) => (
-                  <li key={item.id} className="flex justify-between gap-3">
-                    <span className="min-w-0">{item.quantity}x {item.name}{item.unit !== "un" ? ` (${item.unit})` : ""}</span>
-                    <span className="shrink-0">{money(item.quantity * item.unit_price)}</span>
+                  <li key={item.id}>
+                    <div className="flex justify-between gap-3">
+                      <span className="min-w-0">{item.quantity}x {item.name}{item.unit !== "un" ? ` (${item.unit})` : ""}</span>
+                      <span className="shrink-0">{money(item.quantity * item.unit_price)}</span>
+                    </div>
+                    {item.note ? <p className="text-xs text-muted-foreground">Obs.: {item.note}</p> : null}
                   </li>
                 ))}
               </ul>
