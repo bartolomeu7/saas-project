@@ -6,12 +6,13 @@ const VARIANTS: Record<ReturnType<typeof getStockLevel>, BadgeProps["variant"]> 
   normal: "success",
   low: "warning",
   out: "danger",
+  untracked: "muted",
 };
 
 export function StockLevelBadge({
   product,
 }: {
-  product: Pick<Product, "stock_quantity" | "minimum_stock">;
+  product: Pick<Product, "stock_quantity" | "minimum_stock" | "tracks_stock">;
 }) {
   const level = getStockLevel(product);
 

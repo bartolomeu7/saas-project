@@ -9,7 +9,7 @@ const money = (value: number) => value.toLocaleString("pt-BR", { minimumFraction
 
 export const emptyItemRow = (): ItemRow => ({ key: "", quantity: "1", price: "" });
 
-type Catalog = Omit<ItemCatalog, "products"> & { products: (ItemCatalog["products"][number] & { stock_quantity?: number })[] };
+type Catalog = Omit<ItemCatalog, "products"> & { products: (ItemCatalog["products"][number] & { stock_quantity?: number; tracks_stock?: boolean })[] };
 
 /** Linhas de serviços e produtos de um atendimento: escolher, quantidade, preço e remover. */
 export function ItemsFields({
@@ -51,7 +51,7 @@ export function ItemsFields({
                 <optgroup label="Produtos">
                   {catalog.products.map((item) => (
                     <option key={item.id} value={`product:${item.id}`}>
-                      {item.name}{item.stock_quantity === undefined ? "" : ` (estoque ${Number(item.stock_quantity).toLocaleString("pt-BR")})`}
+                      {item.name}{item.stock_quantity === undefined || item.tracks_stock === false ? "" : ` (estoque ${Number(item.stock_quantity).toLocaleString("pt-BR")})`}
                     </option>
                   ))}
                 </optgroup>

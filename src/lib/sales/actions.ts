@@ -326,7 +326,7 @@ export async function addSaleItemAction(
     // itemType === "product" — TypeScript não enxerga essa invariante.
     const { data: product } = await supabase
       .from("products")
-      .select("id, name, sale_price, cost_price, status, stock_quantity")
+      .select("id, name, sale_price, cost_price, status, stock_quantity, tracks_stock")
       .eq("id", parsed.data.productId!)
       .eq("company_id", current.company.id)
       .maybeSingle();
@@ -338,8 +338,8 @@ export async function addSaleItemAction(
     // continua só em complete_sale) nem substitui a checagem final, só
     // evita montar/pagar uma venda inteira para só então descobrir falta
     // de estoque na conclusão.
-    const inSale = await quantityInSale(supabase, saleId, product.id);
-    if (parsed.data.quantity + inSale > product.stock_quantity) {
+    const inSale = product.tracks_stock ? await quantityInSale(supabase, saleId, product.id) : 0;
+    if (product.tracks_stock && parsed.data.quantity + inSale > product.stock_quantity) {
       return {
         error:
           product.stock_quantity <= 0
@@ -488,11 +488,11 @@ export async function updateSaleItemAction(
   if (item.item_type === "product" && item.product_id) {
     const { data: product } = await supabase
       .from("products")
-      .select("name, stock_quantity")
+      .select("name, stock_quantity, tracks_stock")
       .eq("id", item.product_id)
       .maybeSingle();
-    const inOtherLines = await quantityInSale(supabase, saleId, item.product_id, itemId);
-    if (product && parsed.data.quantity + inOtherLines > product.stock_quantity) {
+    const inOtherLines = product?.tracks_stock ? await quantityInSale(supabase, saleId, item.product_id, itemId) : 0;
+    if (product?.tracks_stock && parsed.data.quantity + inOtherLines > product.stock_quantity) {
       return {
         error: `Estoque insuficiente para "${product.name}" (disponível: ${formatQuantity(product.stock_quantity)}).`,
       };

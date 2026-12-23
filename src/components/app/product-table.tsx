@@ -77,7 +77,7 @@ export function ProductTable({ products, label = "Produto" }: { products: Produc
                         {product.name}
                       </Link>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:hidden">
-                        {formatMoney(product.sale_price)} · {formatQuantity(product.stock_quantity)} {product.unit}
+                        {formatMoney(product.sale_price)}{product.tracks_stock ? ` · ${formatQuantity(product.stock_quantity)} ${product.unit}` : ""}
                         <StockLevelBadge product={product} />
                       </span>
                       <div className="mt-2 flex flex-wrap items-center gap-2 sm:hidden">{actions}</div>
@@ -96,7 +96,7 @@ export function ProductTable({ products, label = "Produto" }: { products: Produc
                 <TableCell className="hidden px-4 py-3 sm:table-cell">
                   <div className="flex flex-col gap-1">
                     <span className="text-foreground">
-                      {formatQuantity(product.stock_quantity)} {product.unit}
+                      {product.tracks_stock ? `${formatQuantity(product.stock_quantity)} ${product.unit}` : "—"}
                     </span>
                     <StockLevelBadge product={product} />
                   </div>

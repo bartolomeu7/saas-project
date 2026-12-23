@@ -24,6 +24,7 @@ const LEVEL_FILTERS: Array<{ value: "" | StockLevel; label: string }> = [
   { value: "out", label: "Sem estoque" },
   { value: "low", label: "Estoque baixo" },
   { value: "normal", label: "Normal" },
+  { value: "untracked", label: "Sem controle" },
 ];
 const KIND_FILTERS: Array<{ value: "" | "sale" | "supply"; label: string }> = [
   { value: "", label: "Tudo" },
@@ -182,11 +183,11 @@ export default async function StockPage({
                           {p.sku && <span className="ml-2 text-xs text-muted-foreground">{p.sku}</span>}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.stock_quantity)} {p.unit}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.minimum_stock)} {p.unit}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{level === "untracked" ? "—" : `${formatQuantity(p.stock_quantity)} ${p.unit}`}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{level === "untracked" ? "—" : `${formatQuantity(p.minimum_stock)} ${p.unit}`}</td>
                       <td className="px-4 py-2">
-                        <Badge variant={level === "out" ? "danger" : level === "low" ? "warning" : "success"}>
-                          {level === "out" ? "Sem estoque" : level === "low" ? "Estoque baixo" : "Normal"}
+                        <Badge variant={level === "out" ? "danger" : level === "low" ? "warning" : level === "untracked" ? "muted" : "success"}>
+                          {level === "out" ? "Sem estoque" : level === "low" ? "Estoque baixo" : level === "untracked" ? "Sem controle" : "Normal"}
                         </Badge>
                       </td>
                     </tr>

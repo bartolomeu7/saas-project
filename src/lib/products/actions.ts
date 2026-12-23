@@ -96,6 +96,7 @@ export async function createProductAction(
       sale_price: parsed.data.salePrice,
       stock_quantity: parsed.data.stockQuantity,
       minimum_stock: parsed.data.minimumStock,
+      tracks_stock: formData.get("tracksStock") === "on",
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
     })
@@ -177,6 +178,7 @@ export async function updateProductAction(
       // podia reverter silenciosamente uma baixa de estoque concorrente
       // (ex.: uma venda concluída enquanto a tela de edição estava aberta).
       minimum_stock: parsed.data.minimumStock,
+      tracks_stock: formData.get("tracksStock") === "on",
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
     })
@@ -288,7 +290,8 @@ export async function adjustStockAction(
 
   const supabase = await createSessionClient();
 
-  const { data: product } = await supabase.from("products").select("unit").eq("id", id).eq("company_id", current.company.id).maybeSingle();
+  const { data: product } = await supabase.from("products").select("unit, tracks_stock").eq("id", id).eq("company_id", current.company.id).maybeSingle();
+  if (product && !product.tracks_stock) return { error: "Este produto não controla estoque. Ligue \"Controlar estoque\" no cadastro para ajustar o saldo." };
   const fraction = unitFractionError(product?.unit ?? "", parsed.data.newQuantity);
   if (fraction) return { error: fraction };
 

@@ -208,7 +208,7 @@ export const getProductStats = cache(async function getProductStats(
       .eq("status", "active"),
     supabase
       .from("products")
-      .select("stock_quantity, minimum_stock")
+      .select("stock_quantity, minimum_stock, tracks_stock")
       .eq("company_id", companyId)
       .eq("status", "active"),
   ]);

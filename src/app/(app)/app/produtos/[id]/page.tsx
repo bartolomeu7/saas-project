@@ -97,12 +97,12 @@ export default async function ProductDetailPage({
           )}
           <DashboardCard
             label="Estoque atual"
-            value={`${formatQuantity(product.stock_quantity)} ${product.unit}`}
+            value={product.tracks_stock ? `${formatQuantity(product.stock_quantity)} ${product.unit}` : "Sem controle"}
             icon={Package}
           />
           <DashboardCard
             label="Estoque mínimo"
-            value={`${formatQuantity(product.minimum_stock)} ${product.unit}`}
+            value={product.tracks_stock ? `${formatQuantity(product.minimum_stock)} ${product.unit}` : "—"}
             icon={AlertTriangle}
           />
         </div>
@@ -145,7 +145,9 @@ export default async function ProductDetailPage({
           <ProductPhotoCard productId={product.id} src={photo} />
           <div className="rounded-lg border border-border bg-card p-6">
             <h2 className="mb-4 text-sm font-semibold text-foreground">Ajustar estoque</h2>
-            {product.status === "active" ? (
+            {!product.tracks_stock ? (
+              <p className="text-sm text-muted-foreground">Este {word.product} não controla estoque. Para ajustar o saldo, ligue &ldquo;Controlar estoque&rdquo; em Editar.</p>
+            ) : product.status === "active" ? (
               <StockAdjustForm
                 productId={product.id}
                 currentStock={product.stock_quantity}

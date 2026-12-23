@@ -163,7 +163,7 @@ function ProductResultRow({
   onAdd: (quantity: string) => void;
 }) {
   const [quantity, setQuantity] = useState("1");
-  const outOfStock = product.stock_quantity <= 0;
+  const outOfStock = product.tracks_stock && product.stock_quantity <= 0;
 
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 rounded px-2 py-1.5 hover:bg-secondary">
@@ -171,7 +171,7 @@ function ProductResultRow({
         <span className="text-sm text-foreground">{product.name}</span>
         <span className="text-xs text-muted-foreground">
           {product.sku ? `SKU ${product.sku} · ` : ""}
-          {formatMoney(product.sale_price)} · estoque {formatQuantity(product.stock_quantity)} {product.unit}
+          {formatMoney(product.sale_price)}{product.tracks_stock ? ` · estoque ${formatQuantity(product.stock_quantity)} ${product.unit}` : ""}
         </span>
       </div>
       <div className="flex items-center gap-2">
