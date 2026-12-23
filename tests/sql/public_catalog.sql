@@ -194,6 +194,8 @@ select pg_temp.chk('sem observacao segue igual (e junta como antes)', $q$select 
 select pg_temp.chk('observacao so com espacos vira nula', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('2', '1', '   ')), fone => '11933330005'), ' ', 1) || ' ' || pg_temp.notas(pg_temp.ultimo())$q$, 'OK=ok 1xCT Pao:-');
 select pg_temp.chk('observacao com 121 caracteres e recusada', $q$select pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '1', repeat('a', 121))), fone => '11933330006')$q$, 'OK=invalid');
 select pg_temp.chk('observacao com 120 caracteres passa', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '1', repeat('a', 120))), fone => '11933330006'), ' ', 1)$q$, 'OK=ok');
+select pg_temp.chk('teto de 99 vale para o produto, nao para a linha', $q$select pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '50', 'sem cebola'), pg_temp.item_n('1', '50', 'com cebola')), fone => '11933330008')$q$, 'OK=product_unavailable');
+select pg_temp.chk('99 no total, em duas observacoes, passa', $q$select split_part(pg_temp.pedir(jsonb_build_array(pg_temp.item_n('1', '50', 'sem cebola'), pg_temp.item_n('1', '49', 'com cebola')), fone => '11933330008'), ' ', 1)$q$, 'OK=ok');
 select pg_temp.chk('resposta da funcao traz a observacao', $q$select public.public_catalog_order('padaria-ct', jsonb_build_array(pg_temp.item_n('2', '1', 'bem passado')), 'Maria', '11933330007', jsonb_build_object('street', 'Rua A', 'number', '1', 'neighborhood', 'Centro'), null, 'pix', true, null) -> 'items' -> 0 ->> 'note'$q$, 'OK=bem passado');
 
 -- venda do balcão: a equipe grava a observação do item; outra empresa não

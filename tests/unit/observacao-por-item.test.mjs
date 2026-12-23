@@ -53,6 +53,9 @@ describe("Observação por item: banco", () => {
     assert.match(up, /char_length\(btrim\(regexp_replace\(regexp_replace\(coalesce\(e ->> 'note', ''\)[^\n]*\) > 120/);
     assert.match(up, /nullif\(btrim\([^\n]*\), ''\) as note/);
     assert.match(up, /group by 1, 2/);
+    assert.match(up, /over \(partition by \(e ->> 'product_id'\)::uuid\) as product_total/);
+    assert.match(up, /d\.product_total <= 99/);
+    assert.doesNotMatch(up, /d\.quantity <= 99/);
     assert.match(up, /'note', d\.note\) order by p\.name, d\.note/);
     assert.match(up, /unit_price, note\)/);
   });

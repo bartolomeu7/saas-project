@@ -96,9 +96,11 @@ begin
     return jsonb_build_object('ok', false, 'code', 'rate_limit');
   end if;
 
-  -- linhas repetidas do mesmo produto viram uma; nome e preço vêm do cadastro
+  -- linhas repetidas do mesmo produto e da mesma observação viram uma; nome e preço vêm do cadastro
   with pedido as (
-    select (e ->> 'product_id')::uuid as product_id, nullif(btrim(regexp_replace(regexp_replace(coalesce(e ->> 'note', ''), '[[:cntrl:]]+', ' ', 'g'), '\s+', ' ', 'g')), '') as note, sum((e ->> 'quantity')::integer)::integer as quantity
+    select (e ->> 'product_id')::uuid as product_id, nullif(btrim(regexp_replace(regexp_replace(coalesce(e ->> 'note', ''), '[[:cntrl:]]+', ' ', 'g'), '\s+', ' ', 'g')), '') as note, sum((e ->> 'quantity')::integer)::integer as quantity,
+           -- o teto de 99 vale para o produto inteiro, somando as linhas de observações diferentes
+           sum(sum((e ->> 'quantity')::integer)) over (partition by (e ->> 'product_id')::uuid) as product_total
       from jsonb_array_elements(p_items) e group by 1, 2
   )
   select count(*), count(p.id),
@@ -107,7 +109,7 @@ begin
     into v_count, v_found, v_lines, v_subtotal
     from pedido d
     left join public.products p on p.id = d.product_id and p.company_id = v_set.company_id
-      and p.status = 'active' and p.show_in_catalog and p.sale_price > 0 and d.quantity <= 99;
+      and p.status = 'active' and p.show_in_catalog and p.sale_price > 0 and d.product_total <= 99;
   if v_found <> v_count then return jsonb_build_object('ok', false, 'code', 'product_unavailable'); end if;
 
   insert into public.catalog_orders (company_id, number, customer_name, customer_phone, customer_address, subtotal, delivery_fee, total, payment_method, ip_hash, consent_at)
