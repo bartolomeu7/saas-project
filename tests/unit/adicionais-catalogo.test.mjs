@@ -95,5 +95,7 @@ describe("Adicionais no catálogo: migration, volta e código", () => {
     assert.match(store, /product_id: line\.productId/);
     assert.doesNotMatch(store, /unit_price|price: line/);
     assert.match(store, /accepts_addons && info\.addons\.length > 0/);
+    // sem min-w-0 a lista de adicionais passa da borda do cartão em tela de celular
+    assert.match(store, /<fieldset className="grid min-w-0 gap-2 rounded-md border p-2">/);
   });
 });
