@@ -121,7 +121,7 @@ export function QuoteForm({
   }
 
   function changeType(index: number, type: QuoteItemType) {
-    patch(index, { type, refId: "", ...(type === "custom" ? {} : { description: "", unitPrice: "" }), unit: type === "service" ? "serv" : "un" });
+    patch(index, { type, refId: "", ...(type === "custom" ? {} : { description: "", unitPrice: "" }), unit: type === "service" ? "serviço" : "un" });
   }
 
   function pick(index: number, type: QuoteItemType, refId: string) {
