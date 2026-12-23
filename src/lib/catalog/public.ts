@@ -18,6 +18,15 @@ export interface CatalogProduct {
   /** Versão da foto (para o cache do navegador); null = sem foto. */
   photo: number | null;
   category: string | null;
+  /** Oferece os adicionais da empresa (granola, bacon...). */
+  accepts_addons: boolean;
+}
+
+/** Adicional à parte da vitrine: nome e preço de venda, nunca o custo. */
+export interface CatalogAddon {
+  id: string;
+  name: string;
+  price: number;
 }
 
 export interface CatalogInfo {
@@ -26,6 +35,7 @@ export interface CatalogInfo {
   whatsapp: string | null;
   delivery: { type: "fixed" | "by_neighborhood" | "disabled"; value: number; neighborhoods: { id: string; name: string; fee: number }[] };
   products: CatalogProduct[];
+  addons: CatalogAddon[];
 }
 
 /** null = endereço inexistente, catálogo desligado ou empresa sem assinatura (todos iguais para o visitante). */
