@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { searchProductsAction, addSaleItemAction } from "@/lib/sales/actions";
+import { searchProductsAction, addSaleItemAction, listAddonsAction } from "@/lib/sales/actions";
 import { Input } from "@/components/ui/input";
-import type { ProductPick } from "@/types/sale";
+import type { AddonPick, ProductPick } from "@/types/sale";
 import { formatQuantity } from "@/lib/products/stock-labels";
 
 function formatMoney(value: number): string {
@@ -43,8 +43,18 @@ export function ProductPicker({
   const [isAdding, startAdding] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
+  // adicionais da empresa: só buscados quando aparece um produto que aceita adicionais
+  const [addons, setAddons] = useState<AddonPick[]>([]);
+  const addonsLoaded = useRef(false);
   // último termo já respondido: o aviso de "nenhum" só aparece depois da resposta, não enquanto se digita
   const [searched, setSearched] = useState("");
+
+  // os adicionais só são buscados na primeira vez que aparece um produto que aceita adicionais
+  useEffect(() => {
+    if (mode !== "sale" || addonsLoaded.current || !results.some((pick) => pick.accepts_addons)) return;
+    addonsLoaded.current = true;
+    void listAddonsAction().then(setAddons);
+  }, [mode, results]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -66,7 +76,7 @@ export function ProductPicker({
     return () => clearTimeout(timeout);
   }, [query]);
 
-  function handleAdd(productId: string, quantity: string) {
+  function handleAdd(productId: string, quantity: string, addonIds: string[] = []) {
     if (!saleId) return; // Só chamado no modo "sale" — ver renderização condicional abaixo.
     setError(null);
     startAdding(async () => {
@@ -75,6 +85,7 @@ export function ProductPicker({
       formData.set("productId", productId);
       formData.set("quantity", quantity || "1");
       formData.set("discountAmount", "0");
+      for (const id of addonIds) formData.append("addonIds", id);
       const result = await addSaleItemAction(saleId, {}, formData);
       if (result?.error) {
         setError(result.error);
@@ -93,7 +104,8 @@ export function ProductPicker({
     startAdding(async () => {
       const picks = await searchProductsAction(term);
       const [only] = picks;
-      if (!only || picks.length > 1) {
+      // produto que aceita adicionais não entra direto: mostra a linha para escolher os adicionais
+      if (!only || picks.length > 1 || (mode === "sale" && only.accepts_addons)) {
         setResults(picks);
         setSearched(term);
         return;
@@ -143,7 +155,8 @@ export function ProductPicker({
                 key={product.id}
                 product={product}
                 disabled={isAdding}
-                onAdd={(quantity) => handleAdd(product.id, quantity)}
+                addons={product.accepts_addons ? addons : []}
+                onAdd={(quantity, addonIds) => handleAdd(product.id, quantity, addonIds)}
               />
             )
           )}
@@ -156,13 +169,17 @@ export function ProductPicker({
 function ProductResultRow({
   product,
   disabled,
+  addons,
   onAdd,
 }: {
   product: ProductPick;
   disabled: boolean;
-  onAdd: (quantity: string) => void;
+  addons: AddonPick[];
+  onAdd: (quantity: string, addonIds: string[]) => void;
 }) {
   const [quantity, setQuantity] = useState("1");
+  const [picked, setPicked] = useState<string[]>([]);
+  const add = () => onAdd(quantity, picked);
   const outOfStock = product.tracks_stock && product.stock_quantity <= 0;
 
   return (
@@ -183,19 +200,35 @@ function ProductResultRow({
           onFocus={(event) => event.target.select()}
           onChange={(event) => setQuantity(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !disabled) onAdd(quantity);
+            if (event.key === "Enter" && !disabled) add();
           }}
           className="h-8 w-20"
         />
         <button
           type="button"
           disabled={disabled || outOfStock}
-          onClick={() => onAdd(quantity)}
+          onClick={add}
           className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {outOfStock ? "Sem estoque" : "Adicionar"}
         </button>
       </div>
+      {addons.length > 0 && (
+        <fieldset className="flex basis-full flex-wrap gap-x-4 gap-y-1">
+          <legend className="sr-only">Adicionais de {product.name}</legend>
+          {addons.map((addon) => (
+            <label key={addon.id} className="flex items-center gap-1.5 text-xs text-foreground">
+              <input
+                type="checkbox"
+                checked={picked.includes(addon.id)}
+                onChange={(event) => setPicked((current) => (event.target.checked ? [...current, addon.id] : current.filter((id) => id !== addon.id)))}
+                className="h-3.5 w-3.5"
+              />
+              {addon.name} <span className="text-muted-foreground">+{formatMoney(addon.sale_price)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
     </li>
   );
 }

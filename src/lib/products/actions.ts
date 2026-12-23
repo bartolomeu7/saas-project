@@ -14,6 +14,17 @@ import { adjustProductStock } from "@/lib/products/stock";
 import { AUDIT_ACTIONS } from "@/types/audit";
 import type { ActionResult } from "@/lib/auth/actions";
 
+/**
+ * "accepts" = oferece adicionais; "addon" = é um adicional; qualquer outro valor = produto comum. Nunca os dois.
+ * Só owner/admin definem (como o controle de estoque) e só quando o campo veio no formulário: quem não vê o campo não apaga o papel.
+ * Adicional não controla estoque (o banco também recusa), então "addon" força tracks_stock = false.
+ */
+function addonFlags(formData: FormData, canSet: boolean) {
+  if (!canSet || !formData.has("addonRole")) return null;
+  const role = formData.get("addonRole");
+  return { is_addon: role === "addon", accepts_addons: role === "accepts" };
+}
+
 function parseProductForm(formData: FormData) {
   return productSchema.safeParse({
     name: formData.get("name"),
@@ -83,7 +94,8 @@ export async function createProductAction(
 
   // Matriz de permissões: só owner/admin decidem se o produto controla estoque (o banco também recusa); funcionário cadastra controlando.
   const canControlStock = can(current.role, "stock.adjust");
-  const tracksStock = !canControlStock || formData.get("tracksStock") === "on";
+  const addon = addonFlags(formData, canControlStock);
+  const tracksStock = !addon?.is_addon && (!canControlStock || formData.get("tracksStock") === "on");
 
   const { data, error } = await supabase
     .from("products")
@@ -103,6 +115,7 @@ export async function createProductAction(
       tracks_stock: tracksStock,
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
+      ...addon,
     })
     .select("id")
     .single();
@@ -162,7 +175,8 @@ export async function updateProductAction(
 
   // Só owner/admin mexem em "controlar estoque" (o banco também recusa); o valor antigo entra no histórico quando muda.
   const canControlStock = can(current.role, "stock.adjust");
-  const tracksStock = formData.get("tracksStock") === "on";
+  const addon = addonFlags(formData, canControlStock);
+  const tracksStock = !addon?.is_addon && formData.get("tracksStock") === "on";
   const previousTracksStock = canControlStock
     ? (await supabase.from("products").select("tracks_stock").eq("id", id).eq("company_id", current.company.id).maybeSingle()).data?.tracks_stock
     : undefined;
@@ -192,6 +206,7 @@ export async function updateProductAction(
       ...(canControlStock ? { tracks_stock: tracksStock } : {}),
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
+      ...addon,
     })
     // Redundante com a RLS de propósito (defesa em profundidade).
     .eq("id", id)

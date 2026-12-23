@@ -144,6 +144,15 @@ export interface ProductPick {
   /** false = vende sem saldo (não bloqueia em zero nem mostra estoque). */
   tracks_stock: boolean;
   unit: string;
+  /** true = ao adicionar, oferece os adicionais da empresa. */
+  accepts_addons: boolean;
+}
+
+/** Adicional que pode entrar numa linha de venda (o custo não vai ao navegador). */
+export interface AddonPick {
+  id: string;
+  name: string;
+  sale_price: number;
 }
 
 /** Resultado de uma busca leve de serviço para adicionar a uma venda. */

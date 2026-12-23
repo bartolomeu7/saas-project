@@ -58,7 +58,7 @@ describe("Controlar estoque por produto: banco", () => {
 describe("Controlar estoque por produto: telas e ações", () => {
   it("o cadastro grava tracksStock só para quem pode (stock.adjust) e registra a mudança no histórico", () => {
     const actions = read("src/lib/products/actions.ts");
-    assert.match(actions, /const tracksStock = !canControlStock \|\| formData\.get\("tracksStock"\) === "on"/);
+    assert.match(actions, /const tracksStock = !addon\?\.is_addon && \(!canControlStock \|\| formData\.get\("tracksStock"\) === "on"\)/);
     assert.match(actions, /\.\.\.\(canControlStock \? \{ tracks_stock: tracksStock \} : \{\}\)/);
     assert.match(actions, /tracks_stock: \{ from: previousTracksStock, to: tracksStock \}/);
     assert.match(actions, /não controla estoque/);

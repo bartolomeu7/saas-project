@@ -2498,6 +2498,8 @@ export type Database = {
           sale_price: number
           show_in_catalog: boolean
           tracks_stock: boolean
+          is_addon: boolean
+          accepts_addons: boolean
           sku: string | null
           status: Database["public"]["Enums"]["product_status"]
           stock_quantity: number
@@ -2517,6 +2519,8 @@ export type Database = {
           sale_price?: number
           show_in_catalog?: boolean
           tracks_stock?: boolean
+          is_addon?: boolean
+          accepts_addons?: boolean
           sku?: string | null
           status?: Database["public"]["Enums"]["product_status"]
           stock_quantity?: number
@@ -2536,6 +2540,8 @@ export type Database = {
           sale_price?: number
           show_in_catalog?: boolean
           tracks_stock?: boolean
+          is_addon?: boolean
+          accepts_addons?: boolean
           sku?: string | null
           status?: Database["public"]["Enums"]["product_status"]
           stock_quantity?: number
