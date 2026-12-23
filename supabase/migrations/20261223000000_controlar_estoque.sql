@@ -11,6 +11,46 @@ comment on column public.products.tracks_stock is
 -- produto existente falhava com "permission denied"; tracks_stock entra junto.
 grant update (show_in_catalog, tracks_stock) on public.products to authenticated;
 
+-- Quem decide se o produto controla estoque é owner/admin (mesma regra do ajuste de saldo e do preço/custo). O formulário
+-- já esconde a caixa do funcionário, mas o banco é a barreira real: o PostgREST aceita o UPDATE direto.
+create or replace function public.guard_tracks_stock_change()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare
+  v_user_id uuid := public.current_profile_user_id();
+  v_role public.company_role;
+begin
+  if v_user_id is null then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.tracks_stock then return new; end if;
+  elsif new.tracks_stock is not distinct from old.tracks_stock then
+    return new;
+  end if;
+
+  select cm.role into v_role
+    from public.company_members cm
+    where cm.user_id = v_user_id and cm.company_id = new.company_id;
+
+  if v_role is null or v_role = 'employee' then
+    raise exception 'Apenas owner/admin podem mudar se o produto controla estoque.';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.guard_tracks_stock_change() from public, anon, authenticated;
+
+drop trigger if exists products_guard_tracks_stock on public.products;
+create trigger products_guard_tracks_stock before insert or update of tracks_stock on public.products
+  for each row execute function public.guard_tracks_stock_change();
+
 CREATE OR REPLACE FUNCTION public.complete_sale(p_sale_id uuid)
  RETURNS sales
  LANGUAGE plpgsql
@@ -71,10 +111,10 @@ begin
   for v_item in
     select si.product_id, sum(si.quantity) as quantity, min(si.description) as description
     from public.sale_items si
-    join public.products p on p.id=si.product_id
+    left join public.products p on p.id=si.product_id and p.company_id=v_sale.company_id
     where si.sale_id=p_sale_id
       and si.item_type='product'
-      and p.tracks_stock
+      and coalesce(p.tracks_stock, true) -- produto que não é da empresa da venda segue no laço e é recusado, como antes
     group by si.product_id
     order by si.product_id
   loop
@@ -185,7 +225,7 @@ begin
       and si.item_type='product'
       and exists (
         select 1 from public.stock_movements m
-        where m.reference_id=p_sale_id and m.product_id=si.product_id and m.source='sale'
+        where m.company_id=v_sale.company_id and m.reference_id=p_sale_id and m.product_id=si.product_id and m.source='sale'
       )
     group by si.product_id
     order by si.product_id

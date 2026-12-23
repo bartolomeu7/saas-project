@@ -41,6 +41,7 @@ export default async function NewProductPage() {
           segmentHints={hints}
           submitLabel={`Salvar ${word.product}`}
           canViewCost={can(current.role, "cost.view")}
+          canControlStock={can(current.role, "stock.adjust")}
         />
       </div>
     </div>

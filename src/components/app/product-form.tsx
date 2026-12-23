@@ -43,6 +43,8 @@ interface ProductFormProps {
   canViewCost?: boolean;
   /** Matriz de permissões: funcionário não altera o preço de um item já cadastrado (padrão: altera). */
   canEditPrice?: boolean;
+  /** Matriz de permissões: só owner/admin escolhem se o produto controla estoque (padrão: escolhe). */
+  canControlStock?: boolean;
 }
 
 export function ProductForm({
@@ -54,6 +56,7 @@ export function ProductForm({
   submitLabel,
   canViewCost = true,
   canEditPrice = true,
+  canControlStock = true,
 }: ProductFormProps) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -247,6 +250,7 @@ export function ProductForm({
             </span>
           )}
         </h2>
+        {canControlStock && (
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
@@ -262,6 +266,7 @@ export function ProductForm({
             </span>
           </span>
         </label>
+        )}
         {tracksStock && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">

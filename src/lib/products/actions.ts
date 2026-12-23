@@ -81,6 +81,10 @@ export async function createProductAction(
     return { error: "Categoria inválida." };
   }
 
+  // Matriz de permissões: só owner/admin decidem se o produto controla estoque (o banco também recusa); funcionário cadastra controlando.
+  const canControlStock = can(current.role, "stock.adjust");
+  const tracksStock = !canControlStock || formData.get("tracksStock") === "on";
+
   const { data, error } = await supabase
     .from("products")
     .insert({
@@ -96,7 +100,7 @@ export async function createProductAction(
       sale_price: parsed.data.salePrice,
       stock_quantity: parsed.data.stockQuantity,
       minimum_stock: parsed.data.minimumStock,
-      tracks_stock: formData.get("tracksStock") === "on",
+      tracks_stock: tracksStock,
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
     })
@@ -117,7 +121,7 @@ export async function createProductAction(
     entityType: "product",
     entityId: data.id,
     action: AUDIT_ACTIONS.PRODUCT_CREATED,
-    metadata: { name: parsed.data.name },
+    metadata: { name: parsed.data.name, ...(tracksStock ? {} : { tracks_stock: false }) },
   });
 
   revalidatePath("/app");
@@ -156,6 +160,13 @@ export async function updateProductAction(
     return { error: "Categoria inválida." };
   }
 
+  // Só owner/admin mexem em "controlar estoque" (o banco também recusa); o valor antigo entra no histórico quando muda.
+  const canControlStock = can(current.role, "stock.adjust");
+  const tracksStock = formData.get("tracksStock") === "on";
+  const previousTracksStock = canControlStock
+    ? (await supabase.from("products").select("tracks_stock").eq("id", id).eq("company_id", current.company.id).maybeSingle()).data?.tracks_stock
+    : undefined;
+
   const { data: updatedRows, error } = await supabase
     .from("products")
     .update({
@@ -178,7 +189,7 @@ export async function updateProductAction(
       // podia reverter silenciosamente uma baixa de estoque concorrente
       // (ex.: uma venda concluída enquanto a tela de edição estava aberta).
       minimum_stock: parsed.data.minimumStock,
-      tracks_stock: formData.get("tracksStock") === "on",
+      ...(canControlStock ? { tracks_stock: tracksStock } : {}),
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
     })
@@ -205,7 +216,11 @@ export async function updateProductAction(
     entityType: "product",
     entityId: id,
     action: AUDIT_ACTIONS.PRODUCT_UPDATED,
-    metadata: { name: parsed.data.name, status: parsed.data.status },
+    metadata: {
+      name: parsed.data.name,
+      status: parsed.data.status,
+      ...(previousTracksStock !== undefined && previousTracksStock !== tracksStock ? { tracks_stock: { from: previousTracksStock, to: tracksStock } } : {}),
+    },
   });
 
   revalidatePath("/app");

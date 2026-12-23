@@ -241,6 +241,8 @@ begin
 end;
 $function$;
 
+drop trigger if exists products_guard_tracks_stock on public.products;
+drop function if exists public.guard_tracks_stock_change();
 alter table public.products drop column if exists tracks_stock;
 -- o direito de UPDATE em show_in_catalog fica de propósito: sem ele salvar qualquer produto existente falha (bug que a migration corrigiu)
 
