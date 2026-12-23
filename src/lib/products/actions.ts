@@ -14,6 +14,12 @@ import { adjustProductStock } from "@/lib/products/stock";
 import { AUDIT_ACTIONS } from "@/types/audit";
 import type { ActionResult } from "@/lib/auth/actions";
 
+/** "accepts" = oferece adicionais; "addon" = é um adicional; qualquer outro valor = produto comum. Nunca os dois (o banco também recusa). */
+function addonFlags(formData: FormData) {
+  const role = formData.get("addonRole");
+  return { is_addon: role === "addon", accepts_addons: role === "accepts" };
+}
+
 function parseProductForm(formData: FormData) {
   return productSchema.safeParse({
     name: formData.get("name"),
@@ -103,6 +109,7 @@ export async function createProductAction(
       tracks_stock: tracksStock,
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
+      ...addonFlags(formData),
     })
     .select("id")
     .single();
@@ -192,6 +199,7 @@ export async function updateProductAction(
       ...(canControlStock ? { tracks_stock: tracksStock } : {}),
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
+      ...addonFlags(formData),
     })
     // Redundante com a RLS de propósito (defesa em profundidade).
     .eq("id", id)

@@ -18,13 +18,15 @@ import {
 import { writeAuditLog } from "@/lib/audit/log";
 import { AUDIT_ACTIONS } from "@/types/audit";
 import {
+  listAddonsForSale,
   searchCustomersForSale,
   searchProductsForSale,
   searchServicesForSale,
 } from "@/lib/sales/queries";
 import type { ActionResult } from "@/lib/auth/actions";
 import type { Database } from "@/types/supabase";
-import type { CustomerPick, ProductPick, ServicePick } from "@/types/sale";
+import type { AddonPick, CustomerPick, ProductPick, ServicePick } from "@/types/sale";
+import { withAddons } from "@/lib/sales/addons";
 import {
   round2,
   ROUNDING_TOLERANCE,
@@ -86,6 +88,12 @@ export async function searchProductsAction(query: string): Promise<ProductPick[]
   const current = await getCurrentCompany();
   if (!current) return [];
   return searchProductsForSale(current.company.id, query);
+}
+
+export async function listAddonsAction(): Promise<AddonPick[]> {
+  const current = await getCurrentCompany();
+  if (!current) return [];
+  return listAddonsForSale(current.company.id);
 }
 
 export async function searchServicesAction(query: string): Promise<ServicePick[]> {
@@ -300,6 +308,7 @@ export async function addSaleItemAction(
     serviceId: formData.get("serviceId") ?? "",
     quantity: formData.get("quantity"),
     discountAmount: formData.get("discountAmount") || "0",
+    addonIds: formData.getAll("addonIds"),
   });
 
   if (!parsed.success) {
@@ -326,7 +335,7 @@ export async function addSaleItemAction(
     // itemType === "product" — TypeScript não enxerga essa invariante.
     const { data: product } = await supabase
       .from("products")
-      .select("id, name, sale_price, cost_price, status, stock_quantity, tracks_stock")
+      .select("id, name, sale_price, cost_price, status, stock_quantity, tracks_stock, accepts_addons")
       .eq("id", parsed.data.productId!)
       .eq("company_id", current.company.id)
       .maybeSingle();
@@ -350,6 +359,22 @@ export async function addSaleItemAction(
     description = product.name;
     unitPrice = product.sale_price;
     unitCost = product.cost_price;
+    // Adicionais: nome, preço e custo vêm do cadastro (o navegador só diz quais), todos da empresa, ativos e marcados como adicional.
+    const addonIds = [...new Set(parsed.data.addonIds)];
+    if (addonIds.length) {
+      if (!product.accepts_addons) return { error: `"${product.name}" não aceita adicionais.` };
+      const { data: addons } = await supabase
+        .from("products")
+        .select("id, name, sale_price, cost_price")
+        .in("id", addonIds)
+        .eq("company_id", current.company.id)
+        .eq("is_addon", true)
+        .eq("status", "active");
+      if (!addons || addons.length !== addonIds.length) return { error: "Adicional não encontrado ou inativo." };
+      const priced = withAddons(product, addonIds.map((id) => addons.find((addon) => addon.id === id)!));
+      if ("error" in priced) return { error: priced.error };
+      ({ description, unitPrice, unitCost } = priced);
+    }
   } else {
     // Idem: .refine() garante serviceId preenchido quando itemType === "service".
     const { data: service } = await supabase
@@ -367,12 +392,15 @@ export async function addSaleItemAction(
   }
 
   // Mesmo produto lido de novo (leitor de código de barras): soma na linha que já existe, sem desconto próprio.
+  // Só junta linha igual (mesmos adicionais, pois estão na descrição) e sem observação: a observação é de quem a escreveu.
   if (parsed.data.itemType === "product" && parsed.data.discountAmount === 0) {
     const { data: same } = await supabase
       .from("sale_items")
       .select("id, quantity, unit_price")
       .eq("sale_id", saleId)
       .eq("product_id", parsed.data.productId!)
+      .eq("description", description)
+      .is("note", null)
       .eq("discount_amount", 0)
       .limit(1)
       .maybeSingle();

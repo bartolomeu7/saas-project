@@ -51,6 +51,10 @@ export interface Product {
   status: ProductStatus;
   /** Aparece no catálogo público (quando ativo e com preço). */
   show_in_catalog: boolean;
+  /** É um adicional (granola, bacon): oferecido como opção nos produtos que aceitam adicionais. */
+  is_addon: boolean;
+  /** Oferece os adicionais da empresa ao ser vendido. Nunca vale junto com is_addon. */
+  accepts_addons: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -87,6 +91,8 @@ export type ProductFormFields = Pick<
   | "description"
   | "unit"
   | "show_in_catalog"
+  | "is_addon"
+  | "accepts_addons"
   | "cost_price"
   | "sale_price"
   | "stock_quantity"

@@ -21,6 +21,7 @@ import type {
   SaleStatus,
   SaleWithCustomer,
   ProductPick,
+  AddonPick,
   ServicePick,
   CustomerPick,
 } from "@/types/sale";
@@ -495,7 +496,7 @@ export async function searchProductsForSale(
   const { data, error } = await supabase
     .from("products")
     // O custo NÃO é enviado ao navegador: funcionário não vê custo/margem (o servidor lê o custo por conta própria ao incluir o item).
-    .select("id, name, sku, barcode, sale_price, stock_quantity, tracks_stock, unit")
+    .select("id, name, sku, barcode, sale_price, stock_quantity, tracks_stock, unit, accepts_addons")
     .eq("company_id", companyId)
     .eq("status", "active")
     .gt("sale_price", 0) // sem preço de venda é insumo/material: não aparece para vender por R$ 0,00
@@ -505,6 +506,21 @@ export async function searchProductsForSale(
 
   if (error) return [];
   return (data ?? []) as ProductPick[];
+}
+
+/** Adicionais ativos da empresa, para escolher ao vender um produto que aceita adicionais. */
+export async function listAddonsForSale(companyId: string): Promise<AddonPick[]> {
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, name, sale_price")
+    .eq("company_id", companyId)
+    .eq("is_addon", true)
+    .eq("status", "active")
+    .order("name", { ascending: true })
+    .limit(60); // shortcut: 60 adicionais cabem na tela; paginar só se alguém passar disso
+  if (error) return [];
+  return (data ?? []) as AddonPick[];
 }
 
 /** Busca leve de serviços ativos para adicionar a uma venda. */

@@ -134,6 +134,21 @@ export function ProductForm({
             Mostrar no catálogo online
           </label>
           <div className="flex flex-col gap-2 sm:col-span-2">
+            <Label htmlFor="addonRole">Adicionais</Label>
+            <NativeSelect
+              id="addonRole"
+              name="addonRole"
+              defaultValue={defaultValues?.is_addon ? "addon" : defaultValues?.accepts_addons ? "accepts" : ""}
+            >
+              <option value="">Produto comum</option>
+              <option value="accepts">Aceita adicionais (ex.: açaí, lanche)</option>
+              <option value="addon">É um adicional (ex.: granola, bacon)</option>
+            </NativeSelect>
+            <p className="text-xs text-muted-foreground">
+              Ao vender um produto que aceita adicionais, aparece a lista dos adicionais cadastrados, cada um com o seu preço. Cadastre o adicional com &ldquo;Controlar estoque&rdquo; desmarcado.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:col-span-2">
             <Label htmlFor="description">Descrição</Label>
             <textarea
               id="description"

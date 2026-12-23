@@ -12,6 +12,8 @@ export const addSaleItemSchema = z
     serviceId: z.string().trim().optional().or(z.literal("")),
     quantity: positiveQuantity,
     discountAmount: nonNegativeMoney("o desconto do item").default(0),
+    // adicionais escolhidos (só produto); o servidor confere cada um e calcula o preço
+    addonIds: z.array(z.string().uuid("Adicional inválido.")).max(8, "No máximo 8 adicionais por item.").default([]),
   })
   .refine(
     (data) =>
