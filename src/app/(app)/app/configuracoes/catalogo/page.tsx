@@ -5,7 +5,8 @@ import { CatalogSettingsForm } from "@/components/catalog/catalog-settings-form"
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { siteConfig } from "@/config/site";
 import { nicheFromBusinessType } from "@/config/niches";
-import { catalogLayout, suggestSlug } from "@/lib/catalog/order";
+import { suggestSlug } from "@/lib/catalog/order";
+import { catalogStyle, styledLayout } from "@/lib/catalog/styles";
 import { getCatalogSettings } from "@/lib/catalog/queries";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { appSettingsNav, canEditCompany } from "@/lib/settings/nav";
@@ -17,7 +18,8 @@ export default async function CatalogSettingsPage() {
   const { company, role } = (await getCurrentCompany())!;
   if (!canEditCompany(role)) return <NoAccess area="o Catálogo online" />;
   const settings = await getCatalogSettings(company.id);
-  const { sections } = catalogLayout(company.niche ?? nicheFromBusinessType(company.business_type));
+  const niche = company.niche ?? nicheFromBusinessType(company.business_type);
+  const { sections } = styledLayout(niche, catalogStyle(settings?.style ?? null, niche));
   const products = nouns(company.niche).products;
   const art = productGender(company.niche).art;
   const productsName = moduleName(company.niche, "/app/produtos", "Produtos").label;
@@ -47,7 +49,9 @@ export default async function CatalogSettingsPage() {
             delivery_fee_value: Number(settings?.delivery_fee_value ?? 0),
             neighborhoods: settings?.neighborhoods ?? [],
             background_color: settings?.background_color ?? null,
+            style: settings?.style ?? null,
           }}
+          niche={niche}
         />
       </div>
     </SettingsPageShell>
