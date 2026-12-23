@@ -6,11 +6,17 @@ import { MAX_ITEM_SEARCH, salesQuery, type SalesFilters } from "@/lib/reports/sa
 import { formatCurrency } from "@/lib/format";
 import { formatQuantity } from "@/lib/products/stock-labels";
 import type { ReportRange } from "@/types/report";
+import { cap } from "@/config/niche-labels";
+
+/** Palavras da venda no ramo (venda, atendimento, cobrança); `g` é o final que concorda: "o" ou "a". */
+type SaleWords = { sale: string; sales: string; g: string };
+const DEFAULT_WORDS: SaleWords = { sale: "venda", sales: "vendas", g: "a" };
 
 const percent = (value: number | null) => (value === null ? "—" : value.toLocaleString("pt-BR") + "%");
 
 /** Aba Vendas dos Relatórios: todos os itens com margem, filtros e quem registrou. Só leitura. */
-export async function ReportSales({ companyId, range, filters }: { companyId: string; range: ReportRange; filters: SalesFilters }) {
+export async function ReportSales({ companyId, range, filters, words = DEFAULT_WORDS }: { companyId: string; range: ReportRange; filters: SalesFilters; words?: SaleWords }) {
+  const { sale, sales, g } = words;
   const report = await getSalesReport(companyId, range, filters);
   // o período segue junto quando a pessoa filtra ou limpa o filtro
   const periodParams: Record<string, string> =
@@ -22,7 +28,7 @@ export async function ReportSales({ companyId, range, filters }: { companyId: st
   return (
     <>
       {/* a chave refaz os campos quando o filtro muda por um link: sem ela o campo guarda o valor antigo */}
-      <form key={href({})} method="get" action="/app/relatorios" aria-label="Filtros das vendas" className="flex flex-wrap items-end gap-3 print:hidden">
+      <form key={href({})} method="get" action="/app/relatorios" aria-label={`Filtros d${g}s ${sales}`} className="flex flex-wrap items-end gap-3 print:hidden">
         <input type="hidden" name="aba" value="vendas" />
         {Object.entries(periodParams).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label className="grid gap-1 text-xs text-muted-foreground">
@@ -33,7 +39,7 @@ export async function ReportSales({ companyId, range, filters }: { companyId: st
           Cliente
           <NativeSelect name="cliente" defaultValue={filters.customer} className="w-56">
             <option value="">Todos</option>
-            <option value="sem">Vendas sem cliente</option>
+            <option value="sem">{cap(sales)} sem cliente</option>
             {report.customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
           </NativeSelect>
         </label>
@@ -51,29 +57,29 @@ export async function ReportSales({ companyId, range, filters }: { companyId: st
       </form>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="prime-kpi-card"><p>Faturamento</p><strong>{formatCurrency(report.revenue)}</strong><span>{report.sales} venda(s) concluída(s)</span></article>
-        <article className="prime-kpi-card"><p>Custo</p><strong>{formatCurrency(report.cost)}</strong><span>custo gravado em cada venda</span></article>
+        <article className="prime-kpi-card"><p>Faturamento</p><strong>{formatCurrency(report.revenue)}</strong><span>{report.sales} {sale}(s) concluíd{g}(s)</span></article>
+        <article className="prime-kpi-card"><p>Custo</p><strong>{formatCurrency(report.cost)}</strong><span>custo gravado em cada {sale}</span></article>
         <article className="prime-kpi-card"><p>Margem</p><strong>{formatCurrency(report.margin)}</strong><span>{percent(report.marginPercent)} do faturamento</span></article>
         <article className="prime-kpi-card">
-          <p>Descontos nas vendas</p>
+          <p>Descontos n{g}s {sales}</p>
           <strong>{filters.item ? "—" : formatCurrency(report.discounts)}</strong>
           <span>{filters.item ? "não se dividem por item" : "já descontados do faturamento"}</span>
         </article>
       </section>
 
       {filters.item ? (
-        <p role="status" className="text-sm text-muted-foreground">Com filtro de item, os valores consideram só os itens que combinam, antes dos descontos da venda.</p>
+        <p role="status" className="text-sm text-muted-foreground">Com filtro de item, os valores consideram só os itens que combinam, antes dos descontos d{g} {sale}.</p>
       ) : null}
       {report.uncostedItems > 0 ? (
         <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-          {report.uncostedItems} item(ns) com venda sem custo cadastrado ({formatCurrency(report.uncostedRevenue)}): a margem aparece maior do que é.
+          {report.uncostedItems} item(ns) com {sale} sem custo cadastrado ({formatCurrency(report.uncostedRevenue)}): a margem aparece maior do que é.
         </p>
       ) : null}
 
       <section className="rounded-xl border border-border bg-card/40">
         <div className="border-b p-4">
           <h2 className="font-semibold">Itens vendidos</h2>
-          <p className="text-sm text-muted-foreground">Valores por item, antes dos descontos dados na venda inteira.</p>
+          <p className="text-sm text-muted-foreground">Valores por item, antes dos descontos dados n{g} {sale} inteir{g}.</p>
         </div>
         <div className="overflow-x-auto">
           <Table className="w-full min-w-[640px] text-sm">
@@ -106,19 +112,19 @@ export async function ReportSales({ companyId, range, filters }: { companyId: st
               ))}
             </TableBody>
           </Table>
-          {!report.items.length ? <p className="p-10 text-center text-sm text-muted-foreground">Nenhuma venda concluída com esses filtros.</p> : null}
+          {!report.items.length ? <p className="p-10 text-center text-sm text-muted-foreground">Nenhum{g === "a" ? "a" : ""} {sale} concluíd{g} com esses filtros.</p> : null}
         </div>
       </section>
 
       {report.sellers.length ? (
         <section className="rounded-xl border border-border bg-card/40">
-          <div className="border-b p-4"><h2 className="font-semibold">Por quem registrou a venda</h2></div>
+          <div className="border-b p-4"><h2 className="font-semibold">Por quem registrou {g} {sale}</h2></div>
           <div className="overflow-x-auto">
             <Table className="w-full text-sm">
               <TableHeader className="bg-secondary/60 text-[11px] uppercase tracking-wider">
                 <TableRow className="border-b text-left text-muted-foreground">
                   <TableHead className="p-3">Pessoa</TableHead>
-                  <TableHead className="p-3 text-right">Vendas</TableHead>
+                  <TableHead className="p-3 text-right">{cap(sales)}</TableHead>
                   <TableHead className="p-3 text-right">Faturamento</TableHead>
                   <TableHead className="hidden p-3 text-right sm:table-cell">Margem</TableHead>
                 </TableRow>

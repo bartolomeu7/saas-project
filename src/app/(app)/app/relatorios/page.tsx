@@ -23,7 +23,7 @@ import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
 import { hiddenReportTabs, parseInactiveDays, parseReportTab, REPORT_TABS } from "@/lib/reports/people";
 import { parseSalesFilters, salesQuery } from "@/lib/reports/sales";
-import { moduleName } from "@/config/niche-labels";
+import { cap, moduleName, nouns } from "@/config/niche-labels";
 
 export const generateMetadata = () => moduleTitle("/app/relatorios", "Relatórios");
 
@@ -80,7 +80,9 @@ export default async function ReportsPage({
   const tabQuery =
     tab === "vendas" ? salesQuery(filters) : tab === "geral" ? "" : tab === "clientes" ? `aba=clientes&sumidos=${inactiveDays}` : `aba=${tab}`;
   const exportHref = "/app/relatorios/export?period=" + period + customQuery + (tabQuery ? "&" + tabQuery : "");
-  const tabLabel = REPORT_TABS.find((item) => item.key === tab)!.label;
+  const word = nouns(current.company.niche);
+  const labelOf = (key: string, label: string) => (key === "vendas" ? cap(word.sales) : label);
+  const tabLabel = labelOf(tab, REPORT_TABS.find((item) => item.key === tab)!.label);
   const periodHref = (value: ReportPeriod, extra: string) => {
     const query = [value === "month" ? "" : "period=" + value, extra].filter(Boolean).join("&");
     return query ? "/app/relatorios?" + query : "/app/relatorios";
@@ -130,7 +132,7 @@ export default async function ReportsPage({
             aria-current={tab === key ? "page" : undefined}
             className={"rounded-md px-3 py-1.5 text-sm font-medium " + (tab === key ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground")}
           >
-            {label}
+            {labelOf(key, label)}
           </Link>
         ))}
       </nav>
@@ -165,7 +167,7 @@ export default async function ReportsPage({
     return (
       <div className="prime-module-page prime-report flex flex-col gap-6 px-4 py-6 sm:px-6">
         {header}
-        {tab === "vendas" ? <ReportSales companyId={companyId} range={range} filters={filters} /> : null}
+        {tab === "vendas" ? <ReportSales companyId={companyId} range={range} filters={filters} words={word} /> : null}
         {tab === "clientes" ? <ReportCustomers companyId={companyId} range={range} inactiveDays={inactiveDays} /> : null}
         {tab === "agenda" ? <ReportAgenda companyId={companyId} range={range} /> : null}
         {tab === "orcamentos" ? <ReportQuotes companyId={companyId} range={range} /> : null}
@@ -213,14 +215,14 @@ export default async function ReportsPage({
           <div className="prime-kpi-icon"><CircleDollarSign className="h-4 w-4" /></div>
           <p>Faturamento</p>
           <strong>{money(report.summary.revenue)}</strong>
-          <span>{report.summary.completedSales} vendas concluídas · ver vendas →</span>
+          <span>{report.summary.completedSales} {word.sales} concluíd{word.g}s · ver {word.sales} →</span>
           <Change current={report.summary.revenue} previous={previous?.revenue} />
         </Link>
         <Link href={salesHref} className="prime-kpi-card block">
           <div className="prime-kpi-icon"><ShoppingCart className="h-4 w-4" /></div>
           <p>Ticket médio</p>
           <strong>{money(report.summary.averageTicket)}</strong>
-          <span>somente vendas concluídas · ver vendas →</span>
+          <span>somente {word.sales} concluíd{word.g}s · ver {word.sales} →</span>
           {report.summary.averageTicket === null ? null : <Change current={report.summary.averageTicket} previous={previous?.averageTicket} />}
         </Link>
         <a href="#resultado" className="prime-kpi-card block sm:col-span-2 lg:col-span-1">
@@ -249,11 +251,11 @@ export default async function ReportsPage({
       <section className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,.8fr)]">
         <div className="prime-dashboard-panel">
           <div className="prime-panel-heading">
-            <div><p className="prime-panel-eyebrow">Vendas</p><h2>{byMonth ? "Faturamento por mês" : "Faturamento por dia"}</h2></div>
+            <div><p className="prime-panel-eyebrow">{cap(word.sales)}</p><h2>{byMonth ? "Faturamento por mês" : "Faturamento por dia"}</h2></div>
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </div>
           {!hasSales ? (
-            <div className="mt-5 flex min-h-[220px] w-full items-center justify-center rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">Ainda não há vendas concluídas no período selecionado.</div>
+            <div className="mt-5 flex min-h-[220px] w-full items-center justify-center rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">Ainda não há {word.sales} concluíd{word.g}s no período selecionado.</div>
           ) : compactTrend ? (
             <>
               <BarChart
@@ -298,8 +300,8 @@ export default async function ReportsPage({
         <div className="prime-panel-heading"><div><p className="prime-panel-eyebrow">Resultado</p><h2>Como se chega no resultado</h2></div></div>
         <dl className="mt-4 divide-y divide-border text-sm">
           {([
-            ["Faturamento", report.summary.revenue, salesHref, "ver vendas"],
-            ["− Custo das vendas", report.summary.costOfGoods, null, null],
+            ["Faturamento", report.summary.revenue, salesHref, `ver ${word.sales}`],
+            [`− Custo d${word.g}s ${word.sales}`, report.summary.costOfGoods, null, null],
             ["+ Outras receitas", report.summary.otherIncome, entriesDetailHref("outras-receitas", range), "ver lançamentos"],
             ["− Despesas operacionais", report.summary.operatingExpenses, entriesDetailHref("despesas", range), "ver lançamentos"],
           ] as const).map(([label, value, href, action]) => (
@@ -353,14 +355,14 @@ export default async function ReportsPage({
           <div className="prime-panel-heading"><div><p className="prime-panel-eyebrow">Posição de hoje</p><h2>Em aberto e estoque</h2></div><Package className="h-4 w-4 text-muted-foreground" /></div>
           <p className="mt-2 text-xs text-muted-foreground">Situação atual da empresa: não muda com o período escolhido.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <Link href="/app/financeiro?view=receber" className="prime-mini-stat hover:bg-muted/40"><span>A receber</span><strong>{money(report.summary.accountsReceivable)}</strong><small>{report.summary.overdueReceivables} venda(s) de dias anteriores</small></Link>
+            <Link href="/app/financeiro?view=receber" className="prime-mini-stat hover:bg-muted/40"><span>A receber</span><strong>{money(report.summary.accountsReceivable)}</strong><small>{report.summary.overdueReceivables} {word.sale}(s) de dias anteriores</small></Link>
             <Link href="/app/financeiro?view=pagar" className="prime-mini-stat hover:bg-muted/40"><span>A pagar</span><strong>{money(report.summary.accountsPayable)}</strong><small>{report.summary.overduePayables} vencida(s)</small></Link>
             <Link href="/app/estoque" className="prime-mini-stat hover:bg-muted/40"><span>Estoque crítico</span><strong>{report.inventory.lowStock + report.inventory.outOfStock}</strong><small>{report.inventory.outOfStock} sem estoque · {report.inventory.lowStock} baixo</small></Link>
           </div>
         </div>
         <div className="prime-dashboard-panel">
           <div className="prime-panel-heading"><div><p className="prime-panel-eyebrow">Escopo</p><h2>{report.range.label}</h2></div><FileText className="h-4 w-4 text-muted-foreground" /></div>
-          <p className="mt-3 text-sm text-muted-foreground">No período: vendas concluídas, recebimentos pela data em que entraram, despesas operacionais e agenda, comparados com o período anterior. Contas em aberto e estoque mostram a posição de hoje.</p>
+          <p className="mt-3 text-sm text-muted-foreground">No período: {word.sales} concluíd{word.g}s, recebimentos pela data em que entraram, despesas operacionais e agenda, comparados com o período anterior. Contas em aberto e estoque mostram a posição de hoje.</p>
           <p className="mt-3 text-xs text-muted-foreground">Fonte: dados transacionais reais do Prime Ges. Nenhuma métrica fictícia é criada para preencher o painel.</p>
         </div>
       </section>

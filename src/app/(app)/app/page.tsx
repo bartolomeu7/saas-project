@@ -300,7 +300,7 @@ export default async function DashboardPage() {
               <p className="prime-panel-eyebrow">Operação</p>
               <h2>Desempenho do mês</h2>
             </div>
-            <Link href="/app/vendas" className="prime-panel-link">Ver vendas <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/app/vendas" className="prime-panel-link">Ver {word.sales} <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <div className="prime-mini-stat"><span>Concluíd{word.g}s</span><strong>{saleStats.completedCount}</strong></div>

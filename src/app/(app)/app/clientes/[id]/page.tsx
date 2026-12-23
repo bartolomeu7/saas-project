@@ -193,6 +193,7 @@ export default async function CustomerDetailPage({
               topProducts={topProducts}
               countLabel={words.count}
               lastLabel={words.last}
+              emptyHint={words.servicesNote ? `Esse indicador estará disponível quando houver ${words.plural} registrad${nouns(current.company.niche).g}s.` : undefined}
             />
           )}
 

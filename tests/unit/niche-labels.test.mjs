@@ -354,3 +354,25 @@ describe("loja de roupas: peça nas telas de produto", () => {
     assert.equal(nouns("mercadinho").product, "produto");
   });
 });
+
+describe("palavras da venda nos Relatórios, Início e Agenda", () => {
+  const src = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+  it("Relatórios e Início usam a palavra do ramo, sem 'vendas' fixo", () => {
+    const page = src("src/app/(app)/app/relatorios/page.tsx");
+    assert.doesNotMatch(page, /vendas concluídas|ver vendas|Custo das vendas/);
+    assert.match(page, /word\.sales/);
+    assert.doesNotMatch(src("src/app/(app)/app/page.tsx"), /Ver vendas/);
+    assert.doesNotMatch(src("src/components/app/report-sales.tsx"), /venda\(s\) concluída|Nenhuma venda/);
+  });
+
+  it("a Agenda cobra sem dizer 'venda' (serve a qualquer ramo)", () => {
+    assert.doesNotMatch(src("src/components/app/agenda-action-forms.tsx"), /Gera a venda/);
+  });
+
+  it("concordância: atendimento (o), cobrança (a)", () => {
+    assert.equal(`concluíd${nouns("lava_rapido").g}s`, "concluídos");
+    assert.equal(`concluíd${nouns("construcao_civil").g}s`, "concluídas");
+    assert.equal(`d${nouns("lava_rapido").g}s ${nouns("lava_rapido").sales}`, "dos atendimentos");
+  });
+});

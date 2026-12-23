@@ -196,7 +196,7 @@ export function CompleteAppointmentForm({ appointment, registerOpen, canCourtesy
       <p className="text-xs text-muted-foreground">
         {courtesy
           ? `Nada é cobrado: ${formatMoney(price)} fica registrado como cortesia, fora do faturamento e da comissão, sem pontos.`
-          : `Gera a venda de ${formatMoney(price)}${backdating ? ` com data de ${shortDay(day)}` : ""}${
+          : `Cobra ${formatMoney(price)}${backdating ? ` com data de ${shortDay(day)}` : ""}${
               !method
                 ? ` e deixa a receber (aparece em Contas a receber${backdating ? ", podendo já constar como vencida" : ""}).`
                 : paysThen

@@ -9,7 +9,7 @@ import { upcomingBirthdays } from "@/lib/customers/birthdays";
 import { todayDateSaoPaulo } from "@/lib/timezone";
 import { formatQuantity } from "@/lib/products/stock-labels";
 
-const EMPTY_HINT = "Esse indicador estará disponível quando houver vendas registradas.";
+const DEFAULT_EMPTY_HINT = "Esse indicador estará disponível quando houver vendas registradas.";
 
 function formatMoney(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -54,6 +54,7 @@ export function CustomerSummaryTab({
   topProducts,
   countLabel = "Número de compras",
   lastLabel = "Última compra",
+  emptyHint: EMPTY_HINT = DEFAULT_EMPTY_HINT,
 }: {
   customer: Customer;
   salesStats: CustomerSalesStats;
@@ -61,6 +62,8 @@ export function CustomerSummaryTab({
   topProducts: CustomerTopProduct[];
   countLabel?: string;
   lastLabel?: string;
+  /** Frase dos indicadores vazios, com a palavra do ramo (atendimentos, cobranças). */
+  emptyHint?: string;
 }) {
   const hasSales = salesStats.purchaseCount > 0;
   // Dias até o próximo aniversário (0 = hoje), contados no dia de São Paulo (o servidor roda em UTC).
