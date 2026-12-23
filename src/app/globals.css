@@ -870,6 +870,9 @@
     hsl(var(--background));
 }
 
+/* Catálogo público: a cor de destaque da loja é clara; o texto sobre ela é escuro (o botão padrão fixa text-white). */
+.catalog-themed .bg-primary-solid { color: hsl(var(--on-accent)); }
+
 /* Impressão dos Relatórios: só o conteúdo, em preto sobre branco. */
 @media print {
   /* o painel pinta o próprio fundo: com "gráficos de segundo plano" ligado, a folha sairia escura */

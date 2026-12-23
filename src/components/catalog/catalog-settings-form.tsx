@@ -7,6 +7,7 @@ import type { ActionResult } from "@/lib/auth/actions";
 import { saveCatalogSettingsAction } from "@/lib/catalog/staff-actions";
 import type { CatalogSettings } from "@/lib/catalog/queries";
 import { catalogBackground, CATALOG_BACKGROUNDS } from "@/lib/catalog/order";
+import { catalogStyle, CATALOG_STYLES, swatchBackground } from "@/lib/catalog/styles";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/shared/auth/form-message";
@@ -23,7 +24,7 @@ const decimal = (value: number) => value.toFixed(2).replace(".", ",");
 export type CatalogSettingsValues = Omit<CatalogSettings, "updated_at">;
 
 /** Liga o catálogo público, define o endereço, o WhatsApp e a taxa de entrega. A página remonta o formulário (key) ao salvar. */
-export function CatalogSettingsForm({ values }: { values: CatalogSettingsValues }) {
+export function CatalogSettingsForm({ values, niche }: { values: CatalogSettingsValues; niche: string | null }) {
   const [state, formAction] = useFormState(save, initialState);
   const keepInput = useKeepInputOnError(state);
   const [feeType, setFeeType] = useState(values.delivery_fee_type);
@@ -82,6 +83,26 @@ export function CatalogSettingsForm({ values }: { values: CatalogSettingsValues 
           <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setRows((current) => [...current, { key: nextKey.current++, name: "", fee: "" }])}>
             Adicionar bairro
           </Button>
+        </div>
+      </fieldset>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Estilo da loja</legend>
+        <p className="text-xs text-muted-foreground">Muda as cores de destaque e a capa do catálogo. &ldquo;Automático&rdquo; usa o estilo do seu ramo.</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <label className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+            <input type="radio" name="style" value="" defaultChecked={!values.style} className="h-4 w-4 shrink-0" />
+            Automático ({catalogStyle(null, niche).label})
+          </label>
+          {CATALOG_STYLES.map((style) => (
+            <label key={style.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+              <input type="radio" name="style" value={style.id} defaultChecked={values.style === style.id} className="h-4 w-4 shrink-0" />
+              <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-sm" style={{ background: swatchBackground(style) }}>
+                {style.emoji}
+              </span>
+              {style.label}
+            </label>
+          ))}
         </div>
       </fieldset>
 

@@ -469,6 +469,7 @@ export type Database = {
       catalog_settings: {
         Row: {
           background_color: string | null
+          style: string | null
           company_id: string
           enabled: boolean
           slug: string
@@ -480,6 +481,7 @@ export type Database = {
         }
         Insert: {
           background_color?: string | null
+          style?: string | null
           company_id: string
           enabled?: boolean
           slug: string
@@ -491,6 +493,7 @@ export type Database = {
         }
         Update: {
           background_color?: string | null
+          style?: string | null
           company_id?: string
           enabled?: boolean
           slug?: string
@@ -5891,6 +5894,7 @@ export type Database = {
           p_enabled: boolean
           p_neighborhoods: Json
           p_slug: string
+          p_style?: string | null
           p_whatsapp: string
         }
         Returns: Database["public"]["Tables"]["catalog_settings"]["Row"]

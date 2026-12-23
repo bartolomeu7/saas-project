@@ -32,6 +32,8 @@ export interface CatalogAddon {
 export interface CatalogInfo {
   company: { name: string; city: string | null; niche: string | null; business_type: BusinessType; logo: number | null };
   background: string | null;
+  /** Estilo escolhido pela loja; null = o do ramo. */
+  style: string | null;
   whatsapp: string | null;
   delivery: { type: "fixed" | "by_neighborhood" | "disabled"; value: number; neighborhoods: { id: string; name: string; fee: number }[] };
   products: CatalogProduct[];

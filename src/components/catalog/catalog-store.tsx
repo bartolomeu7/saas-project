@@ -2,21 +2,25 @@
 
 import { useState } from "react";
 import { useFormState } from "react-dom";
-import { ImageIcon, Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 import { submitCatalogOrderAction, type CatalogOrderState } from "@/lib/catalog/actions";
-import { cartKey, catalogLayout, ITEM_NOTE_MAX, MAX_ADDONS, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
+import { cartKey, ITEM_NOTE_MAX, MAX_ADDONS, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
 import { nouns, productGender } from "@/config/niche-labels";
 import type { CatalogAddon, CatalogInfo } from "@/lib/catalog/public";
+import { swatchBackground, type CatalogStyle, type styledLayout } from "@/lib/catalog/styles";
 
 const initialState: CatalogOrderState = {};
 const field = "h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base sm:text-sm";
 const label = "grid gap-1 text-sm";
+// "açaí" acha "Acai": sem acento nem maiúscula
+const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // uma linha do carrinho = um produto com os adicionais escolhidos, a quantidade e a observação dela
 interface CartLine {
@@ -26,7 +30,7 @@ interface CartLine {
   note: string;
 }
 
-export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; info: CatalogInfo; layout: ReturnType<typeof catalogLayout>; openedAt: number }) {
+export function CatalogStore({ slug, info, layout, style, openedAt }: { slug: string; info: CatalogInfo; layout: ReturnType<typeof styledLayout>; style: CatalogStyle; openedAt: number }) {
   const nn = nouns(info.company.niche);
   const word = layout.service ? "serviço" : nn.product;
   const words = layout.service ? "serviços" : nn.products;
@@ -34,7 +38,14 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
   const { sections } = layout;
   const hasItems = (name: string) => info.products.some((product) => sectionOf(product.category, sections) === name);
   const [section, setSection] = useState(() => sections.find(hasItems) ?? sections[0]);
-  const shown = sections.length ? info.products.filter((product) => sectionOf(product.category, sections) === section) : info.products;
+  const [query, setQuery] = useState("");
+  // a busca olha o catálogo todo; sem busca, só a seção escolhida
+  const term = fold(query.trim());
+  const shown = term
+    ? info.products.filter((product) => fold(`${product.name} ${product.description ?? ""}`).includes(term))
+    : sections.length ? info.products.filter((product) => sectionOf(product.category, sections) === section) : info.products;
+  // a gaveta do produto abre dentro da loja (e não no <body>) para herdar as cores do estilo
+  const [wrap, setWrap] = useState<HTMLElement | null>(null);
   const [state, formAction] = useFormState(submitCatalogOrderAction, initialState);
   const keepInput = useKeepInputOnError(state);
   const [cart, setCart] = useState<Record<string, CartLine>>({});
@@ -97,7 +108,7 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
 
   if (state.order) {
     return (
-      <section role="status" className="grid gap-4 rounded-lg border bg-card/40 p-6 text-center">
+      <section role="status" className="mx-auto grid w-full max-w-xl gap-4 rounded-2xl border bg-card p-6 text-center">
         <h2 className="text-xl font-semibold">Pedido recebido!</h2>
         <p>
           Pedido <strong>#{state.order.number}</strong> · Total {money(state.order.total)}
@@ -131,32 +142,40 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
     </div>
   );
 
+  const pickingProduct = picking ? productById.get(picking) : undefined;
+
   return (
-    <div className="grid gap-8">
-      <div className="grid gap-3">
+    <div ref={setWrap} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="grid min-w-0 gap-4">
         {sections.length ? (
-          <nav aria-label="Seções do catálogo" className="flex flex-wrap gap-2">
+          // só as seções ficam presas no topo: com a busca junto, sobra pouca tela no celular
+          <nav aria-label="Seções do catálogo" className="sticky top-14 z-20 -mx-4 flex gap-2 overflow-x-auto bg-background/90 px-4 py-2 backdrop-blur sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
             {sections.map((name) => (
-              <Button key={name} type="button" size="sm" variant={name === section ? "default" : "outline"} aria-pressed={name === section} disabled={!hasItems(name)} onClick={() => setSection(name)}>
+              <Button key={name} type="button" size="sm" className="shrink-0" variant={name === section && !term ? "default" : "outline"} aria-pressed={name === section && !term} disabled={!hasItems(name)} onClick={() => { setSection(name); setQuery(""); }}>
                 {name}
               </Button>
             ))}
           </nav>
         ) : null}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Buscar ${words}`} aria-label={`Buscar ${words}`} maxLength={60} className="h-11 rounded-xl pl-9 text-base sm:text-sm" />
+        </div>
         {info.products.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há {words} neste catálogo.</p> : null}
+        {term && shown.length === 0 ? <p className="text-sm text-muted-foreground">Nada encontrado para &ldquo;{query.trim()}&rdquo;.</p> : null}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {shown.map((product) => {
           const withAddons = product.accepts_addons && info.addons.length > 0;
           const plain = cart[cartKey(product.id, [])];
           const total = inCart(product.id);
           return (
-          <li key={product.id} className={`flex min-w-0 flex-col gap-2 rounded-lg border bg-card/40 p-3 ${total ? "border-primary ring-1 ring-primary" : ""}`}>
-            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md bg-muted/40">
+          <li key={product.id} className={`flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 ${total ? "border-primary ring-1 ring-primary" : ""}`}>
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg text-4xl" style={product.photo ? undefined : { background: swatchBackground(style, 0.25) }}>
               {product.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/loja/${slug}/foto/${product.id}?v=${product.photo}`} alt="" loading="lazy" className="h-full w-full object-cover" />
               ) : (
-                <ImageIcon className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+                <span aria-hidden="true">{style.emoji}</span>
               )}
             </div>
             <h2 className="text-sm font-medium [overflow-wrap:anywhere]">{product.name}</h2>
@@ -166,33 +185,12 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
               {product.unit !== "un" ? <span className="font-normal text-muted-foreground"> / {product.unit}</span> : null}
             </p>
             {withAddons ? (
-              picking === product.id ? (
-                <fieldset className="grid min-w-0 gap-2 rounded-md border p-2">
-                  <legend className="px-1 text-xs font-medium">Adicionais</legend>
-                  {info.addons.map((addon) => (
-                    <label key={addon.id} className="flex items-start gap-2 text-xs">
-                      <input type="checkbox" checked={picked.includes(addon.id)} disabled={!picked.includes(addon.id) && picked.length >= MAX_ADDONS} onChange={() => toggleAddon(addon.id)} className="mt-0.5 h-4 w-4 shrink-0" />
-                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{addon.name}</span>
-                      <span className="shrink-0">+{money(addon.price)}</span>
-                    </label>
-                  ))}
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="sm" onClick={() => confirmPicker(product.id)} aria-label={`Adicionar ${product.name} ao carrinho`}>
-                      Adicionar ({money((Math.round(product.price * 100) + picked.reduce((sum, id) => sum + Math.round((addonById.get(id)?.price ?? 0) * 100), 0)) / 100)})
-                    </Button>
-                    <Button type="button" size="sm" variant="ghost" onClick={() => setPicking(null)}>
-                      Cancelar
-                    </Button>
-                  </div>
-                </fieldset>
-              ) : (
-                <>
-                  {total ? <p className="text-xs text-muted-foreground">{total} no carrinho</p> : null}
-                  <Button type="button" size="sm" onClick={() => openPicker(product.id)} aria-label={`Adicionar ${product.name}`}>
-                    Adicionar
-                  </Button>
-                </>
-              )
+              <>
+                {total ? <p className="text-xs text-muted-foreground">{total} no carrinho</p> : null}
+                <Button type="button" size="sm" onClick={() => openPicker(product.id)} aria-label={`Adicionar ${product.name}`}>
+                  Adicionar
+                </Button>
+              </>
             ) : plain ? (
               stepper(product.id, [], product.name, plain.quantity)
             ) : (
@@ -206,138 +204,175 @@ export function CatalogStore({ slug, info, layout, openedAt }: { slug: string; i
         </ul>
       </div>
 
-      <section id="carrinho" aria-label="Carrinho" className="grid scroll-mt-4 gap-3">
-        <h2 className="text-lg font-semibold">Seu carrinho</h2>
-        {lines.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione {um} {word} para fazer o pedido.</p>
-        ) : (
-          <ul className="grid gap-2">
-            {lines.map((line) => (
-              <li key={line.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-                <div className="min-w-0 flex-1 basis-24">
-                  <p className="text-sm font-medium [overflow-wrap:anywhere]">{line.name}</p>
-                  <p className="text-xs text-muted-foreground">{money(line.unit * line.quantity)}</p>
-                </div>
-                {stepper(line.productId, line.addonIds, line.name, line.quantity)}
-                <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${line.name}`} onClick={() => adjust(line.productId, line.addonIds, -line.quantity)}>
-                  <Trash2 aria-hidden="true" />
-                </Button>
-                <Input
-                  value={line.note}
-                  maxLength={ITEM_NOTE_MAX}
-                  placeholder="Observação (opcional)"
-                  aria-label={`Observação para ${line.name}`}
-                  onChange={(event) => setNote(line.key, event.target.value)}
-                  className="h-9 basis-full text-sm"
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-        {lines.length ? (
-          <p className="flex justify-between gap-3 text-base font-semibold">
-            <span>Subtotal ({count})</span>
-            <span>{money(subtotal)}</span>
-          </p>
-        ) : null}
-      </section>
-
-      {/* escondido (e não removido) para o que já foi digitado não se perder se o carrinho esvaziar */}
-      <form action={formAction} onReset={keepInput} className={lines.length === 0 ? "hidden" : "grid gap-4"}>
-        <h2 className="text-lg font-semibold">Finalizar pedido</h2>
-        <input type="hidden" name="slug" value={slug} />
-        <input type="hidden" name="openedAt" value={openedAt} />
-        <input type="hidden" name="items" value={JSON.stringify(lines.map((line) => ({ product_id: line.productId, quantity: line.quantity, note: line.note, addons: line.addonIds })))} />
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0" />
-
-        <label className={label}>
-          Nome
-          <input name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
-        </label>
-        <label className={label}>
-          Telefone (com DDD)
-          <input name="phone" required inputMode="tel" maxLength={20} autoComplete="tel" className={field} />
-        </label>
-        <div className="grid grid-cols-[1fr_6rem] gap-3">
-          <label className={label}>
-            Rua
-            <input name="street" required minLength={2} maxLength={120} autoComplete="address-line1" className={field} />
-          </label>
-          <label className={label}>
-            Número
-            <input name="number" required maxLength={20} className={field} />
-          </label>
-        </div>
-        {delivery.type === "by_neighborhood" ? (
-          <label className={label}>
-            Bairro
-            <NativeSelect name="neighborhoodId" required value={neighborhoodId} onChange={(event) => setNeighborhoodId(event.target.value)} className={field}>
-              <option value="">Escolha o bairro</option>
-              {delivery.neighborhoods.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name} — {money(row.fee)}
-                </option>
+      <div className="grid gap-6 rounded-2xl border bg-card p-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
+        <section id="carrinho" aria-label="Carrinho" className="grid scroll-mt-20 gap-3">
+          <h2 className="text-lg font-semibold">Seu carrinho</h2>
+          {lines.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione {um} {word} para fazer o pedido.</p>
+          ) : (
+            <ul className="grid gap-2">
+              {lines.map((line) => (
+                <li key={line.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+                  <div className="min-w-0 flex-1 basis-24">
+                    <p className="text-sm font-medium [overflow-wrap:anywhere]">{line.name}</p>
+                    <p className="text-xs text-muted-foreground">{money(line.unit * line.quantity)}</p>
+                  </div>
+                  {stepper(line.productId, line.addonIds, line.name, line.quantity)}
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${line.name}`} onClick={() => adjust(line.productId, line.addonIds, -line.quantity)}>
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                  <Input
+                    value={line.note}
+                    maxLength={ITEM_NOTE_MAX}
+                    placeholder="Observação (opcional)"
+                    aria-label={`Observação para ${line.name}`}
+                    onChange={(event) => setNote(line.key, event.target.value)}
+                    className="h-9 basis-full text-sm"
+                  />
+                </li>
               ))}
-            </NativeSelect>
-            <input type="hidden" name="neighborhood" value={delivery.neighborhoods.find((row) => row.id === neighborhoodId)?.name ?? ""} />
-          </label>
-        ) : (
-          <label className={label}>
-            Bairro
-            <input name="neighborhood" required minLength={2} maxLength={80} autoComplete="address-level3" className={field} />
-          </label>
-        )}
-        <label className={label}>
-          Complemento (opcional)
-          <input name="complement" maxLength={80} autoComplete="address-line2" className={field} />
-        </label>
-        <label className={label}>
-          Ponto de referência (opcional)
-          <input name="reference" maxLength={120} className={field} />
-        </label>
-
-        <fieldset className="grid gap-2">
-          <legend className="mb-1 text-sm font-medium">Forma de pagamento</legend>
-          {PAYMENT_METHODS.map((method) => (
-            <label key={method.id} className="flex items-center gap-2 text-sm">
-              <input type="radio" name="payment" value={method.id} required className="h-4 w-4" />
-              {method.label}
-            </label>
-          ))}
-          <p className="text-xs text-muted-foreground">O pagamento é feito direto à empresa; nada é cobrado por este site.</p>
-        </fieldset>
-
-        <dl className="grid gap-1 rounded-lg border bg-muted/30 p-3 text-sm">
-          <div className="flex justify-between gap-3"><dt>Itens ({count})</dt><dd>{money(subtotal)}</dd></div>
-          {delivery.type === "disabled" ? null : (
-            <div className="flex justify-between gap-3">
-              <dt>Taxa de entrega</dt>
-              <dd>{delivery.type === "by_neighborhood" && !neighborhoodId ? "escolha o bairro" : money(fee)}</dd>
-            </div>
+            </ul>
           )}
-          <div className="flex justify-between gap-3 border-t pt-2 text-lg font-bold"><dt>Total</dt><dd>{money(subtotal + fee)}</dd></div>
-        </dl>
+          {lines.length ? (
+            <p className="flex justify-between gap-3 text-base font-semibold">
+              <span>Subtotal ({count})</span>
+              <span>{money(subtotal)}</span>
+            </p>
+          ) : null}
+        </section>
 
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="consent" required className="mt-1 h-4 w-4" />
-          <span>
-            Autorizo o uso destes dados para atender o meu pedido, conforme a{" "}
-            <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.
-          </span>
-        </label>
-        <FormMessage state={{ error: state.error }} />
-        <SubmitButton state={state} pendingLabel="Enviando..." className="h-12 w-full">
-          Finalizar pedido
-        </SubmitButton>
-        <p className="text-center text-xs text-muted-foreground">O pedido vai direto para {info.company.name}.</p>
-      </form>
+        {/* escondido (e não removido) para o que já foi digitado não se perder se o carrinho esvaziar */}
+        <form action={formAction} onReset={keepInput} className={lines.length === 0 ? "hidden" : "grid gap-4"}>
+          <h2 className="text-lg font-semibold">Finalizar pedido</h2>
+          <input type="hidden" name="slug" value={slug} />
+          <input type="hidden" name="openedAt" value={openedAt} />
+          <input type="hidden" name="items" value={JSON.stringify(lines.map((line) => ({ product_id: line.productId, quantity: line.quantity, note: line.note, addons: line.addonIds })))} />
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0" />
+
+          <label className={label}>
+            Nome
+            <input name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
+          </label>
+          <label className={label}>
+            Telefone (com DDD)
+            <input name="phone" required inputMode="tel" maxLength={20} autoComplete="tel" className={field} />
+          </label>
+          <div className="grid grid-cols-[1fr_6rem] gap-3">
+            <label className={label}>
+              Rua
+              <input name="street" required minLength={2} maxLength={120} autoComplete="address-line1" className={field} />
+            </label>
+            <label className={label}>
+              Número
+              <input name="number" required maxLength={20} className={field} />
+            </label>
+          </div>
+          {delivery.type === "by_neighborhood" ? (
+            <label className={label}>
+              Bairro
+              <NativeSelect name="neighborhoodId" required value={neighborhoodId} onChange={(event) => setNeighborhoodId(event.target.value)} className={field}>
+                <option value="">Escolha o bairro</option>
+                {delivery.neighborhoods.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name} — {money(row.fee)}
+                  </option>
+                ))}
+              </NativeSelect>
+              <input type="hidden" name="neighborhood" value={delivery.neighborhoods.find((row) => row.id === neighborhoodId)?.name ?? ""} />
+            </label>
+          ) : (
+            <label className={label}>
+              Bairro
+              <input name="neighborhood" required minLength={2} maxLength={80} autoComplete="address-level3" className={field} />
+            </label>
+          )}
+          <label className={label}>
+            Complemento (opcional)
+            <input name="complement" maxLength={80} autoComplete="address-line2" className={field} />
+          </label>
+          <label className={label}>
+            Ponto de referência (opcional)
+            <input name="reference" maxLength={120} className={field} />
+          </label>
+
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-medium">Forma de pagamento</legend>
+            {PAYMENT_METHODS.map((method) => (
+              <label key={method.id} className="flex items-center gap-2 text-sm">
+                <input type="radio" name="payment" value={method.id} required className="h-4 w-4" />
+                {method.label}
+              </label>
+            ))}
+            <p className="text-xs text-muted-foreground">O pagamento é feito direto à empresa; nada é cobrado por este site.</p>
+          </fieldset>
+
+          <dl className="grid gap-1 rounded-lg border bg-muted/30 p-3 text-sm">
+            <div className="flex justify-between gap-3"><dt>Itens ({count})</dt><dd>{money(subtotal)}</dd></div>
+            {delivery.type === "disabled" ? null : (
+              <div className="flex justify-between gap-3">
+                <dt>Taxa de entrega</dt>
+                <dd>{delivery.type === "by_neighborhood" && !neighborhoodId ? "escolha o bairro" : money(fee)}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-3 border-t pt-2 text-lg font-bold"><dt>Total</dt><dd>{money(subtotal + fee)}</dd></div>
+          </dl>
+
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="consent" required className="mt-1 h-4 w-4" />
+            <span>
+              Autorizo o uso destes dados para atender o meu pedido, conforme a{" "}
+              <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.
+            </span>
+          </label>
+          <FormMessage state={{ error: state.error }} />
+          <SubmitButton state={state} pendingLabel="Enviando..." className="h-12 w-full">
+            Finalizar pedido
+          </SubmitButton>
+          <p className="text-center text-xs text-muted-foreground">O pedido vai direto para {info.company.name}.</p>
+        </form>
+
+      </div>
 
       {count > 0 ? (
-        <a href="#carrinho" className="sticky bottom-3 flex h-12 items-center justify-between gap-3 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg">
+        <a href="#carrinho" className="sticky bottom-3 flex h-12 items-center justify-between gap-3 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg lg:hidden">
           <span>Ver carrinho ({count})</span>
           <span>{money(subtotal)}</span>
         </a>
       ) : null}
+
+      {/* a lista de adicionais abre numa gaveta, com a foto e a descrição do produto */}
+      <Dialog open={Boolean(pickingProduct)} onOpenChange={(open) => { if (!open) setPicking(null); }}>
+        <DialogContent container={wrap} className="max-w-md">
+          {pickingProduct ? (
+            <>
+              <DialogTitle className="pr-6 leading-snug [overflow-wrap:anywhere]">{pickingProduct.name}</DialogTitle>
+              <DialogDescription className="[overflow-wrap:anywhere]">{pickingProduct.description ?? money(pickingProduct.price)}</DialogDescription>
+              {pickingProduct.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/loja/${slug}/foto/${pickingProduct.id}?v=${pickingProduct.photo}`} alt="" className="h-40 w-full rounded-lg object-cover" />
+              ) : null}
+              <fieldset className="grid min-w-0 gap-2 rounded-md border p-2">
+                <legend className="px-1 text-xs font-medium">Adicionais</legend>
+                {info.addons.map((addon) => (
+                  <label key={addon.id} className="flex items-start gap-2 text-sm">
+                    <input type="checkbox" checked={picked.includes(addon.id)} disabled={!picked.includes(addon.id) && picked.length >= MAX_ADDONS} onChange={() => toggleAddon(addon.id)} className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{addon.name}</span>
+                    <span className="shrink-0">+{money(addon.price)}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={() => confirmPicker(pickingProduct.id)} aria-label={`Adicionar ${pickingProduct.name} ao carrinho`}>
+                  Adicionar ({money((Math.round(pickingProduct.price * 100) + picked.reduce((sum, id) => sum + Math.round((addonById.get(id)?.price ?? 0) * 100), 0)) / 100)})
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setPicking(null)}>
+                  Cancelar
+                </Button>
+              </div>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
