@@ -43,6 +43,8 @@ interface ProductFormProps {
   canViewCost?: boolean;
   /** Matriz de permissões: funcionário não altera o preço de um item já cadastrado (padrão: altera). */
   canEditPrice?: boolean;
+  /** Matriz de permissões: só owner/admin escolhem se o produto controla estoque (padrão: escolhe). */
+  canControlStock?: boolean;
 }
 
 export function ProductForm({
@@ -54,11 +56,13 @@ export function ProductForm({
   submitLabel,
   canViewCost = true,
   canEditPrice = true,
+  canControlStock = true,
 }: ProductFormProps) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
   const [costPrice, setCostPrice] = useState(String(defaultValues?.cost_price ?? ""));
   const [salePrice, setSalePrice] = useState(String(defaultValues?.sale_price ?? ""));
+  const [tracksStock, setTracksStock] = useState(defaultValues?.tracks_stock ?? true);
   // Edição (defaultValues presente) nunca deve poder sobrescrever o
   // estoque real através do formulário de cadastro — só a criação de um
   // produto novo define o estoque inicial livremente.
@@ -246,6 +250,24 @@ export function ProductForm({
             </span>
           )}
         </h2>
+        {canControlStock && (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="tracksStock"
+            checked={tracksStock}
+            onChange={(event) => setTracksStock(event.target.checked)}
+            className="mt-0.5 h-4 w-4"
+          />
+          <span>
+            Controlar estoque
+            <span className="block text-xs text-muted-foreground">
+              Desmarque para o que é feito na hora (lanche, açaí, prato): vende sem saldo, não dá baixa e fica fora dos alertas.
+            </span>
+          </span>
+        </label>
+        )}
+        {tracksStock && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="stockQuantity">Estoque atual</Label>
@@ -280,6 +302,7 @@ export function ProductForm({
             />
           </div>
         </div>
+        )}
       </section>
 
       <SubmitButton state={state} pendingLabel="Salvando..." className="w-full sm:w-fit">

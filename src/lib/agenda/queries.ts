@@ -139,7 +139,7 @@ export async function listAgendaProducts(companyId: string) {
   const supabase = await createSessionClient();
   const { data } = await supabase
     .from("products")
-    .select("id,name,sale_price,stock_quantity")
+    .select("id,name,sale_price,stock_quantity,tracks_stock")
     .eq("company_id", companyId)
     .eq("status", "active")
     .order("name")

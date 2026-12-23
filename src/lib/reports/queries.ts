@@ -37,7 +37,7 @@ async function getSummaryRow(companyId: string, range: ReportRange): Promise<Rep
 
 async function getInventoryLayer(companyId: string) {
   const supabase = await createSessionClient();
-  const { data, error } = await supabase.from("products").select("stock_quantity, minimum_stock").eq("company_id", companyId).eq("status", "active");
+  const { data, error } = await supabase.from("products").select("stock_quantity, minimum_stock, tracks_stock").eq("company_id", companyId).eq("status", "active");
   if (error) throw new Error("Não foi possível consultar o estoque: " + error.message);
   const rows = data ?? [];
   return { lowStock: rows.filter((row) => getStockLevel(row) === "low").length, outOfStock: rows.filter((row) => getStockLevel(row) === "out").length };

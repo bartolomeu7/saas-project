@@ -139,6 +139,8 @@ export interface ProductPick {
   barcode: string | null;
   sale_price: number;
   stock_quantity: number;
+  /** false = vende sem saldo (não bloqueia em zero nem mostra estoque). */
+  tracks_stock: boolean;
   unit: string;
 }
 

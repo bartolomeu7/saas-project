@@ -495,7 +495,7 @@ export async function searchProductsForSale(
   const { data, error } = await supabase
     .from("products")
     // O custo NÃO é enviado ao navegador: funcionário não vê custo/margem (o servidor lê o custo por conta própria ao incluir o item).
-    .select("id, name, sku, barcode, sale_price, stock_quantity, unit")
+    .select("id, name, sku, barcode, sale_price, stock_quantity, tracks_stock, unit")
     .eq("company_id", companyId)
     .eq("status", "active")
     .gt("sale_price", 0) // sem preço de venda é insumo/material: não aparece para vender por R$ 0,00

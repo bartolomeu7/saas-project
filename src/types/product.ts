@@ -46,6 +46,8 @@ export interface Product {
   sale_price: number;
   stock_quantity: number;
   minimum_stock: number;
+  /** false = vende sem saldo: não confere nem baixa estoque e fica fora dos alertas (lanche, açaí, item feito na hora). */
+  tracks_stock: boolean;
   status: ProductStatus;
   /** Aparece no catálogo público (quando ativo e com preço). */
   show_in_catalog: boolean;
@@ -59,9 +61,10 @@ export interface ProductWithCategory extends Product {
 }
 
 /** Nível de estoque calculado — nunca inventado, sempre a partir de stock/minimum reais. */
-export type StockLevel = "normal" | "low" | "out";
+export type StockLevel = "normal" | "low" | "out" | "untracked";
 
-export function getStockLevel(product: Pick<Product, "stock_quantity" | "minimum_stock">): StockLevel {
+export function getStockLevel(product: Pick<Product, "stock_quantity" | "minimum_stock"> & { tracks_stock?: boolean }): StockLevel {
+  if (product.tracks_stock === false) return "untracked";
   if (product.stock_quantity <= 0) return "out";
   if (product.stock_quantity <= product.minimum_stock) return "low";
   return "normal";
@@ -71,6 +74,7 @@ export const STOCK_LEVEL_LABELS: Record<StockLevel, string> = {
   normal: "Estoque normal",
   low: "Estoque baixo",
   out: "Sem estoque",
+  untracked: "Sem controle",
 };
 
 /** Campos que o formulário de produto envia. company_id nunca vem do cliente. */
@@ -87,6 +91,7 @@ export type ProductFormFields = Pick<
   | "sale_price"
   | "stock_quantity"
   | "minimum_stock"
+  | "tracks_stock"
   | "status"
 >;
 

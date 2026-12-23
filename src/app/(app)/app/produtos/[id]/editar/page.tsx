@@ -48,6 +48,7 @@ export default async function EditProductPage({
           defaultValues={can(current.role, "cost.view") ? product : { ...product, cost_price: undefined }}
           canViewCost={can(current.role, "cost.view")}
           canEditPrice={can(current.role, "pricing.edit")}
+          canControlStock={can(current.role, "stock.adjust")}
           categories={categories}
           currentCategoryName={product.category_name}
           segmentHints={hints}

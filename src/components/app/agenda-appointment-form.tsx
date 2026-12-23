@@ -28,7 +28,7 @@ export interface AgendaFormData {
   /** serviços que cada profissional faz, com duração e preço próprios quando houver */
   links: { professional_id: string; service_id: string; duration_override_minutes: number | null; price_override: number | null }[];
   recentServiceIds: string[];
-  products: { id: string; name: string; sale_price: number; stock_quantity: number }[];
+  products: { id: string; name: string; sale_price: number; stock_quantity: number; tracks_stock?: boolean }[];
   /** só dono e administrador bloqueiam horário (regra do banco) */
   canBlock: boolean;
   /** só dono e administrador estornam sessão de pacote (regra do banco) */
