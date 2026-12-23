@@ -9,7 +9,7 @@ import { useSearchBox } from "@/components/app/use-search-box";
  * CustomerSearch: debounce, atualiza a URL (?q=...), reseta página,
  * sempre filtra no servidor.
  */
-export function ProductSearch() {
+export function ProductSearch({ singular = "produto", plural = "produtos" }: { singular?: string; plural?: string }) {
   const { value, setValue, isPending } = useSearchBox();
 
   return (
@@ -21,8 +21,8 @@ export function ProductSearch() {
         />
         <Input
           type="search"
-          aria-label="Buscar produtos por nome, SKU ou código de barras"
-          placeholder="Buscar produto..."
+          aria-label={`Buscar ${plural} por nome, SKU ou código de barras`}
+          placeholder={`Buscar ${singular}...`}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           className="pl-9"

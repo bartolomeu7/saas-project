@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentCompany } from "@/lib/companies/queries";
+import { nouns } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { getProductById } from "@/lib/products/queries";
 import { listActiveCategories } from "@/lib/product-categories/queries";
@@ -9,9 +9,9 @@ import { getProductSegmentHints } from "@/config/product-segments";
 import { updateProductAction } from "@/lib/products/actions";
 import { ProductForm } from "@/components/app/product-form";
 
-export const metadata: Metadata = {
-  title: "Editar produto",
-};
+export async function generateMetadata() {
+  return { title: `Editar ${nouns((await getCurrentCompany())?.company.niche).product}` };
+}
 
 export default async function EditProductPage({
   params: paramsPromise,
@@ -39,7 +39,7 @@ export default async function EditProductPage({
         >
           ← Voltar para {product.name}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Editar produto</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Editar {nouns(current.company.niche).product}</h1>
       </div>
 
       <div className="max-w-3xl">

@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DollarSign, TrendingUp, Package, AlertTriangle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { cap, nouns } from "@/config/niche-labels";
+import { cap, nouns, productGender } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
 import { getProductById, getProductPhotoSrc } from "@/lib/products/queries";
 import { ProductPhotoCard } from "@/components/app/product-photo-card";
@@ -21,9 +20,9 @@ import { ProductHistoryList } from "@/components/app/product-history-list";
 import { formatDate, formatPercent } from "@/lib/format";
 import { formatQuantity } from "@/lib/products/stock-labels";
 
-export const metadata: Metadata = {
-  title: "Produto",
-};
+export async function generateMetadata() {
+  return { title: cap(nouns((await getCurrentCompany())?.company.niche).product) };
+}
 
 function formatMoney(value: number): string {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -47,6 +46,7 @@ export default async function ProductDetailPage({
   const auditLogs = await listAuditLogsForEntity(current.company.id, "product", product.id);
   const margin = calculateMargin(product.cost_price, product.sale_price);
   const word = nouns(current.company.niche);
+  const pg = productGender(current.company.niche);
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
@@ -152,13 +152,13 @@ export default async function ProductDetailPage({
                 unit={product.unit}
               />
             ) : (
-              <p className="text-sm text-muted-foreground">Produto desativado. Reative o produto para ajustar o estoque.</p>
+              <p className="text-sm text-muted-foreground">{cap(word.product)} {pg.f ? "desativada" : "desativado"}. Reative {pg.art} {word.product} para ajustar o estoque.</p>
             )}
           </div>
 
           <div className="rounded-lg border border-border bg-card p-6">
             <h2 className="mb-4 text-sm font-semibold text-foreground">Histórico</h2>
-            <ProductHistoryList logs={auditLogs} />
+            <ProductHistoryList logs={auditLogs} noun={word.product} feminine={pg.f} />
           </div>
         </div>
       </div>

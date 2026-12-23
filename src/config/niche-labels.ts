@@ -143,6 +143,8 @@ export interface NicheTexts {
   /** "cobrança" / "material" no singular, para botões e títulos. */
   saleNoun: string;
   productNoun: string;
+  /** "peça" é feminina; "produto" e "material", masculinos (para "Nova peça", "Nenhuma peça"). */
+  productFeminine: boolean;
   /** "atendimento" é masculino; "venda" e "cobrança", femininos (para "concluídos/concluídas"). */
   saleMasculine: boolean;
   /** Só do salão: exemplos do Assistente, serviço de amostra das mensagens e dica das preferências do cliente. */
@@ -191,7 +193,14 @@ const NICHE_TEXTS: Record<string, Partial<NicheTexts>> = {
     preferencesHint: "Ex.: tipo de cabelo, alergia, o que a cliente gosta.",
   },
   mercadinho: { suggestedProductCategories: ["Mercearia", "Bebidas", "Hortifruti", "Frios e laticínios", "Higiene e limpeza"] },
-  loja_roupas: { suggestedProductCategories: ["Feminino", "Masculino", "Infantil", "Calçados", "Acessórios"] },
+  loja_roupas: {
+    suggestedProductCategories: ["Feminino", "Masculino", "Infantil", "Calçados", "Acessórios"],
+    productsName: "Peças",
+    productsCount: "peça(s)",
+    quoteProductType: "Peça",
+    productNoun: "peça",
+    productFeminine: true,
+  },
   construcao_civil: {
     newSaleLabel: "Nova cobrança",
     salesDescription: "Acompanhe os serviços feitos e quanto o cliente já pagou.",
@@ -258,6 +267,12 @@ export function nouns(niche: string | null | undefined) {
     product: t.productNoun ?? "produto",
     products: t.productsName?.toLowerCase() ?? "produtos",
   };
+}
+
+/** Concordância da palavra do produto no ramo: "Nova peça", "Novo material", "Nenhuma peça". */
+export function productGender(niche: string | null | undefined) {
+  const f = nicheTexts(niche).productFeminine === true;
+  return { f, art: f ? "a" : "o", newP: f ? "Nova" : "Novo", noneP: f ? "Nenhuma" : "Nenhum" };
 }
 
 export const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);

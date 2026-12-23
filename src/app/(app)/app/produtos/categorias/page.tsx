@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentCompany } from "@/lib/companies/queries";
-import { cap, nouns } from "@/config/niche-labels";
+import { cap, nouns, productGender } from "@/config/niche-labels";
 import { listCategories } from "@/lib/product-categories/queries";
 import { createSessionClient } from "@/lib/supabase/server";
 import { CategoryTable } from "@/components/app/category-table";
 import { EmptyState } from "@/components/app/empty-state";
 
-export const metadata: Metadata = {
-  title: "Categorias de produtos",
-};
+export async function generateMetadata() {
+  return { title: `Categorias de ${nouns((await getCurrentCompany())?.company.niche).products}` };
+}
 
 export default async function ProductCategoriesPage() {
   const current = (await getCurrentCompany())!;
@@ -49,7 +48,7 @@ export default async function ProductCategoriesPage() {
             Categorias de {word.products}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Organize {word.product === "produto" ? "seus produtos" : `seus ${word.products}`} em categorias.
+            Organize {word.product === "produto" ? "seus produtos" : `${productGender(current.company.niche).f ? "suas" : "seus"} ${word.products}`} em categorias.
           </p>
         </div>
         <Link
@@ -63,12 +62,12 @@ export default async function ProductCategoriesPage() {
       {categories.length === 0 ? (
         <EmptyState
           title="Você ainda não possui categorias."
-          description="Categorias ajudam a organizar seus produtos — por exemplo, Bebidas, Alimentos, Limpeza."
+          description={`Categorias ajudam a organizar ${productGender(current.company.niche).f ? "suas" : "seus"} ${word.products}${word.product === "produto" ? " — por exemplo, Bebidas, Alimentos, Limpeza" : ""}.`}
           actionLabel="Criar categoria"
           actionHref="/app/produtos/categorias/nova"
         />
       ) : (
-        <CategoryTable categories={categories} productCounts={productCounts} />
+        <CategoryTable categories={categories} productCounts={productCounts} label={cap(word.products)} />
       )}
     </div>
   );

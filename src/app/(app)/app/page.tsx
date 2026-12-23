@@ -20,7 +20,7 @@ import { getProductStats } from "@/lib/products/queries";
 import { getServiceStats } from "@/lib/services/queries";
 import { getSaleStats, getSalesRevenueByDay, listSales, resolveSalePeriodRange } from "@/lib/sales/queries";
 import { getSaleSegmentHints } from "@/config/sale-segments";
-import { nicheTexts, nouns } from "@/config/niche-labels";
+import { nicheTexts, nouns, productGender } from "@/config/niche-labels";
 import { RevenueGoalProgress } from "@/components/app/revenue-goal-progress";
 import { getCurrentRevenueGoal } from "@/lib/reports/goal-queries";
 import { monthName } from "@/lib/reports/goal";
@@ -330,7 +330,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="mt-4 space-y-2">
-            {hasProducts ? <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>{productsName} ativos</span><strong>{productStats.active}</strong></Link> : null}
+            {hasProducts ? <Link href="/app/produtos?status=active" className="prime-health-row"><Package className="h-4 w-4" /><span>{productsName} {productGender(company.niche).f ? "ativas" : "ativos"}</span><strong>{productStats.active}</strong></Link> : null}
             {hasServices ? <Link href="/app/servicos?status=active" className="prime-health-row"><Wrench className="h-4 w-4" /><span>Serviços ativos</span><strong>{serviceStats.active}</strong></Link> : null}
             <Link href="/app/clientes?status=active" className="prime-health-row"><Users className="h-4 w-4" /><span>Clientes ativos</span><strong>{customerStats.active}</strong></Link>
           </div>

@@ -8,9 +8,11 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 export function CategoryTable({
   categories,
   productCounts,
+  label = "Produtos",
 }: {
   categories: ProductCategory[];
   productCounts: Record<string, number>;
+  label?: string;
 }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
@@ -18,7 +20,7 @@ export function CategoryTable({
         <TableHeader className="bg-secondary/50 text-left text-xs uppercase text-muted-foreground">
           <TableRow>
             <TableHead className="px-4 py-3 font-medium">Categoria</TableHead>
-            <TableHead className="px-4 py-3 font-medium">Produtos</TableHead>
+            <TableHead className="px-4 py-3 font-medium">{label}</TableHead>
             <TableHead className="px-4 py-3 font-medium">Status</TableHead>
             <TableHead className="px-4 py-3 font-medium">Ações</TableHead>
           </TableRow>

@@ -15,7 +15,7 @@ export function DeactivateProductButton({
       action={deactivateProductAction.bind(null, productId)}
       label="Desativar"
       title={`Desativar "${productName}"?`}
-      description="O produto deixará de aparecer como ativo, mas seus dados serão preservados."
+      description="Deixará de aparecer como ativo, mas os dados serão preservados."
       confirmLabel="Desativar"
       destructive
     />
