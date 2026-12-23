@@ -87,9 +87,9 @@ describe("Observação por item: telas e ações", () => {
     assert.match(table, /Obs\.: \{item\.note\}/);
   });
 
-  it("o catálogo manda a observação por produto e o painel de pedidos mostra", () => {
+  it("o catálogo manda a observação por linha do carrinho e o painel de pedidos mostra", () => {
     const store = read("src/components/catalog/catalog-store.tsx");
-    assert.match(store, /note: notes\[line\.id\] \?\? ""/);
+    assert.match(store, /note: line\.note/);
     assert.match(store, /maxLength=\{ITEM_NOTE_MAX\}/);
     assert.match(read("src/lib/catalog/queries.ts"), /catalog_order_items\(id,name,unit,quantity,unit_price,note\)/);
     assert.match(read("src/app/(app)/app/pedidos/page.tsx"), /Obs\.: \{item\.note\}/);

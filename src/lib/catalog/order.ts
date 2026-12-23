@@ -163,7 +163,20 @@ export const catalogError = (code: unknown) => CATALOG_ERRORS[String(code)] ?? "
 /** Itens do carrinho como chegam do formulário: só id e quantidade inteira de 1 a 99. null = não dá para ler. */
 export const ITEM_NOTE_MAX = 120;
 
-export function parseCart(raw: string): { product_id: string; quantity: number; note?: string }[] | null {
+export const MAX_ADDONS = 8;
+
+/** A mesma linha do carrinho = o mesmo produto com os mesmos adicionais, em qualquer ordem. */
+export const cartKey = (productId: string, addonIds: string[]) => `${productId}|${[...addonIds].sort().join(",")}`;
+
+// type (e não interface): precisa caber no Json da chamada ao banco
+export type CartItem = {
+  product_id: string;
+  quantity: number;
+  note?: string;
+  addons?: string[];
+};
+
+export function parseCart(raw: string): CartItem[] | null {
   let list: unknown;
   try {
     list = JSON.parse(raw);
@@ -171,14 +184,17 @@ export function parseCart(raw: string): { product_id: string; quantity: number; 
     return null;
   }
   if (!Array.isArray(list) || list.length > 50) return null;
-  const items: { product_id: string; quantity: number; note?: string }[] = [];
+  const items: CartItem[] = [];
   for (const entry of list) {
-    const { product_id, quantity, note } = (entry ?? {}) as Record<string, unknown>;
+    const { product_id, quantity, note, addons } = (entry ?? {}) as Record<string, unknown>;
     if (typeof product_id !== "string" || !Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 99) return null;
     // a observação é opcional; o banco limpa e confere de novo
     const cleanNote = typeof note === "string" ? note.trim() : "";
     if (cleanNote.length > ITEM_NOTE_MAX) return null;
-    items.push({ product_id, quantity: quantity as number, ...(cleanNote && { note: cleanNote }) });
+    // adicionais: só os códigos (opcional); preço e validade o banco confere
+    if (addons !== undefined && (!Array.isArray(addons) || addons.length > MAX_ADDONS || addons.some((id) => typeof id !== "string"))) return null;
+    const addonIds = (addons as string[] | undefined) ?? [];
+    items.push({ product_id, quantity: quantity as number, ...(cleanNote && { note: cleanNote }), ...(addonIds.length > 0 && { addons: addonIds }) });
   }
   return items;
 }
