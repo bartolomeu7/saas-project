@@ -45,7 +45,8 @@ export function SaleItemsTable({
         <TableBody>
           {items.map((item) =>
             editable ? (
-              <EditableSaleItemRow key={item.id} saleId={saleId} item={item} />
+              // a chave leva quantidade e desconto do servidor: se mudarem por fora (mesmo código lido de novo), a linha recomeça com o valor certo
+              <EditableSaleItemRow key={`${item.id}:${item.quantity}:${item.discount_amount}`} saleId={saleId} item={item} />
             ) : (
               <ReadOnlySaleItemRow key={item.id} item={item} />
             )
