@@ -128,7 +128,7 @@ describe("Títulos e descrições (S05) — páginas estáticas geradas", { skip
     home: ["index.html", "Prime Ges — Sistema de gestão para pequenas empresas e MEI"],
     "recursos": ["recursos.html", "Recursos do sistema de gestão | Prime Ges"],
     "produto": ["produto.html", "Como funciona o sistema de gestão | Prime Ges"],
-    "para-quem-e": ["para-quem-e.html", "Sistema para padaria, mercado e lava-rápido | Prime Ges"],
+    "para-quem-e": ["para-quem-e.html", "Sistema para obra, salão, loja, padaria e lava-rápido | Prime Ges"],
     "precos": ["precos.html", "Preços do sistema de gestão | Prime Ges"],
     "duvidas": ["duvidas.html", "Dúvidas sobre sistema para pequenas empresas | Prime Ges"],
     "duvida": ["duvidas/o-que-e-saas.html", "O que é SaaS para pequenas empresas | Prime Ges"],
@@ -311,7 +311,7 @@ describe("Home — título, descrição, H1, hierarquia e links (Etapa 4) — HT
   });
 
   it("os segmentos e módulos esperados aparecem no HTML", () => {
-    for (const term of ["Padarias", "Mercadinhos e mercearias", "Restaurantes", "Lanchonetes", "Lava-rápidos", "Estética automotiva", "MEI", "microempresas"]) assert.ok(visible.includes(term), term);
+    for (const term of ["Construção civil e obras", "Salões e barbearias", "Lojas de roupas", "Lanchonetes, pizzarias e hamburguerias", "Açaí e sobremesas", "Padarias", "Mercadinhos e mercearias", "Restaurantes", "Lava-rápidos", "Estética automotiva", "MEI", "microempresas"]) assert.ok(visible.includes(term), term);
     for (const moduleName of ["Clientes", "Produtos", "Serviços", "Vendas", "Fidelidade", "Caixa", "Estoque", "Financeiro"]) assert.ok(visible.includes(moduleName), moduleName);
   });
 });

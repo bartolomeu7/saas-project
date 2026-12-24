@@ -110,7 +110,7 @@ export default async function HomePage() {
 
             <p className="site-lead prime-enter max-w-xl" style={{ animationDelay: "260ms" }}>
               O Prime Ges reúne vendas, clientes, agenda, orçamentos, estoque, caixa e financeiro em um só lugar, com catálogo online
-              para receber pedidos. Feito para a rotina de padarias, mercadinhos, lanchonetes, lava-rápidos e estética automotiva.
+              para receber pedidos. Feito para a rotina de obras, salões e barbearias, lojas, lanchonetes, açaí, padarias, mercadinhos, lava-rápidos e estética automotiva.
             </p>
 
             <div className="prime-enter flex flex-wrap items-center gap-3" style={{ animationDelay: "340ms" }}>

@@ -7,9 +7,9 @@ import { Reveal } from "@/components/marketing/motion";
 import { FinalCta, PageHero, modulesByName } from "@/components/marketing/sections";
 import { SEGMENTS } from "@/config/marketing";
 
-const TITLE = "Sistema para padaria, mercado e lava-rápido";
+const TITLE = "Sistema para obra, salão, loja, padaria e lava-rápido";
 const DESCRIPTION =
-  "Como o Prime Ges entra na rotina de padarias, mercadinhos, restaurantes, lanchonetes, lava-rápidos e estética automotiva.";
+  "Como o Prime Ges entra na rotina de obras, salões, lojas, lanchonetes, açaí, padarias, mercadinhos, restaurantes, lava-rápidos e estética automotiva.";
 
 export const metadata: Metadata = {
   title: TITLE,

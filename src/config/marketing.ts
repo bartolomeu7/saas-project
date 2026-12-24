@@ -18,6 +18,10 @@ import {
   ShoppingBasket,
   UtensilsCrossed,
   Sandwich,
+  HardHat,
+  Scissors,
+  Shirt,
+  IceCreamBowl,
   Car,
   Sparkles,
   Gauge,
@@ -62,8 +66,70 @@ export interface Segment {
   routine: string[];
 }
 
-/** Máximo 6, conforme definido para a home — não é a lista completa de business_type. */
+/** 10 segmentos (um por ramo do onboarding, mais restaurantes) — não é a lista completa de business_type. */
 export const SEGMENTS: Segment[] = [
+  {
+    name: "Construção civil e obras",
+    description: "Orçamento da obra, material comprado e pagamento da turma no mesmo lugar.",
+    icon: HardHat,
+    modules: ["Orçamentos", "Serviços", "Clientes", "Vendas", "Compras", "Fornecedores", "Estoque", "RH", "Financeiro"],
+    routine: [
+      "Monte o orçamento da obra com serviços e materiais, baixe o PDF e marque se o cliente aprovou.",
+      "Registre o serviço feito como cobrança e veja quanto o cliente já pagou e quanto falta.",
+      "Peça o material ao fornecedor: no recebimento o estoque sobe e a conta a pagar é criada.",
+      "Acompanhe presença, vales e pagamentos dos funcionários no RH.",
+    ],
+  },
+  {
+    name: "Salões e barbearias",
+    description: "Agenda, comanda, pacotes e comissão de quem atende.",
+    icon: Scissors,
+    modules: ["Agenda", "Clientes", "Serviços", "Vendas", "Fidelidade", "Assistente de agenda", "Agendamento online", "Caixa"],
+    routine: [
+      "Marque o horário na agenda, escolhendo cliente, serviço e profissional.",
+      "Monte a comanda do atendimento com serviços e produtos: ao concluir, a venda é gerada.",
+      "Venda pacotes de sessões e deixe o cliente usar nos próximos agendamentos.",
+      "Veja a comissão de cada profissional nos relatórios e guarde a ficha de anamnese do cliente.",
+      "Divulgue o link de agendamento: o cliente pede um horário livre e você aprova.",
+    ],
+  },
+  {
+    name: "Lojas de roupas",
+    description: "Peças em estoque, clientes e vendas organizados.",
+    icon: Shirt,
+    modules: ["Produtos", "Estoque", "Vendas", "Clientes", "Fidelidade", "Caixa", "Catálogo online", "Pedidos online"],
+    routine: [
+      "Cadastre as peças com preço de venda e custo, por categoria.",
+      "Acompanhe o saldo de cada peça e registre a entrada de mercadoria.",
+      "Identifique o cliente na venda para que ele acumule pontos de fidelidade.",
+      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
+    ],
+  },
+  {
+    name: "Lanchonetes, pizzarias e hamburguerias",
+    description: "Organize pedidos, adicionais, estoque e caixa no dia a dia.",
+    icon: Sandwich,
+    modules: ["Vendas", "Produtos", "Caixa", "Estoque", "Compras", "Fidelidade", "Catálogo online", "Pedidos online"],
+    routine: [
+      "Registre o pedido como venda, com adicionais e observação em cada item, e escolha a forma de pagamento.",
+      "Escolha quais produtos têm o estoque controlado e acompanhe o saldo deles.",
+      "Identifique o cliente para que ele acumule pontos de fidelidade.",
+      "No fim do dia, feche o caixa conferindo o saldo esperado.",
+      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
+    ],
+  },
+  {
+    name: "Açaí e sobremesas",
+    description: "Venda rápido, controle os insumos e traga o cliente de volta.",
+    icon: IceCreamBowl,
+    modules: ["Vendas", "Produtos", "Caixa", "Estoque", "Fidelidade", "Catálogo online", "Pedidos online"],
+    routine: [
+      "Registre a venda no balcão com adicionais e observação em cada item.",
+      "Controle o estoque só dos insumos e produtos que você escolher.",
+      "Identifique o cliente para que ele acumule pontos de fidelidade.",
+      "Divulgue o link do catálogo: o cliente escolhe os adicionais, monta o carrinho e o pedido chega no sistema, onde você o acompanha por etapas.",
+    ],
+  },
   {
     name: "Padarias",
     description: "Controle produtos, estoque, vendas e caixa da sua padaria.",
@@ -97,18 +163,6 @@ export const SEGMENTS: Segment[] = [
       "Registre as vendas com itens, descontos e pagamentos e confira o caixa no fechamento.",
       "Dê acesso à equipe por função: proprietário, administrador ou funcionário.",
       "Acompanhe presença, vales e pagamentos dos funcionários no RH.",
-      "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
-    ],
-  },
-  {
-    name: "Lanchonetes",
-    description: "Organize vendas, clientes e operação no dia a dia.",
-    icon: Sandwich,
-    modules: ["Clientes", "Vendas", "Produtos", "Caixa", "Fidelidade", "Estoque", "Catálogo online", "Pedidos online"],
-    routine: [
-      "Registre o pedido como venda e escolha a forma de pagamento.",
-      "Identifique o cliente para que ele acumule pontos de fidelidade.",
-      "No fim do dia, feche o caixa conferindo o saldo esperado.",
       "Divulgue o link do catálogo: o cliente monta o carrinho e o pedido de entrega chega no sistema.",
     ],
   },
@@ -358,7 +412,7 @@ export function buildFaq({ trialLabel, extraUsers }: { trialLabel: string | null
     {
       question: "Para quem o Prime Ges é indicado?",
       answer:
-        "Para MEIs, microempresas e pequenos negócios que vendem produtos, prestam serviços ou fazem os dois, como lava-rápidos, estética automotiva, padarias, mercadinhos, lanchonetes e restaurantes. O Prime Ges organiza a gestão do dia a dia; ele não substitui a contabilidade e não emite nota fiscal.",
+        "Para MEIs, microempresas e pequenos negócios que vendem produtos, prestam serviços ou fazem os dois, como construção civil e obras, salões e barbearias, lojas de roupas, lanchonetes, pizzarias e hamburguerias, açaí e sobremesas, padarias, mercadinhos, restaurantes, lava-rápidos e estética automotiva. O Prime Ges organiza a gestão do dia a dia; ele não substitui a contabilidade e não emite nota fiscal.",
     },
     {
       question: "Preciso instalar algum programa?",
