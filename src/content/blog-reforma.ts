@@ -74,7 +74,7 @@ O Simples Nacional também continua. Por padrão, a CBS e o IBS são recolhidos 
 
 Existe uma segunda opção: recolher CBS e IBS por fora, no chamado regime regular, mantendo o restante no Simples. Pode fazer sentido para quem vende muito para outras empresas, porque o cliente aproveita mais crédito. Em troca, a apuração fica mais trabalhosa. Para consumidor final, costuma haver menos motivo para isso.
 
-A escolha é feita por semestre. A janela para janeiro a junho de 2027 já fechou, e o prazo para cancelar quem optou vai até 20 de dezembro de 2026. A Receita indica uma nova janela em março de 2027, para o segundo semestre. Não decida no chute: faça a conta com o contador.
+A escolha é feita por semestre. A janela para janeiro a junho de 2027 já fechou, e o prazo para cancelar a opção feita em 2026 também já terminou. A Receita indica uma nova janela em março de 2027, para o segundo semestre. Confirme as datas no Portal do Simples Nacional e não decida no chute: faça a conta com o contador.
 
 ## Por que a organização reduz o risco de problemas?
 
@@ -117,7 +117,7 @@ Vale também revisar os preços, para saber quanto cada venda deixa. O guia sobr
 - Trocar de opção no Simples sem fazer a conta.
 - Achar que um sistema de gestão resolve a parte fiscal sozinho.
 
-Para confirmar qualquer regra, procure o Portal do Simples Nacional, o Portal do Empreendedor, a Receita Federal e o seu contador. Este texto foi conferido em 16 de dezembro de 2026, e normas novas podem mudar detalhes.
+Para confirmar qualquer regra, procure o Portal do Simples Nacional, o Portal do Empreendedor, a Receita Federal e o seu contador. Este texto foi conferido em 16 de dezembro de 2026 (o trecho sobre os prazos do Simples Nacional foi revisado em 24 de dezembro), e normas novas podem mudar detalhes.
 
 ## Perguntas frequentes
 
