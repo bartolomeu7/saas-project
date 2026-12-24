@@ -27,7 +27,7 @@ const DEFAULT_DAY = { open: "08:00", close: "18:00" };
 export type CatalogSettingsValues = Omit<CatalogSettings, "updated_at">;
 
 /** Liga o catálogo público, define o endereço, o WhatsApp e a taxa de entrega. A página remonta o formulário (key) ao salvar. */
-export function CatalogSettingsForm({ values, niche }: { values: CatalogSettingsValues; niche: string | null }) {
+export function CatalogSettingsForm({ values, niche, companyAddress }: { values: CatalogSettingsValues; niche: string | null; companyAddress: string | null }) {
   const [state, formAction] = useFormState(save, initialState);
   const keepInput = useKeepInputOnError(state);
   const [feeType, setFeeType] = useState(values.delivery_fee_type);
@@ -160,6 +160,26 @@ export function CatalogSettingsForm({ values, niche }: { values: CatalogSettings
           </label>
         ))}
         <p className="text-xs text-muted-foreground">O pagamento é feito direto à empresa; o site não cobra nada.</p>
+      </fieldset>
+
+      <fieldset className="grid gap-3">
+        <legend className="mb-1 text-sm font-medium">Sobre a loja</legend>
+        <div role="group" aria-labelledby="catalog-eta" className="grid gap-1">
+          <span id="catalog-eta" className="text-xs text-muted-foreground">Tempo estimado do pedido, em minutos (deixe vazio para não mostrar)</span>
+          <div className="flex items-center gap-2 text-sm">
+            <input name="etaMin" inputMode="numeric" aria-label="Tempo mínimo, em minutos" placeholder="30" defaultValue={values.eta_min ?? ""} maxLength={3} className={`${field} max-w-20`} />
+            a
+            <input name="etaMax" inputMode="numeric" aria-label="Tempo máximo, em minutos" placeholder="45" defaultValue={values.eta_max ?? ""} maxLength={3} className={`${field} max-w-20`} />
+            min
+          </div>
+        </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="showAddress" defaultChecked={values.show_address && Boolean(companyAddress)} disabled={!companyAddress} className="mt-1 h-4 w-4" />
+          <span>
+            Mostrar o endereço da empresa no catálogo
+            <span className="block text-xs text-muted-foreground">{companyAddress ? `Aparece assim: ${companyAddress}` : "Cadastre a rua e a cidade em Configurações › Empresa para poder mostrar."}</span>
+          </span>
+        </label>
       </fieldset>
 
       <fieldset className="grid gap-2">

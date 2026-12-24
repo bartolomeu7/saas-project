@@ -5,7 +5,7 @@ import { CatalogStore } from "@/components/catalog/catalog-store";
 import { serverNowMs } from "@/lib/booking/public";
 import { nicheFromBusinessType } from "@/config/niches";
 import { acceptedPayments, catalogBackground, isCatalogSlug, money } from "@/lib/catalog/order";
-import { storeStatus } from "@/lib/catalog/hours";
+import { etaText, formatAddress, storeStatus, weekRows } from "@/lib/catalog/hours";
 import { getCatalogInfo, type CatalogInfo } from "@/lib/catalog/public";
 import { catalogStyle, coverBackground, styledLayout, styleVars, swatchBackground } from "@/lib/catalog/styles";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: info ? `Pedidos — ${info.company.name}` : "Catálogo indisponível", robots: { index: false, follow: false } };
 }
 
-/** Só o que o cadastro já diz: entrega, pedido mínimo e formas de pagamento. Sem taxa de entrega, sem bloco de entrega. */
+/** Só o que o cadastro já diz: entrega, tempo estimado, pedido mínimo e formas de pagamento. Sem taxa de entrega, sem bloco de entrega. */
 function facts(info: CatalogInfo) {
   const { delivery } = info;
   const fees = delivery.neighborhoods.map((row) => Number(row.fee));
@@ -31,6 +31,8 @@ function facts(info: CatalogInfo) {
     const [low, high] = [Math.min(...fees), Math.max(...fees)];
     rows.push(["Entrega", low === high ? money(low) : `${money(low)} – ${money(high)}`]);
   }
+  const eta = etaText(info.eta);
+  if (eta) rows.push(["Tempo estimado", eta]);
   if (Number(info.min_order) > 0) rows.push(["Pedido mínimo", money(Number(info.min_order))]);
   rows.push(["Pagamento", acceptedPayments(info.payments).map((method) => method.label).join(" · ")]);
   return rows;
@@ -76,7 +78,7 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
             {logo("h-16 w-16 text-3xl")}
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{info.company.name}</h1>
-              {info.company.city ? <p className="text-sm text-muted-foreground">{info.company.city}</p> : null}
+              {info.address || info.company.city ? <p className="text-sm text-muted-foreground">{info.address ? formatAddress(info.address) : info.company.city}</p> : null}
             </div>
           </div>
           <p className="text-sm">{layout.service ? "Escolha os serviços e envie o pedido." : "Monte o seu pedido e envie."} A empresa confirma com você.</p>
@@ -85,6 +87,22 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
               <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${status.open ? "bg-emerald-500" : "bg-red-500"}`} />
               {status.label}
             </p>
+          ) : null}
+          {info.hours ? (
+            <details className="text-sm">
+              <summary className="w-fit cursor-pointer text-xs text-muted-foreground underline-offset-4 hover:underline">Ver os horários da semana</summary>
+              <ul className="mt-2 grid max-w-xs gap-1">
+                {weekRows(info.hours, info.today).map((row) => (
+                  <li key={row.name} className={`flex justify-between gap-4 ${row.today ? "font-semibold" : "text-muted-foreground"}`}>
+                    <span>
+                      <span className="capitalize">{row.name}</span>
+                      {row.today ? " (hoje)" : ""}
+                    </span>
+                    <span>{row.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
           ) : null}
           <dl className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
             {facts(info).map(([name, value]) => (

@@ -117,7 +117,7 @@ describe("Regras do catálogo: ligação no app", () => {
   it("a ação lê os campos novos e manda tudo no p_store", () => {
     const action = read("src/lib/catalog/staff-actions.ts");
     for (const field of ['formData.get("minOrder")', 'formData.get("hours")', 'formData.get("acceptClosed")', 'formData.getAll("payment")']) assert.ok(action.includes(field), field);
-    assert.match(action, /p_store: \{ hours, accept_when_closed:[^}]*min_order: minOrder\.toFixed\(2\), payment_methods: payments \}/);
+    assert.match(action, /p_store: \{ hours, accept_when_closed:[^}]*min_order: minOrder\.toFixed\(2\), payment_methods: payments,/);
   });
 
   it("o formulário tem horário, receber fechada, mínimo e pagamentos com os nomes que a ação lê", () => {

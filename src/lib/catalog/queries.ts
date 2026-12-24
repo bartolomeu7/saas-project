@@ -17,6 +17,9 @@ export interface CatalogSettings {
   accept_when_closed: boolean;
   min_order: number;
   payment_methods: string[];
+  eta_min: number | null;
+  eta_max: number | null;
+  show_address: boolean;
   updated_at: string;
   neighborhoods: { name: string; fee: number }[];
 }
@@ -24,7 +27,7 @@ export interface CatalogSettings {
 export async function getCatalogSettings(companyId: string): Promise<CatalogSettings | null> {
   const supabase = await createSessionClient();
   const [settings, neighborhoods] = await Promise.all([
-    supabase.from("catalog_settings").select("enabled,slug,whatsapp,delivery_fee_type,delivery_fee_value,background_color,style,hours,accept_when_closed,min_order,payment_methods,updated_at").eq("company_id", companyId).maybeSingle(),
+    supabase.from("catalog_settings").select("enabled,slug,whatsapp,delivery_fee_type,delivery_fee_value,background_color,style,hours,accept_when_closed,min_order,payment_methods,eta_min,eta_max,show_address,updated_at").eq("company_id", companyId).maybeSingle(),
     supabase.from("catalog_delivery_neighborhoods").select("neighborhood,fee").eq("company_id", companyId).order("neighborhood"),
   ]);
   if (settings.error) throw new Error(`Não foi possível carregar o catálogo: ${settings.error.message}`);
