@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormState } from "react-dom";
-import { Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Minus, Plus, Search, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -204,7 +204,12 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
           return (
           <li key={product.id} className={`flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 ${total ? "border-primary ring-1 ring-primary" : ""}`}>
             <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg text-4xl" style={product.photo ? undefined : { background: swatchBackground(style, 0.25) }}>
-              {onPromo && product.list_price !== null ? <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">−{discountPercent(product.list_price, price)}%</span> : null}
+              {(onPromo && product.list_price !== null) || product.best_seller ? (
+                <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
+                  {onPromo && product.list_price !== null ? <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">−{discountPercent(product.list_price, price)}%</span> : null}
+                  {product.best_seller ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-amber-950"><Star aria-hidden="true" className="h-3 w-3 fill-current" />Mais pedido</span> : null}
+                </div>
+              ) : null}
               {product.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/loja/${slug}/foto/${product.id}?v=${product.photo}`} alt="" loading="lazy" className="h-full w-full object-cover" />
