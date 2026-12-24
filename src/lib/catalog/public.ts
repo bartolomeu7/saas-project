@@ -16,7 +16,12 @@ export interface CatalogProduct {
   name: string;
   description: string | null;
   unit: string;
+  /** O preço de agora (já com a promoção, se ela vale neste instante). */
   price: number;
+  /** O preço normal ("de") só com a promoção valendo; senão null. */
+  list_price: number | null;
+  /** Instante em que a promoção acaba (milissegundos); null = sem promoção ou sem data de fim. */
+  promo_ends_ms: number | null;
   /** Versão da foto (para o cache do navegador); null = sem foto. */
   photo: number | null;
   category: string | null;

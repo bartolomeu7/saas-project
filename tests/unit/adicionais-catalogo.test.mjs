@@ -21,8 +21,8 @@ describe("Adicionais no catálogo: carrinho", () => {
     assert.equal(cartKey(ID, []), `${ID}|`);
   });
 
-  it("parseCart leva os códigos dos adicionais e nada mais", () => {
-    assert.deepEqual(parseCart(cart({ product_id: ID, quantity: 1, addons: [A, B], price: 0 })), [{ product_id: ID, quantity: 1, addons: [A, B] }]);
+  it("parseCart leva os códigos dos adicionais e o preço visto (só para o banco recusar tela velha, nunca para cobrar)", () => {
+    assert.deepEqual(parseCart(cart({ product_id: ID, quantity: 1, addons: [A, B], price: 0, unit_price: 1, total: 1 })), [{ product_id: ID, quantity: 1, addons: [A, B], price: 0 }]);
   });
 
   it("sem adicionais (ausente ou lista vazia) o item fica como antes", () => {
@@ -93,7 +93,9 @@ describe("Adicionais no catálogo: migration, volta e código", () => {
     const store = read("src/components/catalog/catalog-store.tsx");
     assert.match(store, /addons: line\.addonIds/);
     assert.match(store, /product_id: line\.productId/);
-    assert.doesNotMatch(store, /unit_price|price: line/);
+    // o preço que sai do navegador é só o "visto" (o banco recusa se subiu); nada de valor total ou preço de linha para cobrar
+    assert.doesNotMatch(store, /unit_price|total: line/);
+    assert.match(store, /price: line\.unit/);
     assert.match(store, /accepts_addons && info\.addons\.length > 0/);
     // sem min-w-0 a lista de adicionais passa da borda do cartão em tela de celular
     assert.match(store, /<fieldset className="grid min-w-0 gap-2 rounded-md border p-2">/);

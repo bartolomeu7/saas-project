@@ -14,6 +14,7 @@ import { FormMessage } from "@/components/shared/auth/form-message";
 import { cn } from "@/lib/utils";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
+import { promoEndsLabel, promoState, toLocalInput } from "@/lib/catalog/promo";
 
 import { formatPercent } from "@/lib/format";
 const initialState: ActionResult = {};
@@ -45,6 +46,8 @@ interface ProductFormProps {
   canEditPrice?: boolean;
   /** Matriz de permissões: só owner/admin escolhem se o produto controla estoque (padrão: escolhe). */
   canControlStock?: boolean;
+  /** Hora do servidor (ms) para dizer se a promoção está programada, valendo ou encerrada; sem ela o bloco não mostra a situação. */
+  promoNowMs?: number;
 }
 
 export function ProductForm({
@@ -57,6 +60,7 @@ export function ProductForm({
   canViewCost = true,
   canEditPrice = true,
   canControlStock = true,
+  promoNowMs,
 }: ProductFormProps) {
   const [state, formAction] = useFormState(action, initialState);
   const keepInput = useKeepInputOnError(state);
@@ -70,6 +74,9 @@ export function ProductForm({
   // estoque real através do formulário de cadastro — só a criação de um
   // produto novo define o estoque inicial livremente.
   const isEditing = defaultValues != null;
+  // Promoção no catálogo online: só em produto já cadastrado, só para quem altera preço, e não em adicional
+  const showPromo = isEditing && canEditPrice && addonRole !== "addon";
+  const promoStatus = defaultValues && promoNowMs !== undefined ? promoState({ ...defaultValues, sale_price: Number(defaultValues.sale_price ?? 0), promo_price: defaultValues.promo_price ?? null, promo_starts_at: defaultValues.promo_starts_at ?? null, promo_ends_at: defaultValues.promo_ends_at ?? null }, promoNowMs) : "none";
 
   const margin = useMemo(() => {
     const cost = Number(costPrice.replace(",", ".")) || 0;
@@ -256,6 +263,37 @@ export function ProductForm({
           )}
         </div>
       </section>
+
+      {showPromo ? (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm font-semibold text-muted-foreground">Promoção no catálogo online</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="promoPrice">Preço promocional</Label>
+              <Input id="promoPrice" name="promoPrice" type="number" step="0.01" min="0" defaultValue={defaultValues?.promo_price ?? ""} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="promoFrom">Começa em (opcional)</Label>
+              <Input id="promoFrom" name="promoFrom" type="datetime-local" defaultValue={toLocalInput(defaultValues?.promo_starts_at ?? null)} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="promoUntil">Termina em (opcional)</Label>
+              <Input id="promoUntil" name="promoUntil" type="datetime-local" defaultValue={toLocalInput(defaultValues?.promo_ends_at ?? null)} />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Vale só na loja online, no horário de Brasília: acaba exatamente na hora marcada e o cliente com a página aberta é avisado. No balcão o preço continua o de venda.
+            Sem datas, a promoção vale até você apagar o preço promocional. Para tirar a promoção, apague os três campos.
+          </p>
+          {promoStatus !== "none" ? (
+            <p role="status" className="text-sm font-medium">
+              {promoStatus === "scheduled" && defaultValues?.promo_starts_at ? `Programada: começa em ${promoEndsLabel(Date.parse(defaultValues.promo_starts_at))}.` : null}
+              {promoStatus === "active" ? `Valendo agora${defaultValues?.promo_ends_at ? `, até ${promoEndsLabel(Date.parse(defaultValues.promo_ends_at))}` : ""}.` : null}
+              {promoStatus === "ended" && defaultValues?.promo_ends_at ? `Encerrada em ${promoEndsLabel(Date.parse(defaultValues.promo_ends_at))}. O preço da loja voltou ao preço de venda.` : null}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section
         className={cn(

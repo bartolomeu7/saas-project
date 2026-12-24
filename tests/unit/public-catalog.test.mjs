@@ -15,8 +15,9 @@ describe("catálogo público: regras puras", () => {
     assert.ok(isCatalogSlug(suggestSlug("***")));
   });
 
-  it("carrinho: só id e quantidade inteira de 1 a 99", () => {
-    assert.deepEqual(parseCart('[{"product_id":"x","quantity":2,"price":0}]'), [{ product_id: "x", quantity: 2 }]);
+  it("carrinho: id, quantidade inteira de 1 a 99 e, se vier, o preço visto (o resto é descartado)", () => {
+    assert.deepEqual(parseCart('[{"product_id":"x","quantity":2,"price":0,"total":9,"unit_price":1}]'), [{ product_id: "x", quantity: 2, price: 0 }]);
+    assert.deepEqual(parseCart('[{"product_id":"x","quantity":2,"total":9}]'), [{ product_id: "x", quantity: 2 }]);
     for (const bad of ["", "{}", '[{"product_id":"x","quantity":0}]', '[{"product_id":"x","quantity":1.5}]', '[{"product_id":"x","quantity":100}]', "[null]"]) {
       assert.equal(parseCart(bad), null, bad);
     }

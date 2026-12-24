@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { nouns } from "@/config/niche-labels";
 import { can } from "@/lib/permissions/matrix";
+import { serverNowMs } from "@/lib/booking/public";
 import { getProductById } from "@/lib/products/queries";
 import { listActiveCategories } from "@/lib/product-categories/queries";
 import { getProductSegmentHints } from "@/config/product-segments";
@@ -49,6 +50,7 @@ export default async function EditProductPage({
           canViewCost={can(current.role, "cost.view")}
           canEditPrice={can(current.role, "pricing.edit")}
           canControlStock={can(current.role, "stock.adjust")}
+          promoNowMs={serverNowMs()}
           categories={categories}
           currentCategoryName={product.category_name}
           segmentHints={hints}
