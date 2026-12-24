@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { CatalogStore } from "@/components/catalog/catalog-store";
+import { RatingPill, ReviewsSection } from "@/components/catalog/reviews-section";
 import { serverNowMs } from "@/lib/booking/public";
 import { nicheFromBusinessType } from "@/config/niches";
 import { acceptedPayments, catalogBackground, isCatalogSlug, money } from "@/lib/catalog/order";
@@ -79,6 +80,7 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{info.company.name}</h1>
               {info.address || info.company.city ? <p className="text-sm text-muted-foreground">{info.address ? formatAddress(info.address) : info.company.city}</p> : null}
+              {info.reviews ? <RatingPill reviews={info.reviews} /> : null}
             </div>
           </div>
           <p className="text-sm">{layout.service ? "Escolha os serviços e envie o pedido." : "Monte o seu pedido e envie."} A empresa confirma com você.</p>
@@ -114,6 +116,7 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
           </dl>
         </section>
         <CatalogStore slug={slug} info={info} layout={layout} style={style} status={status} openedAt={serverNowMs()} />
+        {info.reviews ? <ReviewsSection reviews={info.reviews} /> : null}
         <footer className="border-t pt-4 text-xs text-muted-foreground">
           <p>Pedido feito pelo Prime Ges. Seus dados vão só para {info.company.name}.</p>
         </footer>
