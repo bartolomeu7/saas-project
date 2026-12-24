@@ -6,6 +6,7 @@ import { getCurrentCompany } from "@/lib/companies/queries";
 import type { ActionResult } from "@/lib/auth/actions";
 import { isUuid } from "@/lib/booking/validate";
 import { isOrderStatus, ORDER_STATUS } from "@/lib/catalog/order";
+import { REVIEW_REPLY_MAX } from "@/lib/catalog/reviews";
 import { hasFractionOfCent, parseMoneyInput } from "@/lib/parse-money";
 import type { Json } from "@/types/supabase";
 import { cleanText } from "@/lib/validations/common";
@@ -92,4 +93,17 @@ export async function advanceCatalogOrderAction(orderId: string | null, from: st
   revalidatePath("/app/pedidos");
   if (orderId && !data?.length) return { error: "Este pedido já tinha mudado de etapa. Confira a tela." };
   return { success: "Pedido atualizado." };
+}
+
+/** Dono ou administrador: aprova, oculta e responde uma avaliação. A nota e o texto do cliente nunca mudam. status null = não muda; reply null = não muda, vazio = tira a resposta. */
+export async function moderateReviewAction(reviewId: string, status: "approved" | "hidden" | null, reply: string | null): Promise<ActionResult> {
+  if (!isUuid(reviewId) || (status !== null && status !== "approved" && status !== "hidden")) return { error: "Avaliação inválida." };
+  const cleanReply = reply === null ? null : cleanText(reply).trim();
+  if (cleanReply !== null && cleanReply.length > REVIEW_REPLY_MAX) return { error: `A resposta pode ter até ${REVIEW_REPLY_MAX} caracteres.` };
+
+  const supabase = await createSessionClient();
+  const { error } = await supabase.rpc("moderate_catalog_review", { p_review: reviewId, p_status: status, p_reply: cleanReply });
+  if (error) return { error: error.message || "Não foi possível salvar." };
+  revalidatePath("/app/pedidos");
+  return { success: "Avaliação atualizada." };
 }

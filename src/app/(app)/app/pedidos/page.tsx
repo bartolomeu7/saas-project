@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { OrderStatusButton } from "@/components/catalog/order-status-button";
+import { ReviewsPanel } from "@/components/catalog/reviews-panel";
+import { siteConfig } from "@/config/site";
 import { formatAddress, hasNotify, money, notifyLink, ORDER_STATUS, validPhone, paymentLabel, whatsappLink, type OrderStatus } from "@/lib/catalog/order";
-import { listCatalogOrders } from "@/lib/catalog/queries";
+import { countPendingReviews, getCatalogSlug, listCatalogOrders, listCatalogReviews } from "@/lib/catalog/queries";
+import { reviewUrl } from "@/lib/catalog/reviews";
 import { getCurrentCompany } from "@/lib/companies/queries";
 import { canEditCompany } from "@/lib/settings/nav";
 import { cn } from "@/lib/utils";
@@ -22,9 +25,17 @@ const LOOK: Record<OrderStatus, { card: string; tag: string }> = {
   concluido: { card: "border-green-600/50 bg-green-500/5 text-muted-foreground", tag: "bg-green-700 text-white" },
 };
 
-export default async function CatalogOrdersPage() {
+const tabClass = (active: boolean) => cn(buttonVariants({ variant: active ? "default" : "outline", size: "sm" }));
+
+export default async function CatalogOrdersPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const { company, role } = (await getCurrentCompany())!;
-  const orders = await listCatalogOrders(company.id);
+  const reviewsTab = (await searchParams).aba === "avaliacoes";
+  const [orders, reviews, pending, slug] = await Promise.all([
+    reviewsTab ? [] : listCatalogOrders(company.id),
+    reviewsTab ? listCatalogReviews(company.id) : [],
+    countPendingReviews(company.id),
+    reviewsTab ? null : getCatalogSlug(company.id),
+  ]);
   const unseen = orders.filter((order) => order.status === "novo").length;
 
   return (
@@ -32,20 +43,30 @@ export default async function CatalogOrdersPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Pedidos online</h1>
-          <p className="text-sm text-muted-foreground">Pedidos feitos pelos clientes no seu catálogo. Os 100 mais recentes.</p>
-          <p className="mt-2 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm">
-            Para enviar as mensagens, o WhatsApp precisa estar conectado no navegador deste dispositivo.
-          </p>
+          <p className="text-sm text-muted-foreground">{reviewsTab ? "O que os clientes acharam dos pedidos concluídos. As 100 mais recentes." : "Pedidos feitos pelos clientes no seu catálogo. Os 100 mais recentes."}</p>
+          {reviewsTab ? null : (
+            <p className="mt-2 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm">
+              Para enviar as mensagens, o WhatsApp precisa estar conectado no navegador deste dispositivo.
+            </p>
+          )}
+          <nav aria-label="Pedidos e avaliações" className="mt-3 flex flex-wrap gap-2">
+            <Link href="/app/pedidos" aria-current={reviewsTab ? undefined : "page"} className={tabClass(!reviewsTab)}>Pedidos</Link>
+            <Link href="/app/pedidos?aba=avaliacoes" aria-current={reviewsTab ? "page" : undefined} className={tabClass(reviewsTab)}>
+              Avaliações{pending > 0 ? ` (${pending} ${pending === 1 ? "nova" : "novas"})` : ""}
+            </Link>
+          </nav>
         </div>
         <div className="flex flex-wrap gap-2">
-          {unseen > 1 ? <OrderStatusButton orderId={null} from="novo">Marcar todos como vistos</OrderStatusButton> : null}
+          {!reviewsTab && unseen > 1 ? <OrderStatusButton orderId={null} from="novo">Marcar todos como vistos</OrderStatusButton> : null}
           {canEditCompany(role) ? (
             <Link href="/app/configuracoes/catalogo" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Configurar o catálogo</Link>
           ) : null}
         </div>
       </div>
 
-      {orders.length === 0 ? (
+      {reviewsTab ? (
+        <ReviewsPanel reviews={reviews} canModerate={canEditCompany(role)} />
+      ) : orders.length === 0 ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum pedido ainda. Ligue o catálogo e divulgue o link para os seus clientes.</p>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
@@ -89,7 +110,7 @@ export default async function CatalogOrdersPage() {
                 </a>
                 {hasNotify(order.status) ? (
                   validPhone(order.customer_phone) ? (
-                    <a href={notifyLink(order.status, order.number, order.customer_phone)!} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+                    <a href={notifyLink(order.status, order.number, order.customer_phone, slug ? reviewUrl(siteConfig.url, slug, order.review_token) : undefined)!} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
                       Avisar cliente
                     </a>
                   ) : (

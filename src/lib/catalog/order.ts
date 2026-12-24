@@ -95,17 +95,17 @@ export const ORDER_STATUS = {
 
 export type OrderStatus = keyof typeof ORDER_STATUS;
 /** Aviso pronto para o lojista mandar ao cliente em cada etapa (só abre o WhatsApp, nada sai sozinho). */
-const NOTIFY_TEXT: Partial<Record<OrderStatus, (number: number) => string>> = {
+const NOTIFY_TEXT: Partial<Record<OrderStatus, (number: number, reviewUrl?: string) => string>> = {
   em_producao: (n) => `🍳 Seu pedido #${n} entrou em produção! Já estamos preparando.`,
   pronto: (n) => `✅ Seu pedido #${n} está pronto! Em breve sairá para entrega.`,
   saiu_entrega: (n) => `🛵 Seu pedido #${n} saiu para entrega! Logo chega aí.`,
-  concluido: (n) => `🎉 Seu pedido #${n} foi concluído. Obrigado pela preferência!`,
+  concluido: (n, reviewUrl) => `🎉 Seu pedido #${n} foi concluído. Obrigado pela preferência!${reviewUrl ? `\n\n⭐ Conta pra gente como foi (leva 1 minuto): ${reviewUrl}` : ""}`,
 };
 
 /** Link "Avisar cliente"; null quando a etapa não tem aviso ou o telefone não serve (55 + DDD + número). */
-export const notifyLink = (status: OrderStatus, number: number, phone: string) => {
+export const notifyLink = (status: OrderStatus, number: number, phone: string, reviewUrl?: string) => {
   const text = NOTIFY_TEXT[status];
-  return text ? whatsappLink(phone, text(number)) : null;
+  return text ? whatsappLink(phone, text(number, reviewUrl)) : null;
 };
 export const hasNotify = (status: OrderStatus) => status in NOTIFY_TEXT;
 export const validPhone = (phone: string) => phone.replace(/\D/g, "").length >= 12;

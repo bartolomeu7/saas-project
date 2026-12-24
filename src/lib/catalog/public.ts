@@ -64,6 +64,21 @@ export const getCatalogInfo = cache(async (slug: string): Promise<CatalogInfo | 
   return (data as unknown as CatalogInfo | null) ?? null;
 });
 
+/** O que a página de avaliar mostra. null = endereço ou código inexistente (iguais para o visitante). */
+export interface ReviewPageInfo {
+  company: string;
+  number: number;
+  /** open = pode avaliar; not_ready = pedido ainda não concluído; done = já avaliado. */
+  state: "open" | "not_ready" | "done";
+  stars: number | null;
+}
+
+export async function getReviewInfo(slug: string, token: string): Promise<ReviewPageInfo | null> {
+  const { data, error } = await createAdminClient().rpc("public_catalog_review_info", { p_slug: slug, p_token: token });
+  if (error) throw new Error(`Não foi possível carregar a avaliação: ${error.message}`);
+  return (data as unknown as ReviewPageInfo | null) ?? null;
+}
+
 type CatalogImage = { contentType: string; bytes: Buffer } | null;
 type ImageRow = { content_type: string; data_base64: string };
 
