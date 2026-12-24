@@ -5,7 +5,7 @@ import { CatalogSettingsForm } from "@/components/catalog/catalog-settings-form"
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { siteConfig } from "@/config/site";
 import { nicheFromBusinessType } from "@/config/niches";
-import { suggestSlug } from "@/lib/catalog/order";
+import { PAYMENT_METHODS, suggestSlug } from "@/lib/catalog/order";
 import { catalogStyle, styledLayout } from "@/lib/catalog/styles";
 import { getCatalogSettings } from "@/lib/catalog/queries";
 import { getCurrentCompany } from "@/lib/companies/queries";
@@ -50,6 +50,10 @@ export default async function CatalogSettingsPage() {
             neighborhoods: settings?.neighborhoods ?? [],
             background_color: settings?.background_color ?? null,
             style: settings?.style ?? null,
+            hours: settings?.hours ?? null,
+            accept_when_closed: settings?.accept_when_closed ?? false,
+            min_order: Number(settings?.min_order ?? 0),
+            payment_methods: settings?.payment_methods ?? PAYMENT_METHODS.map((method) => method.id),
           }}
           niche={niche}
         />

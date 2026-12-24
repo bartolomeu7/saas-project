@@ -3,7 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { connectionHash } from "@/lib/booking/public";
 import { cleanBookingName, isUuid, MAX_FILL_MS, MIN_FILL_MS, normalizeBookingPhone } from "@/lib/booking/validate";
-import { catalogError, isCatalogSlug, orderMessage, parseCart, whatsappLink, type OrderSummary } from "@/lib/catalog/order";
+import { catalogError, isCatalogSlug, money, orderMessage, parseCart, whatsappLink, type OrderSummary } from "@/lib/catalog/order";
 
 export interface CatalogOrderState {
   error?: string;
@@ -51,12 +51,12 @@ export async function submitCatalogOrderAction(_prev: CatalogOrderState, formDat
     p_consent: true,
     p_ip_hash: await connectionHash(),
   });
-  const result = data as unknown as ({ ok?: boolean; code?: string; whatsapp?: string | null } & OrderSummary) | null;
+  const result = data as unknown as ({ ok?: boolean; code?: string; min?: string | number; whatsapp?: string | null } & OrderSummary) | null;
   if (error || !result) {
     console.error("[catalogo] falha ao gravar o pedido:", error?.message ?? "sem resposta");
     return { error: catalogError("error") };
   }
-  if (!result.ok) return { error: catalogError(result.code) };
+  if (!result.ok) return { error: result.code === "min_order" ? `O pedido mínimo da loja é ${money(Number(result.min))} (sem a entrega).` : catalogError(result.code) };
 
   return {
     order: {

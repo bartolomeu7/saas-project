@@ -11,8 +11,9 @@ import { FormMessage } from "@/components/shared/auth/form-message";
 import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 import { submitCatalogOrderAction, type CatalogOrderState } from "@/lib/catalog/actions";
-import { cartKey, ITEM_NOTE_MAX, MAX_ADDONS, money, PAYMENT_METHODS, sectionOf } from "@/lib/catalog/order";
+import { acceptedPayments, cartKey, ITEM_NOTE_MAX, MAX_ADDONS, money, sectionOf } from "@/lib/catalog/order";
 import { nouns, productGender } from "@/config/niche-labels";
+import type { storeStatus } from "@/lib/catalog/hours";
 import type { CatalogAddon, CatalogInfo } from "@/lib/catalog/public";
 import { swatchBackground, type CatalogStyle, type styledLayout } from "@/lib/catalog/styles";
 
@@ -30,7 +31,7 @@ interface CartLine {
   note: string;
 }
 
-export function CatalogStore({ slug, info, layout, style, openedAt }: { slug: string; info: CatalogInfo; layout: ReturnType<typeof styledLayout>; style: CatalogStyle; openedAt: number }) {
+export function CatalogStore({ slug, info, layout, style, status, openedAt }: { slug: string; info: CatalogInfo; layout: ReturnType<typeof styledLayout>; style: CatalogStyle; status: ReturnType<typeof storeStatus>; openedAt: number }) {
   const nn = nouns(info.company.niche);
   const word = layout.service ? "serviço" : nn.product;
   const words = layout.service ? "serviços" : nn.products;
@@ -66,6 +67,10 @@ export function CatalogStore({ slug, info, layout, style, openedAt }: { slug: st
   });
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = lines.reduce((sum, line) => sum + Math.round(line.unit * 100) * line.quantity, 0) / 100;
+  // o banco confere de novo o horário, o mínimo e a forma de pagamento; aqui só se avisa antes
+  const payments = acceptedPayments(info.payments);
+  const minOrder = Number(info.min_order);
+  const missing = Math.max(0, Math.round(minOrder * 100) - Math.round(subtotal * 100)) / 100;
   const inCart = (productId: string) => lines.reduce((sum, line) => sum + (line.productId === productId ? line.quantity : 0), 0);
   const { delivery } = info;
   const fee =
@@ -239,6 +244,12 @@ export function CatalogStore({ slug, info, layout, style, openedAt }: { slug: st
               <span>{money(subtotal)}</span>
             </p>
           ) : null}
+          {lines.length && minOrder > 0 ? (
+            <p className={`text-sm ${missing > 0 ? "font-medium" : "text-muted-foreground"}`}>
+              Pedido mínimo {money(minOrder)}
+              {missing > 0 ? ` · faltam ${money(missing)}` : " · atingido"}
+            </p>
+          ) : null}
         </section>
 
         {/* escondido (e não removido) para o que já foi digitado não se perder se o carrinho esvaziar */}
@@ -297,9 +308,9 @@ export function CatalogStore({ slug, info, layout, style, openedAt }: { slug: st
 
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">Forma de pagamento</legend>
-            {PAYMENT_METHODS.map((method) => (
+            {payments.map((method) => (
               <label key={method.id} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="payment" value={method.id} required className="h-4 w-4" />
+                <input type="radio" name="payment" value={method.id} required defaultChecked={payments.length === 1} className="h-4 w-4" />
                 {method.label}
               </label>
             ))}
@@ -324,9 +335,14 @@ export function CatalogStore({ slug, info, layout, style, openedAt }: { slug: st
               <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.
             </span>
           </label>
+          {status && !status.open ? (
+            <p role="status" className="rounded-lg border bg-muted/30 p-3 text-sm">
+              {status.blocked ? "A loja está fechada agora e não recebe pedidos fora do horário de funcionamento." : "A loja está fechada agora. Você pode enviar o pedido; ele será atendido quando abrir."}
+            </p>
+          ) : null}
           <FormMessage state={{ error: state.error }} />
-          <SubmitButton state={state} pendingLabel="Enviando..." className="h-12 w-full">
-            Finalizar pedido
+          <SubmitButton state={state} pendingLabel="Enviando..." disabled={Boolean(status?.blocked) || missing > 0} className="h-12 w-full">
+            {status?.blocked ? "Loja fechada" : missing > 0 ? `Faltam ${money(missing)} para o mínimo` : "Finalizar pedido"}
           </SubmitButton>
           <p className="text-center text-xs text-muted-foreground">O pedido vai direto para {info.company.name}.</p>
         </form>
