@@ -87,10 +87,11 @@ describe("Conteúdo comercial: só o que o produto comprovadamente faz", () => {
   it("os segmentos citados correspondem a tipos de negócio do produto (enum business_type) e a lista da home é coerente", () => {
     const types = read("src/types/company.ts");
     for (const t of ["bakery", "car_wash", "automotive_detailing", "grocery", "restaurant", "snack_bar"]) assert.ok(types.includes(`"${t}"`), t);
-    for (const name of ["Padarias", "Mercadinhos e mercearias", "Restaurantes", "Lanchonetes", "Lava-rápidos", "Estética automotiva"]) {
+    for (const name of ["Construção civil e obras", "Salões e barbearias", "Lojas de roupas", "Lanchonetes, pizzarias e hamburguerias", "Açaí e sobremesas", "Padarias", "Mercadinhos e mercearias", "Restaurantes", "Lava-rápidos", "Estética automotiva"]) {
       assert.ok(marketing.includes(`name: "${name}"`), name);
       assert.match(marketing, new RegExp(`name: "${name}",[\\s\\S]*?modules: \\[[^\\]]+\\]`), "módulos definidos para " + name);
     }
+    assert.equal((marketing.match(/\n    routine: \[/g) ?? []).length, 10, "10 segmentos, cada um com a sua rotina");
   });
 
   it("só divulga módulos que o sistema tem (lista autorizada pelo dono em 25/11/2026; catálogo, pedidos e agendamento online em 15/12/2026)", () => {
