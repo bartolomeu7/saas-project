@@ -3,6 +3,7 @@ import "server-only";
 import { createSessionClient } from "@/lib/supabase/server";
 import { required } from "@/lib/supabase/required";
 import type { OrderAddress, OrderStatus } from "@/lib/catalog/order";
+import type { ReviewStatus } from "@/lib/catalog/reviews";
 import type { HoursDay } from "@/lib/catalog/hours";
 
 export interface CatalogSettings {
@@ -51,6 +52,8 @@ export interface CatalogOrder {
   status: OrderStatus;
   seen_at: string | null;
   created_at: string;
+  /** Código secreto do link de avaliação do pedido. */
+  review_token: string;
   catalog_order_items: { id: string; name: string; unit: string; quantity: number; unit_price: number; note: string | null }[];
 }
 
@@ -59,9 +62,45 @@ export async function listCatalogOrders(companyId: string): Promise<CatalogOrder
   const supabase = await createSessionClient();
   const result = await supabase
     .from("catalog_orders")
-    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,status,seen_at,created_at,catalog_order_items(id,name,unit,quantity,unit_price,note)")
+    .select("id,number,customer_name,customer_phone,customer_address,subtotal,delivery_fee,total,payment_method,status,seen_at,created_at,review_token,catalog_order_items(id,name,unit,quantity,unit_price,note)")
     .eq("company_id", companyId)
     .order("created_at", { ascending: false })
     .limit(100);
   return required(result, "carregar os pedidos do catálogo") as unknown as CatalogOrder[];
+}
+
+/** Endereço público da loja (para montar o link de avaliação); null = ainda não configurou o catálogo. */
+export async function getCatalogSlug(companyId: string): Promise<string | null> {
+  const supabase = await createSessionClient();
+  const { data } = await supabase.from("catalog_settings").select("slug").eq("company_id", companyId).maybeSingle();
+  return data?.slug ?? null;
+}
+
+export interface CatalogReview {
+  id: string;
+  stars: number;
+  comment: string | null;
+  author: string;
+  status: ReviewStatus;
+  reply: string | null;
+  created_at: string;
+  catalog_orders: { number: number } | null;
+}
+
+/** As avaliações mais recentes, com o número do pedido. ponytail: só as 100 últimas; paginar quando alguém precisar do histórico. */
+export async function listCatalogReviews(companyId: string): Promise<CatalogReview[]> {
+  const supabase = await createSessionClient();
+  const result = await supabase
+    .from("catalog_reviews")
+    .select("id,stars,comment,author,status,reply,created_at,catalog_orders(number)")
+    .eq("company_id", companyId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  return required(result, "carregar as avaliações do catálogo") as unknown as CatalogReview[];
+}
+
+export async function countPendingReviews(companyId: string): Promise<number> {
+  const supabase = await createSessionClient();
+  const { count } = await supabase.from("catalog_reviews").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("status", "pending");
+  return count ?? 0;
 }

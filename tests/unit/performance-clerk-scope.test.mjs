@@ -49,6 +49,7 @@ const WITHOUT_CLERK = [
   "src/app/(public)/duvidas/[slug]/page.tsx",
   "src/app/(public)/duvidas/page.tsx",
   // catálogo público de uma empresa: o cliente final pede sem conta nem login
+  "src/app/(public)/loja/[slug]/avaliar/[token]/page.tsx",
   "src/app/(public)/loja/[slug]/page.tsx",
   "src/app/(public)/page.tsx",
   "src/app/(public)/para-quem-e/page.tsx",

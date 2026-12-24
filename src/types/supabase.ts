@@ -466,6 +466,57 @@ export type Database = {
           },
         ]
       }
+      catalog_reviews: {
+        Row: {
+          id: string
+          company_id: string
+          order_id: string
+          stars: number
+          comment: string | null
+          author: string
+          status: string
+          reply: string | null
+          replied_at: string | null
+          ip_hash: string | null
+          consent_at: string
+          created_at: string
+          moderated_at: string | null
+          moderated_by: string | null
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          order_id: string
+          stars: number
+          comment?: string | null
+          author: string
+          status?: string
+          reply?: string | null
+          replied_at?: string | null
+          ip_hash?: string | null
+          consent_at: string
+          created_at?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          order_id?: string
+          stars?: number
+          comment?: string | null
+          author?: string
+          status?: string
+          reply?: string | null
+          replied_at?: string | null
+          ip_hash?: string | null
+          consent_at?: string
+          created_at?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+        }
+        Relationships: []
+      }
       catalog_settings: {
         Row: {
           background_color: string | null
@@ -589,6 +640,7 @@ export type Database = {
           seen_at: string | null
           status: string
           created_at: string
+          review_token: string
         }
         Insert: {
           id?: string
@@ -625,6 +677,7 @@ export type Database = {
           seen_at?: string | null
           status?: string
           created_at?: string
+          review_token?: string
         }
         Relationships: []
       }
@@ -5884,6 +5937,29 @@ export type Database = {
       public_catalog_info: {
         Args: { p_slug: string }
         Returns: Json
+      }
+      public_catalog_review_info: {
+        Args: { p_slug: string; p_token: string }
+        Returns: Json
+      }
+      public_catalog_review_submit: {
+        Args: {
+          p_comment: string | null
+          p_consent: boolean
+          p_ip_hash: string | null
+          p_slug: string
+          p_stars: number
+          p_token: string
+        }
+        Returns: Json
+      }
+      moderate_catalog_review: {
+        Args: { p_reply?: string | null; p_review: string; p_status?: string | null }
+        Returns: Database["public"]["Tables"]["catalog_reviews"]["Row"]
+      }
+      catalog_review_author: {
+        Args: { p_name: string }
+        Returns: string
       }
       public_catalog_order: {
         Args: {
