@@ -117,7 +117,7 @@ select pg_temp.chk('o instante em que acaba vai em milissegundos', $q$select (pg
 select pg_temp.chk('promoção só com início passado: vale, sem fim', $q$select (pg_temp.vp(6) ->> 'price') || '|' || coalesce(pg_temp.vp(6) ->> 'promo_ends_ms', '-')$q$, 'OK=25.00|-');
 select pg_temp.chk('produto inativo não aparece mesmo com promoção', $q$select (pg_temp.vp(9) is null)::text$q$, 'OK=true');
 select pg_temp.chk('adicional continua com o preço de venda', $q$select (select (a ->> 'price') from jsonb_array_elements(public.public_catalog_info('loja-pr4') -> 'addons') a where a ->> 'id' = pg_temp.pid(7)::text)$q$, 'OK=2.00');
-select pg_temp.chk('chaves de cada produto da vitrine', $q$select string_agg(k, ',' order by k) from jsonb_object_keys(pg_temp.vp(2)) k$q$, 'OK=accepts_addons,category,description,id,list_price,name,photo,price,promo_ends_ms,unit');
+select pg_temp.chk('chaves de cada produto da vitrine (best_seller veio na 4B)', $q$select string_agg(k, ',' order by k) from jsonb_object_keys(pg_temp.vp(2)) k$q$, 'OK=accepts_addons,best_seller,category,description,id,list_price,name,photo,price,promo_ends_ms,unit');
 select pg_temp.chk('a vitrine não entrega as colunas da promoção nem o custo', $q$select (public.public_catalog_info('loja-pr4')::text ~ 'promo_price|promo_starts|promo_ends_at|cost_price')::text$q$, 'OK=false');
 select pg_temp.chk('promoção da outra loja não aparece aqui', $q$select (public.public_catalog_info('loja-pr4')::text ~ 'PR Alheio')::text$q$, 'OK=false');
 select pg_temp.chk('a outra loja mostra a sua promoção', $q$select (pg_temp.vp(10, 'loja-pr4b') ->> 'price') || '|' || (pg_temp.vp(10, 'loja-pr4b') ->> 'list_price')$q$, 'OK=10.00|40.00');

@@ -22,6 +22,8 @@ export interface CatalogProduct {
   list_price: number | null;
   /** Instante em que a promoção acaba (milissegundos); null = sem promoção ou sem data de fim. */
   promo_ends_ms: number | null;
+  /** Um dos 3 mais pedidos dos últimos 30 dias (pelo menos 5 pedidos): ganha o selo "Mais pedido". Calculado pelo banco. */
+  best_seller: boolean;
   /** Versão da foto (para o cache do navegador); null = sem foto. */
   photo: number | null;
   category: string | null;
