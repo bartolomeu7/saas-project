@@ -12,7 +12,7 @@ import { cleanText } from "@/lib/validations/common";
 
 const text = (value: FormDataEntryValue | null) => (typeof value === "string" ? cleanText(value).trim() : "");
 
-/** Dono e administrador: liga o catálogo, o endereço, o WhatsApp, a entrega, a cor, o estilo e as regras do pedido (horário, mínimo, pagamentos). O banco confere o papel e cada regra. */
+/** Dono e administrador: liga o catálogo, o endereço, o WhatsApp, a entrega, a cor, o estilo, as regras do pedido (horário, mínimo, pagamentos) e o "Sobre a loja" (tempo estimado, endereço). O banco confere o papel e cada regra. */
 export async function saveCatalogSettingsAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const feeType = text(formData.get("feeType"));
   const rawFee = text(formData.get("feeValue"));
@@ -34,6 +34,15 @@ export async function saveCatalogSettingsAction(_prev: ActionResult, formData: F
   if (minOrder === null || hasFractionOfCent(rawMin) || minOrder > 10000) return { error: "Pedido mínimo: informe um valor de R$ 0,00 a R$ 10.000,00 (ex.: 25,00)." };
   const payments = formData.getAll("payment").map(text).filter(Boolean);
   if (payments.length === 0) return { error: "Marque pelo menos uma forma de pagamento." };
+  // tempo estimado: os dois campos juntos ou nenhum (o banco confere de novo)
+  const rawMinEta = text(formData.get("etaMin"));
+  const rawMaxEta = text(formData.get("etaMax"));
+  let eta: Json = null;
+  if (rawMinEta || rawMaxEta) {
+    const [min, max] = [Number(rawMinEta), Number(rawMaxEta)];
+    if (!/^\d{1,3}$/.test(rawMinEta) || !/^\d{1,3}$/.test(rawMaxEta) || min < 1 || max < min || max > 600) return { error: "Tempo estimado: informe o mínimo e o máximo em minutos (de 1 a 600), com o máximo igual ou maior que o mínimo." };
+    eta = { min, max };
+  }
   // horário: lista de 7 dias em JSON (vazio = sem horário); o banco confere cada hora
   const rawHours = text(formData.get("hours"));
   let hours: Json = null;
@@ -55,7 +64,7 @@ export async function saveCatalogSettingsAction(_prev: ActionResult, formData: F
     p_neighborhoods: neighborhoods,
     p_background: text(formData.get("background")) || null,
     p_style: text(formData.get("style")) || null,
-    p_store: { hours, accept_when_closed: text(formData.get("acceptClosed")) === "on", min_order: minOrder.toFixed(2), payment_methods: payments },
+    p_store: { hours, accept_when_closed: text(formData.get("acceptClosed")) === "on", min_order: minOrder.toFixed(2), payment_methods: payments, eta, show_address: text(formData.get("showAddress")) === "on" },
   });
   if (error) return { error: error.message || "Não foi possível salvar." };
 

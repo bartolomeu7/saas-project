@@ -5,6 +5,7 @@ import { CatalogSettingsForm } from "@/components/catalog/catalog-settings-form"
 import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { siteConfig } from "@/config/site";
 import { nicheFromBusinessType } from "@/config/niches";
+import { formatAddress } from "@/lib/catalog/hours";
 import { PAYMENT_METHODS, suggestSlug } from "@/lib/catalog/order";
 import { catalogStyle, styledLayout } from "@/lib/catalog/styles";
 import { getCatalogSettings } from "@/lib/catalog/queries";
@@ -23,6 +24,10 @@ export default async function CatalogSettingsPage() {
   const products = nouns(company.niche).products;
   const art = productGender(company.niche).art;
   const productsName = moduleName(company.niche, "/app/produtos", "Produtos").label;
+  // o banco só deixa mostrar o endereço com rua e cidade cadastradas
+  const companyAddress = company.address?.trim() && company.city?.trim()
+    ? formatAddress({ street: company.address, number: company.address_number ?? null, complement: company.complement ?? null, neighborhood: company.neighborhood ?? null, city: company.city, state: company.state ?? null })
+    : null;
 
   return (
     <SettingsPageShell
@@ -54,8 +59,12 @@ export default async function CatalogSettingsPage() {
             accept_when_closed: settings?.accept_when_closed ?? false,
             min_order: Number(settings?.min_order ?? 0),
             payment_methods: settings?.payment_methods ?? PAYMENT_METHODS.map((method) => method.id),
+            eta_min: settings?.eta_min ?? null,
+            eta_max: settings?.eta_max ?? null,
+            show_address: settings?.show_address ?? false,
           }}
           niche={niche}
+          companyAddress={companyAddress}
         />
       </div>
     </SettingsPageShell>

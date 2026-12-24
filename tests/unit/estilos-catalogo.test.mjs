@@ -77,7 +77,7 @@ describe("Estilos do catálogo: banco, tela e volta", () => {
 
   it("a tela manda o estilo, a loja usa as cores e o seletor mostra todos os estilos", () => {
     assert.match(read("src/lib/catalog/staff-actions.ts"), /p_style: text\(formData\.get\("style"\)\) \|\| null/);
-    assert.match(read("src/lib/catalog/queries.ts"), /background_color,style,hours,accept_when_closed,min_order,payment_methods,updated_at/);
+    assert.match(read("src/lib/catalog/queries.ts"), /background_color,style,hours,accept_when_closed,min_order,payment_methods,eta_min,eta_max,show_address,updated_at/);
     const page = read("src/app/(public)/loja/[slug]/page.tsx");
     assert.match(page, /catalogStyle\(info\.style, niche\)/);
     assert.match(page, /\.\.\.styleVars\(style\)/);

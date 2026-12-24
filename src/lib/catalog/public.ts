@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BusinessType } from "@/types/company";
-import type { HoursDay, HoursState } from "@/lib/catalog/hours";
+import type { HoursDay, HoursState, StoreAddress } from "@/lib/catalog/hours";
 
 /**
  * Catálogo público: o único caminho do visitante até o banco. As funções "public_catalog_*" são fechadas ao visitante
@@ -45,6 +45,12 @@ export interface CatalogInfo {
   min_order: number;
   /** Formas de pagamento que a loja aceita (ids de PAYMENT_METHODS). */
   payments: string[];
+  /** Tempo estimado em minutos; null = a loja não informou. */
+  eta: { min: number; max: number } | null;
+  /** Endereço da empresa, só se a loja mandou mostrar. */
+  address: StoreAddress | null;
+  /** Dia da semana de hoje em Brasília (domingo = 0). */
+  today: number;
   whatsapp: string | null;
   delivery: { type: "fixed" | "by_neighborhood" | "disabled"; value: number; neighborhoods: { id: string; name: string; fee: number }[] };
   products: CatalogProduct[];

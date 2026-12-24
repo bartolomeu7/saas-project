@@ -474,6 +474,9 @@ export type Database = {
           accept_when_closed: boolean
           min_order: number
           payment_methods: string[]
+          eta_min: number | null
+          eta_max: number | null
+          show_address: boolean
           company_id: string
           enabled: boolean
           slug: string
@@ -490,6 +493,9 @@ export type Database = {
           accept_when_closed?: boolean
           min_order?: number
           payment_methods?: string[]
+          eta_min?: number | null
+          eta_max?: number | null
+          show_address?: boolean
           company_id: string
           enabled?: boolean
           slug: string
@@ -506,6 +512,9 @@ export type Database = {
           accept_when_closed?: boolean
           min_order?: number
           payment_methods?: string[]
+          eta_min?: number | null
+          eta_max?: number | null
+          show_address?: boolean
           company_id?: string
           enabled?: boolean
           slug?: string
