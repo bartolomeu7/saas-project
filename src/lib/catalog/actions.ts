@@ -3,11 +3,14 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { connectionHash } from "@/lib/booking/public";
 import { cleanBookingName, isUuid, MAX_FILL_MS, MIN_FILL_MS, normalizeBookingPhone } from "@/lib/booking/validate";
+import { priceChangedMessage } from "@/lib/catalog/promo";
 import { catalogError, isCatalogSlug, money, orderMessage, parseCart, whatsappLink, type OrderSummary } from "@/lib/catalog/order";
 
 export interface CatalogOrderState {
   error?: string;
   order?: { number: number; total: number; whatsappUrl: string | null };
+  /** O preço mudou depois que o cliente viu: a página deve se atualizar (os preços novos já vêm do servidor). */
+  refresh?: boolean;
 }
 
 const text = (value: FormDataEntryValue | null) => (typeof value === "string" ? value.trim() : "");
@@ -51,11 +54,12 @@ export async function submitCatalogOrderAction(_prev: CatalogOrderState, formDat
     p_consent: true,
     p_ip_hash: await connectionHash(),
   });
-  const result = data as unknown as ({ ok?: boolean; code?: string; min?: string | number; whatsapp?: string | null } & OrderSummary) | null;
+  const result = data as unknown as ({ ok?: boolean; code?: string; min?: string | number; whatsapp?: string | null; promo_ended?: string[]; changed?: string[] } & OrderSummary) | null;
   if (error || !result) {
     console.error("[catalogo] falha ao gravar o pedido:", error?.message ?? "sem resposta");
     return { error: catalogError("error") };
   }
+  if (!result.ok && result.code === "price_changed") return { error: priceChangedMessage(result.promo_ended ?? [], result.changed ?? []), refresh: true };
   if (!result.ok) return { error: result.code === "min_order" ? `O pedido mínimo da loja é ${money(Number(result.min))} (sem a entrega).` : catalogError(result.code) };
 
   return {

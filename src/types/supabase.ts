@@ -2572,6 +2572,9 @@ export type Database = {
           id: string
           minimum_stock: number
           name: string
+          promo_price: number | null
+          promo_starts_at: string | null
+          promo_ends_at: string | null
           sale_price: number
           show_in_catalog: boolean
           tracks_stock: boolean
@@ -2593,6 +2596,9 @@ export type Database = {
           id?: string
           minimum_stock?: number
           name: string
+          promo_price?: number | null
+          promo_starts_at?: string | null
+          promo_ends_at?: string | null
           sale_price?: number
           show_in_catalog?: boolean
           tracks_stock?: boolean
@@ -2614,6 +2620,9 @@ export type Database = {
           id?: string
           minimum_stock?: number
           name?: string
+          promo_price?: number | null
+          promo_starts_at?: string | null
+          promo_ends_at?: string | null
           sale_price?: number
           show_in_catalog?: boolean
           tracks_stock?: boolean

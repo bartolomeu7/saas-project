@@ -55,6 +55,10 @@ export interface Product {
   is_addon: boolean;
   /** Oferece os adicionais da empresa ao ser vendido. Nunca vale junto com is_addon. */
   accepts_addons: boolean;
+  /** Promoção no catálogo online: preço menor que o de venda e a janela (início/fim) em que vale; sem datas, vale até tirar. Só o banco decide o preço de agora. */
+  promo_price: number | null;
+  promo_starts_at: string | null;
+  promo_ends_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -93,6 +97,9 @@ export type ProductFormFields = Pick<
   | "show_in_catalog"
   | "is_addon"
   | "accepts_addons"
+  | "promo_price"
+  | "promo_starts_at"
+  | "promo_ends_at"
   | "cost_price"
   | "sale_price"
   | "stock_quantity"

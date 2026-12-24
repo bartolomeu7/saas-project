@@ -180,6 +180,8 @@ export type CartItem = {
   quantity: number;
   note?: string;
   addons?: string[];
+  /** Preço de uma unidade que o cliente viu (com os adicionais); o banco recusa o pedido se o de agora for maior. */
+  price?: number;
 };
 
 export function parseCart(raw: string): CartItem[] | null {
@@ -192,7 +194,7 @@ export function parseCart(raw: string): CartItem[] | null {
   if (!Array.isArray(list) || list.length > 50) return null;
   const items: CartItem[] = [];
   for (const entry of list) {
-    const { product_id, quantity, note, addons } = (entry ?? {}) as Record<string, unknown>;
+    const { product_id, quantity, note, addons, price } = (entry ?? {}) as Record<string, unknown>;
     if (typeof product_id !== "string" || !Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 99) return null;
     // a observação é opcional; o banco limpa e confere de novo
     const cleanNote = typeof note === "string" ? note.trim() : "";
@@ -200,7 +202,9 @@ export function parseCart(raw: string): CartItem[] | null {
     // adicionais: só os códigos (opcional); preço e validade o banco confere
     if (addons !== undefined && (!Array.isArray(addons) || addons.length > MAX_ADDONS || addons.some((id) => typeof id !== "string"))) return null;
     const addonIds = (addons as string[] | undefined) ?? [];
-    items.push({ product_id, quantity: quantity as number, ...(cleanNote && { note: cleanNote }), ...(addonIds.length > 0 && { addons: addonIds }) });
+    // preço visto: opcional (a página antiga não manda), em reais com até 2 casas; o banco compara com o de agora
+    if (price !== undefined && (typeof price !== "number" || !Number.isFinite(price) || price < 0 || price > 9_999_999)) return null;
+    items.push({ product_id, quantity: quantity as number, ...(cleanNote && { note: cleanNote }), ...(addonIds.length > 0 && { addons: addonIds }), ...(price !== undefined && { price: Math.round(price * 100) / 100 }) });
   }
   return items;
 }

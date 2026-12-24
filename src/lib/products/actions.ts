@@ -11,6 +11,7 @@ import { productSchema, stockAdjustmentSchema } from "@/lib/validations/product"
 import { unitFractionError } from "@/lib/validations/common";
 import { writeAuditLog } from "@/lib/audit/log";
 import { adjustProductStock } from "@/lib/products/stock";
+import { NO_PROMO, parsePromo, type PromoFields } from "@/lib/catalog/promo";
 import { AUDIT_ACTIONS } from "@/types/audit";
 import type { ActionResult } from "@/lib/auth/actions";
 
@@ -181,6 +182,22 @@ export async function updateProductAction(
     ? (await supabase.from("products").select("tracks_stock").eq("id", id).eq("company_id", current.company.id).maybeSingle()).data?.tracks_stock
     : undefined;
 
+  // Promoção no catálogo online: só owner/admin (o banco também recusa) e só quando o bloco veio no formulário (quem não o vê não apaga a promoção).
+  // Adicional não tem promoção. O fim já gravado entra na conferência para uma promoção encerrada não travar outras edições.
+  let promo: PromoFields | null = null;
+  if (can(current.role, "pricing.edit") && formData.has("promoPrice")) {
+    const { data: stored } = await supabase.from("products").select("promo_ends_at").eq("id", id).eq("company_id", current.company.id).maybeSingle();
+    const result = parsePromo(
+      { price: String(formData.get("promoPrice") ?? ""), from: String(formData.get("promoFrom") ?? ""), until: String(formData.get("promoUntil") ?? "") },
+      parsed.data.salePrice,
+      Date.now(),
+      stored?.promo_ends_at ?? null
+    );
+    if ("error" in result) return { error: result.error };
+    promo = result.value;
+  }
+  if (addon?.is_addon && can(current.role, "pricing.edit")) promo = NO_PROMO;
+
   const { data: updatedRows, error } = await supabase
     .from("products")
     .update({
@@ -207,6 +224,7 @@ export async function updateProductAction(
       status: parsed.data.status,
       show_in_catalog: formData.get("showInCatalog") === "on",
       ...addon,
+      ...promo,
     })
     // Redundante com a RLS de propósito (defesa em profundidade).
     .eq("id", id)
@@ -216,6 +234,10 @@ export async function updateProductAction(
   if (error) {
     if (error.code === "23505") {
       return { error: "Já existe um produto com esse SKU ou código de barras." };
+    }
+    // baixar o preço de venda para menos que a promoção que já existe (o banco recusa)
+    if (error.code === "23514" && error.message.includes("products_promo")) {
+      return { error: "O preço promocional precisa ser menor que o preço de venda. Ajuste ou apague a promoção." };
     }
     return { error: "Não foi possível salvar as alterações. Tente novamente." };
   }

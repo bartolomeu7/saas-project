@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useFormState } from "react-dom";
 import { Minus, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { SubmitButton } from "@/components/shared/auth/submit-button";
 import { useKeepInputOnError } from "@/hooks/use-keep-input-on-error";
 import { submitCatalogOrderAction, type CatalogOrderState } from "@/lib/catalog/actions";
 import { acceptedPayments, cartKey, ITEM_NOTE_MAX, MAX_ADDONS, money, sectionOf } from "@/lib/catalog/order";
+import { discountPercent, livePrice, promoEndsLabel, promoOn } from "@/lib/catalog/promo";
 import { nouns, productGender } from "@/config/niche-labels";
 import type { storeStatus } from "@/lib/catalog/hours";
 import type { CatalogAddon, CatalogInfo } from "@/lib/catalog/public";
@@ -20,6 +22,8 @@ import { swatchBackground, type CatalogStyle, type styledLayout } from "@/lib/ca
 const initialState: CatalogOrderState = {};
 const field = "h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base sm:text-sm";
 const label = "grid gap-1 text-sm";
+// aba virtual: todos os produtos em promoção, de qualquer seção
+const PROMO_SECTION = "Promoções";
 // "açaí" acha "Acai": sem acento nem maiúscula
 const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -37,18 +41,38 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
   const words = layout.service ? "serviços" : nn.products;
   const um = !layout.service && productGender(info.company.niche).f ? "uma" : "um";
   const { sections } = layout;
-  const hasItems = (name: string) => info.products.some((product) => sectionOf(product.category, sections) === name);
+  // "agora" da loja: a hora do servidor quando a página abriu + o tempo que ela ficou aberta. Com promoção que tem fim, confere a cada 5 s e,
+  // quando ela acaba, o preço volta ao normal sozinho (o banco decide de novo ao finalizar o pedido).
+  const router = useRouter();
+  const [clock, setClock] = useState(openedAt);
+  const hasEnding = info.products.some((product) => product.promo_ends_ms !== null);
+  useEffect(() => {
+    if (!hasEnding) return;
+    const loadedAt = Date.now();
+    const id = setInterval(() => setClock(openedAt + (Date.now() - loadedAt)), 5000);
+    return () => clearInterval(id);
+  }, [hasEnding, openedAt]);
+  const promos = info.products.filter((product) => promoOn(product, clock));
+  const navSections = sections.length && promos.length ? [PROMO_SECTION, ...sections] : sections;
+  const hasItems = (name: string) => (name === PROMO_SECTION ? promos.length > 0 : info.products.some((product) => sectionOf(product.category, sections) === name));
   const [section, setSection] = useState(() => sections.find(hasItems) ?? sections[0]);
+  // a última promoção acabou com a aba aberta: volta para a primeira seção
+  const current = section === PROMO_SECTION && promos.length === 0 ? (sections.find(hasItems) ?? sections[0]) : section;
   const [query, setQuery] = useState("");
   // a busca olha o catálogo todo; sem busca, só a seção escolhida
   const term = fold(query.trim());
   const shown = term
     ? info.products.filter((product) => fold(`${product.name} ${product.description ?? ""}`).includes(term))
-    : sections.length ? info.products.filter((product) => sectionOf(product.category, sections) === section) : info.products;
+    : current === PROMO_SECTION ? promos
+    : sections.length ? info.products.filter((product) => sectionOf(product.category, sections) === current) : info.products;
   // a gaveta do produto abre dentro da loja (e não no <body>) para herdar as cores do estilo
   const [wrap, setWrap] = useState<HTMLElement | null>(null);
   const [state, formAction] = useFormState(submitCatalogOrderAction, initialState);
   const keepInput = useKeepInputOnError(state);
+  // o banco recusou porque o preço subiu depois que o cliente viu a página: busca os preços de agora (o carrinho e o aviso ficam)
+  useEffect(() => {
+    if (state.refresh) router.refresh();
+  }, [state, router]);
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [neighborhoodId, setNeighborhoodId] = useState("");
   // produto que está com a lista de adicionais aberta e o que o cliente já marcou nela
@@ -62,9 +86,11 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
     const product = productById.get(line.productId);
     if (!product) return [];
     const chosen = line.addonIds.map((id) => addonById.get(id)).filter((addon): addon is CatalogAddon => Boolean(addon)).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-    const unit = (Math.round(product.price * 100) + chosen.reduce((sum, addon) => sum + Math.round(addon.price * 100), 0)) / 100;
+    const unit = (Math.round(livePrice(product, clock) * 100) + chosen.reduce((sum, addon) => sum + Math.round(addon.price * 100), 0)) / 100;
     return [{ ...line, key, name: [product.name, ...chosen.map((addon) => addon.name)].join(" + "), unit }];
   });
+  // produtos do carrinho cuja promoção acabou com a página aberta
+  const endedInCart = [...new Set(lines.flatMap((line) => { const product = productById.get(line.productId); return product && product.list_price !== null && !promoOn(product, clock) ? [product.name] : []; }))];
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = lines.reduce((sum, line) => sum + Math.round(line.unit * 100) * line.quantity, 0) / 100;
   // o banco confere de novo o horário, o mínimo e a forma de pagamento; aqui só se avisa antes
@@ -155,8 +181,8 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
         {sections.length ? (
           // só as seções ficam presas no topo: com a busca junto, sobra pouca tela no celular
           <nav aria-label="Seções do catálogo" className="sticky top-14 z-20 -mx-4 flex gap-2 overflow-x-auto bg-background/90 px-4 py-2 backdrop-blur sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-            {sections.map((name) => (
-              <Button key={name} type="button" size="sm" className="shrink-0" variant={name === section && !term ? "default" : "outline"} aria-pressed={name === section && !term} disabled={!hasItems(name)} onClick={() => { setSection(name); setQuery(""); }}>
+            {navSections.map((name) => (
+              <Button key={name} type="button" size="sm" className="shrink-0" variant={name === current && !term ? "default" : "outline"} aria-pressed={name === current && !term} disabled={!hasItems(name)} onClick={() => { setSection(name); setQuery(""); }}>
                 {name}
               </Button>
             ))}
@@ -173,9 +199,12 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
           const withAddons = product.accepts_addons && info.addons.length > 0;
           const plain = cart[cartKey(product.id, [])];
           const total = inCart(product.id);
+          const price = livePrice(product, clock);
+          const onPromo = promoOn(product, clock) && product.list_price !== null;
           return (
           <li key={product.id} className={`flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 ${total ? "border-primary ring-1 ring-primary" : ""}`}>
-            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg text-4xl" style={product.photo ? undefined : { background: swatchBackground(style, 0.25) }}>
+            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg text-4xl" style={product.photo ? undefined : { background: swatchBackground(style, 0.25) }}>
+              {onPromo && product.list_price !== null ? <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">−{discountPercent(product.list_price, price)}%</span> : null}
               {product.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/loja/${slug}/foto/${product.id}?v=${product.photo}`} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -186,9 +215,12 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
             <h2 className="text-sm font-medium [overflow-wrap:anywhere]">{product.name}</h2>
             {product.description ? <p className="line-clamp-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">{product.description}</p> : null}
             <p className="mt-auto text-base font-bold">
-              {money(product.price)}
+              {onPromo && product.list_price !== null ? <span className="sr-only">De {money(product.list_price)} por </span> : null}
+              {money(price)}
+              {onPromo && product.list_price !== null ? <s aria-hidden="true" className="ml-1.5 text-xs font-normal text-muted-foreground">{money(product.list_price)}</s> : null}
               {product.unit !== "un" ? <span className="font-normal text-muted-foreground"> / {product.unit}</span> : null}
             </p>
+            {onPromo && product.promo_ends_ms !== null ? <p className="-mt-1 text-xs font-medium text-destructive">Promoção até {promoEndsLabel(product.promo_ends_ms)}</p> : null}
             {withAddons ? (
               <>
                 {total ? <p className="text-xs text-muted-foreground">{total} no carrinho</p> : null}
@@ -212,6 +244,11 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
       <div className="grid gap-6 rounded-2xl border bg-card p-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
         <section id="carrinho" aria-label="Carrinho" className="grid scroll-mt-20 gap-3">
           <h2 className="text-lg font-semibold">Seu carrinho</h2>
+          {endedInCart.length ? (
+            <p role="status" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
+              {endedInCart.length > 1 ? "As promoções" : "A promoção"} de {endedInCart.join(", ")} {endedInCart.length > 1 ? "acabaram" : "acabou"}. O preço já voltou ao normal no carrinho.
+            </p>
+          ) : null}
           {lines.length === 0 ? (
             <p className="text-sm text-muted-foreground">Seu carrinho está vazio. Adicione {um} {word} para fazer o pedido.</p>
           ) : (
@@ -257,7 +294,7 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
           <h2 className="text-lg font-semibold">Finalizar pedido</h2>
           <input type="hidden" name="slug" value={slug} />
           <input type="hidden" name="openedAt" value={openedAt} />
-          <input type="hidden" name="items" value={JSON.stringify(lines.map((line) => ({ product_id: line.productId, quantity: line.quantity, note: line.note, addons: line.addonIds })))} />
+          <input type="hidden" name="items" value={JSON.stringify(lines.map((line) => ({ product_id: line.productId, quantity: line.quantity, note: line.note, addons: line.addonIds, price: line.unit })))} />
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0" />
 
           <label className={label}>
@@ -362,7 +399,7 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
           {pickingProduct ? (
             <>
               <DialogTitle className="pr-6 leading-snug [overflow-wrap:anywhere]">{pickingProduct.name}</DialogTitle>
-              <DialogDescription className="[overflow-wrap:anywhere]">{pickingProduct.description ?? money(pickingProduct.price)}</DialogDescription>
+              <DialogDescription className="[overflow-wrap:anywhere]">{pickingProduct.description ?? money(livePrice(pickingProduct, clock))}</DialogDescription>
               {pickingProduct.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/loja/${slug}/foto/${pickingProduct.id}?v=${pickingProduct.photo}`} alt="" className="h-40 w-full rounded-lg object-cover" />
@@ -379,7 +416,7 @@ export function CatalogStore({ slug, info, layout, style, status, openedAt }: { 
               </fieldset>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => confirmPicker(pickingProduct.id)} aria-label={`Adicionar ${pickingProduct.name} ao carrinho`}>
-                  Adicionar ({money((Math.round(pickingProduct.price * 100) + picked.reduce((sum, id) => sum + Math.round((addonById.get(id)?.price ?? 0) * 100), 0)) / 100)})
+                  Adicionar ({money((Math.round(livePrice(pickingProduct, clock) * 100) + picked.reduce((sum, id) => sum + Math.round((addonById.get(id)?.price ?? 0) * 100), 0)) / 100)})
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setPicking(null)}>
                   Cancelar
