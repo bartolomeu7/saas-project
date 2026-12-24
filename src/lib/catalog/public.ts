@@ -4,6 +4,7 @@ import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BusinessType } from "@/types/company";
 import type { HoursDay, HoursState, StoreAddress } from "@/lib/catalog/hours";
+import type { ShopReviews } from "@/lib/catalog/reviews";
 
 /**
  * Catálogo público: o único caminho do visitante até o banco. As funções "public_catalog_*" são fechadas ao visitante
@@ -55,6 +56,8 @@ export interface CatalogInfo {
   delivery: { type: "fixed" | "by_neighborhood" | "disabled"; value: number; neighborhoods: { id: string; name: string; fee: number }[] };
   products: CatalogProduct[];
   addons: CatalogAddon[];
+  /** Só avaliações aprovadas; null = a loja ainda não tem nenhuma. */
+  reviews: ShopReviews | null;
 }
 
 /** null = endereço inexistente, catálogo desligado ou empresa sem assinatura (todos iguais para o visitante). */

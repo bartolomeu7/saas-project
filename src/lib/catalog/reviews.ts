@@ -29,3 +29,34 @@ export const reviewError = (code: unknown) => REVIEW_ERRORS[String(code)] ?? "N�
 export const reviewUrl = (origin: string, slug: string, token: string) => `${origin}/loja/${slug}/avaliar/${token}`;
 
 export const starsText = (stars: number) => `${stars} ${stars === 1 ? "estrela" : "estrelas"}`;
+
+/** Uma avaliação aprovada como a vitrine devolve: só nome curto, nota, comentário, resposta e dia (AAAA-MM-DD, Brasília). */
+export interface ShopReview {
+  name: string;
+  stars: number;
+  comment: string | null;
+  reply: string | null;
+  date: string;
+}
+
+/** Resumo das avaliações aprovadas da loja; a vitrine devolve null quando não há nenhuma. */
+export interface ShopReviews {
+  avg: number;
+  count: number;
+  /** Quantas avaliações tem cada nota: posição 0 = 1 estrela ... posição 4 = 5 estrelas. */
+  distribution: [number, number, number, number, number];
+  /** As 20 mais recentes (count pode ser maior). */
+  list: ShopReview[];
+}
+
+/** 4.8 -> "4,8" */
+export const formatAverage = (avg: number) => avg.toFixed(1).replace(".", ",");
+
+export const reviewsCount = (count: number) => `${count} ${count === 1 ? "avaliação" : "avaliações"}`;
+
+/** "2026-12-24" -> "24/12/2026" */
+export const reviewDay = (day: string) => day.split("-").reverse().join("/");
+
+/** Largura da barra de uma nota, em % do total (0 quando não há avaliações). */
+export const barPercent = (count: number, total: number) => (total > 0 ? Math.round((count / total) * 100) : 0);
+
