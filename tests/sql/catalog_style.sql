@@ -88,8 +88,8 @@ select pg_temp.chk('visitante nao salva', $q$select pg_temp.salvar('acai')$q$, '
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select pg_temp.chk('coluna rejeita valor fora da lista mesmo por fora da funcao', $q$update public.catalog_settings set style = 'xyz' where company_id = 'cacacaca-1000-0000-0000-00000000000a'$q$, 'ERR=catalog_settings_style_check');
-select pg_temp.chk('anon nao executa salvar', $q$select has_function_privilege('anon', 'public.save_catalog_settings(boolean,text,text,text,numeric,jsonb,text,text)', 'execute')::text$q$, 'OK=false');
-select pg_temp.chk('logado executa salvar', $q$select has_function_privilege('authenticated', 'public.save_catalog_settings(boolean,text,text,text,numeric,jsonb,text,text)', 'execute')::text$q$, 'OK=true');
+select pg_temp.chk('anon nao executa salvar', $q$select has_function_privilege('anon', 'public.save_catalog_settings(boolean,text,text,text,numeric,jsonb,text,text,jsonb)', 'execute')::text$q$, 'OK=false');
+select pg_temp.chk('logado executa salvar', $q$select has_function_privilege('authenticated', 'public.save_catalog_settings(boolean,text,text,text,numeric,jsonb,text,text,jsonb)', 'execute')::text$q$, 'OK=true');
 select pg_temp.chk('so existe uma versao de salvar', $q$select count(*)::text from pg_proc where proname = 'save_catalog_settings'$q$, 'OK=1');
 
 do $$

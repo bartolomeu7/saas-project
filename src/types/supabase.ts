@@ -470,6 +470,10 @@ export type Database = {
         Row: {
           background_color: string | null
           style: string | null
+          hours: Json | null
+          accept_when_closed: boolean
+          min_order: number
+          payment_methods: string[]
           company_id: string
           enabled: boolean
           slug: string
@@ -482,6 +486,10 @@ export type Database = {
         Insert: {
           background_color?: string | null
           style?: string | null
+          hours?: Json | null
+          accept_when_closed?: boolean
+          min_order?: number
+          payment_methods?: string[]
           company_id: string
           enabled?: boolean
           slug: string
@@ -494,6 +502,10 @@ export type Database = {
         Update: {
           background_color?: string | null
           style?: string | null
+          hours?: Json | null
+          accept_when_closed?: boolean
+          min_order?: number
+          payment_methods?: string[]
           company_id?: string
           enabled?: boolean
           slug?: string
@@ -5894,6 +5906,7 @@ export type Database = {
           p_enabled: boolean
           p_neighborhoods: Json
           p_slug: string
+          p_store?: Json | null
           p_style?: string | null
           p_whatsapp: string
         }

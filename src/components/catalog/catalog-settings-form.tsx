@@ -6,7 +6,8 @@ import { Trash2 } from "lucide-react";
 import type { ActionResult } from "@/lib/auth/actions";
 import { saveCatalogSettingsAction } from "@/lib/catalog/staff-actions";
 import type { CatalogSettings } from "@/lib/catalog/queries";
-import { catalogBackground, CATALOG_BACKGROUNDS } from "@/lib/catalog/order";
+import { EMPTY_WEEK, WEEK_ORDER, WEEKDAYS, type HoursDay } from "@/lib/catalog/hours";
+import { catalogBackground, CATALOG_BACKGROUNDS, PAYMENT_METHODS } from "@/lib/catalog/order";
 import { catalogStyle, CATALOG_STYLES, swatchBackground } from "@/lib/catalog/styles";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,10 @@ import { toastOnSuccess } from "@/lib/toast-on-success";
 const initialState: ActionResult = {};
 const save = toastOnSuccess(saveCatalogSettingsAction);
 const field = "h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm";
+const timeField = "h-10 w-28 rounded-md border bg-background px-3 text-sm";
 const label = "grid gap-1 text-xs text-muted-foreground";
 const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+const DEFAULT_DAY = { open: "08:00", close: "18:00" };
 
 export type CatalogSettingsValues = Omit<CatalogSettings, "updated_at">;
 
@@ -30,6 +33,19 @@ export function CatalogSettingsForm({ values, niche }: { values: CatalogSettings
   const [feeType, setFeeType] = useState(values.delivery_fee_type);
   const nextKey = useRef(values.neighborhoods.length);
   const [rows, setRows] = useState(() => values.neighborhoods.map((row, key) => ({ key, name: row.name, fee: decimal(row.fee) })));
+  // horário: 7 dias (domingo = 0); vai para o servidor num campo só, vazio = sem horário
+  const [hoursOn, setHoursOn] = useState(Boolean(values.hours));
+  const [week, setWeek] = useState<HoursDay[]>(values.hours ?? EMPTY_WEEK);
+  const setDay = (day: number, next: HoursDay) => setWeek((current) => current.map((entry, index) => (index === day ? next : entry)));
+  // ligar o horário sem nenhum dia marcado não serviria: já vem segunda a sábado, para a loja só ajustar
+  const toggleHours = (on: boolean) => {
+    setHoursOn(on);
+    if (on && !week.some(Boolean)) setWeek((current) => current.map((_, day) => (day === 0 ? null : { ...DEFAULT_DAY })));
+  };
+  const repeatFirstDay = () => setWeek((current) => {
+    const base = current[1] ?? current.find(Boolean) ?? DEFAULT_DAY;
+    return current.map(() => ({ ...base }));
+  });
 
   return (
     <form action={formAction} onReset={keepInput} className="grid max-w-xl gap-5 [overflow-wrap:anywhere]">
@@ -84,6 +100,66 @@ export function CatalogSettingsForm({ values, niche }: { values: CatalogSettings
             Adicionar bairro
           </Button>
         </div>
+      </fieldset>
+
+      <fieldset className="grid gap-3">
+        <legend className="mb-1 text-sm font-medium">Horário de funcionamento</legend>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={hoursOn} onChange={(event) => toggleHours(event.target.checked)} className="h-4 w-4" />
+          Mostrar se a loja está aberta e só receber pedidos no horário
+        </label>
+        <input type="hidden" name="hours" value={hoursOn ? JSON.stringify(week) : ""} />
+        <div className={hoursOn ? "grid gap-2" : "hidden"}>
+          {WEEK_ORDER.map((day) => {
+            const entry = week[day];
+            const name = WEEKDAYS[day];
+            return (
+              <div key={day} className="flex flex-wrap items-center gap-2">
+                <label className="flex w-28 items-center gap-2 text-sm capitalize">
+                  <input type="checkbox" checked={Boolean(entry)} onChange={(event) => setDay(day, event.target.checked ? { ...DEFAULT_DAY } : null)} className="h-4 w-4" />
+                  {name}
+                </label>
+                {entry ? (
+                  <>
+                    <input type="time" required={hoursOn} aria-label={`Abertura de ${name}`} value={entry.open} onChange={(event) => setDay(day, { ...entry, open: event.target.value })} className={timeField} />
+                    <span className="text-xs text-muted-foreground">às</span>
+                    <input type="time" required={hoursOn} aria-label={`Fechamento de ${name}`} value={entry.close} onChange={(event) => setDay(day, { ...entry, close: event.target.value })} className={timeField} />
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Fechado</span>
+                )}
+              </div>
+            );
+          })}
+          <Button type="button" variant="outline" size="sm" className="w-fit" onClick={repeatFirstDay}>
+            Repetir o horário de segunda em todos os dias
+          </Button>
+          <p className="text-xs text-muted-foreground">Abre às 18:00 e fecha às 02:00? Vale até a madrugada do dia seguinte. O horário é o de Brasília.</p>
+        </div>
+        <label className={`items-start gap-2 text-sm ${hoursOn ? "flex" : "hidden"}`}>
+          <input type="checkbox" name="acceptClosed" defaultChecked={values.accept_when_closed} className="mt-1 h-4 w-4" />
+          <span>
+            Receber pedidos mesmo fechada
+            <span className="block text-xs text-muted-foreground">O cliente vê que a loja está fechada, mas pode enviar o pedido para você atender quando abrir.</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <label className={label}>
+        Pedido mínimo (R$): 0 = sem mínimo
+        <input name="minOrder" inputMode="decimal" defaultValue={decimal(values.min_order)} maxLength={10} className={field} />
+        <span>Conta só os itens, sem a taxa de entrega.</span>
+      </label>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Formas de pagamento aceitas</legend>
+        {PAYMENT_METHODS.map((method) => (
+          <label key={method.id} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="payment" value={method.id} defaultChecked={values.payment_methods.includes(method.id)} className="h-4 w-4" />
+            {method.label}
+          </label>
+        ))}
+        <p className="text-xs text-muted-foreground">O pagamento é feito direto à empresa; o site não cobra nada.</p>
       </fieldset>
 
       <fieldset className="grid gap-2">

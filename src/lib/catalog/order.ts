@@ -9,6 +9,9 @@ export const PAYMENT_METHODS = [
   { id: "cartao_entrega", label: "Cartão na entrega" },
 ] as const;
 
+/** As formas que a loja aceita, na ordem de sempre. */
+export const acceptedPayments = (ids: readonly string[]) => PAYMENT_METHODS.filter((method) => ids.includes(method.id));
+
 export const paymentLabel = (id: string) => PAYMENT_METHODS.find((method) => method.id === id)?.label ?? id;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -150,6 +153,9 @@ export const whatsappLink = (digits: string, text: string) => `https://wa.me/${d
 
 export const CATALOG_ERRORS: Record<string, string> = {
   closed: "Este catálogo não está recebendo pedidos agora.",
+  outside_hours: "A loja está fechada agora e não recebe pedidos fora do horário de funcionamento.",
+  payment: "A loja não aceita essa forma de pagamento. Escolha outra.",
+  min_order: "O pedido não chegou ao valor mínimo da loja.",
   invalid: "Confira o nome, o telefone (com DDD) e o endereço.",
   consent: "Marque o aceite para enviar o pedido.",
   empty: "Adicione pelo menos um item ao carrinho.",

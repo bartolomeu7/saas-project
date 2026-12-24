@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { CatalogStore } from "@/components/catalog/catalog-store";
 import { serverNowMs } from "@/lib/booking/public";
 import { nicheFromBusinessType } from "@/config/niches";
-import { catalogBackground, isCatalogSlug, money, PAYMENT_METHODS } from "@/lib/catalog/order";
+import { acceptedPayments, catalogBackground, isCatalogSlug, money } from "@/lib/catalog/order";
+import { storeStatus } from "@/lib/catalog/hours";
 import { getCatalogInfo, type CatalogInfo } from "@/lib/catalog/public";
 import { catalogStyle, coverBackground, styledLayout, styleVars, swatchBackground } from "@/lib/catalog/styles";
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: info ? `Pedidos — ${info.company.name}` : "Catálogo indisponível", robots: { index: false, follow: false } };
 }
 
-/** Só o que o cadastro já diz: taxa de entrega e formas de pagamento. Sem taxa de entrega, sem bloco de entrega. */
+/** Só o que o cadastro já diz: entrega, pedido mínimo e formas de pagamento. Sem taxa de entrega, sem bloco de entrega. */
 function facts(info: CatalogInfo) {
   const { delivery } = info;
   const fees = delivery.neighborhoods.map((row) => Number(row.fee));
@@ -30,7 +31,8 @@ function facts(info: CatalogInfo) {
     const [low, high] = [Math.min(...fees), Math.max(...fees)];
     rows.push(["Entrega", low === high ? money(low) : `${money(low)} – ${money(high)}`]);
   }
-  rows.push(["Pagamento", PAYMENT_METHODS.map((method) => method.label).join(" · ")]);
+  if (Number(info.min_order) > 0) rows.push(["Pedido mínimo", money(Number(info.min_order))]);
+  rows.push(["Pagamento", acceptedPayments(info.payments).map((method) => method.label).join(" · ")]);
   return rows;
 }
 
@@ -44,6 +46,7 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
   const style = catalogStyle(info.style, niche);
   const layout = styledLayout(niche, style);
   const background = catalogBackground(info.background);
+  const status = storeStatus(info.hours_state, info.accept_when_closed);
   const logo = (size: string) =>
     info.company.logo ? (
       // eslint-disable-next-line @next/next/no-img-element
@@ -77,6 +80,12 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
             </div>
           </div>
           <p className="text-sm">{layout.service ? "Escolha os serviços e envie o pedido." : "Monte o seu pedido e envie."} A empresa confirma com você.</p>
+          {status ? (
+            <p className="flex w-fit items-center gap-2 rounded-full border bg-background/40 px-3 py-1 text-sm font-medium">
+              <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${status.open ? "bg-emerald-500" : "bg-red-500"}`} />
+              {status.label}
+            </p>
+          ) : null}
           <dl className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
             {facts(info).map(([name, value]) => (
               <div key={name} className="rounded-xl border bg-background/40 px-3 py-2">
@@ -86,7 +95,7 @@ export default async function PublicCatalogPage({ params }: { params: Params }) 
             ))}
           </dl>
         </section>
-        <CatalogStore slug={slug} info={info} layout={layout} style={style} openedAt={serverNowMs()} />
+        <CatalogStore slug={slug} info={info} layout={layout} style={style} status={status} openedAt={serverNowMs()} />
         <footer className="border-t pt-4 text-xs text-muted-foreground">
           <p>Pedido feito pelo Prime Ges. Seus dados vão só para {info.company.name}.</p>
         </footer>

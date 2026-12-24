@@ -6,12 +6,13 @@ import { getCurrentCompany } from "@/lib/companies/queries";
 import type { ActionResult } from "@/lib/auth/actions";
 import { isUuid } from "@/lib/booking/validate";
 import { isOrderStatus, ORDER_STATUS } from "@/lib/catalog/order";
-import { parseMoneyInput } from "@/lib/parse-money";
+import { hasFractionOfCent, parseMoneyInput } from "@/lib/parse-money";
+import type { Json } from "@/types/supabase";
 import { cleanText } from "@/lib/validations/common";
 
 const text = (value: FormDataEntryValue | null) => (typeof value === "string" ? cleanText(value).trim() : "");
 
-/** Dono e administrador: liga o catálogo, o endereço, o WhatsApp, a taxa de entrega, a cor e o estilo. O banco confere o papel. */
+/** Dono e administrador: liga o catálogo, o endereço, o WhatsApp, a entrega, a cor, o estilo e as regras do pedido (horário, mínimo, pagamentos). O banco confere o papel e cada regra. */
 export async function saveCatalogSettingsAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const feeType = text(formData.get("feeType"));
   const rawFee = text(formData.get("feeValue"));
@@ -28,6 +29,22 @@ export async function saveCatalogSettingsAction(_prev: ActionResult, formData: F
     neighborhoods.push({ name, fee: value.toFixed(2) });
   }
 
+  const rawMin = text(formData.get("minOrder"));
+  const minOrder = rawMin ? parseMoneyInput(rawMin) : 0;
+  if (minOrder === null || hasFractionOfCent(rawMin) || minOrder > 10000) return { error: "Pedido mínimo: informe um valor de R$ 0,00 a R$ 10.000,00 (ex.: 25,00)." };
+  const payments = formData.getAll("payment").map(text).filter(Boolean);
+  if (payments.length === 0) return { error: "Marque pelo menos uma forma de pagamento." };
+  // horário: lista de 7 dias em JSON (vazio = sem horário); o banco confere cada hora
+  const rawHours = text(formData.get("hours"));
+  let hours: Json = null;
+  if (rawHours) {
+    try {
+      hours = JSON.parse(rawHours) as Json;
+    } catch {
+      return { error: "Horário inválido. Confira os dias e as horas." };
+    }
+  }
+
   const supabase = await createSessionClient();
   const { error } = await supabase.rpc("save_catalog_settings", {
     p_enabled: text(formData.get("enabled")) === "on",
@@ -38,6 +55,7 @@ export async function saveCatalogSettingsAction(_prev: ActionResult, formData: F
     p_neighborhoods: neighborhoods,
     p_background: text(formData.get("background")) || null,
     p_style: text(formData.get("style")) || null,
+    p_store: { hours, accept_when_closed: text(formData.get("acceptClosed")) === "on", min_order: minOrder.toFixed(2), payment_methods: payments },
   });
   if (error) return { error: error.message || "Não foi possível salvar." };
 
