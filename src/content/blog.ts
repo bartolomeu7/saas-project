@@ -113,6 +113,7 @@ export const POSTS: BlogPost[] = [
     description:
       "Reforma tributária para MEI e pequenas empresas: o que muda a partir de 2027, o que fazer agora e como organizar vendas e caixa para errar menos na mudança.",
     publishedAt: "2026-12-16",
+    updatedAt: "2026-12-24",
     coverAlt: "Cinco tributos antigos dando lugar a CBS, IBS e Imposto Seletivo",
     images: [
       { src: "/blog/reforma-1.png", alt: "Cinco tributos antigos dando lugar a CBS, IBS e Imposto Seletivo" },
