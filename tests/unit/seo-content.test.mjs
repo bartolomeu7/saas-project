@@ -72,7 +72,8 @@ describe("Conteúdo comercial: só o que o produto comprovadamente faz", () => {
       /\bplaca\b/i,
       /menor pre[çc]o|mais barato|melhor (sistema|pre[çc]o|do mercado)|n[úu]mero 1|l[íi]der/i,
       /aument(e|ar|o) (o )?(seu )?(faturamento|lucro|vendas)|lucre|dobre|garantid[oa]/i,
-      /depoimento|avalia[çc][õo]es|clientes satisfeitos|mais de \d+/i,
+      // "Avaliações de clientes" pode aparecer como RECURSO do catálogo; o que não pode é prova social inventada (número, nota, elogio).
+      /depoimento|clientes satisfeitos|mais de \d+|\d+ avalia[çc][õo]es|avalia[çc][õo]es (positivas|dos nossos|de \d)|\d[,.]?\d? estrelas/i,
     ];
     for (const re of forbidden) assert.ok(!re.test(withoutComments), "texto proibido: " + re);
   });
