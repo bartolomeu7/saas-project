@@ -189,13 +189,16 @@ export default async function HomePage() {
               Catálogo online com carrinho, pedidos organizados por etapas e aviso de pedido novo dentro do sistema.
             </Heading>
             <ul className="flex flex-col gap-2">
-              {[...MODULE_DETAILS["Catálogo online"]!, ...MODULE_DETAILS["Pedidos online"]!].map((detail) => (
+              {[...MODULE_DETAILS["Catálogo online"]!.slice(0, 4), MODULE_DETAILS["Catálogo online"]!.at(-1)!, ...MODULE_DETAILS["Pedidos online"]!.slice(0, 2), MODULE_DETAILS["Pedidos online"]!.at(-1)!].map((detail) => (
                 <li key={detail} className="flex items-start gap-2 text-sm text-foreground">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                   {detail}
                 </li>
               ))}
             </ul>
+            <Link href="/recursos#online" className="site-link text-sm font-medium text-foreground">
+              Ver tudo que o catálogo e os pedidos fazem
+            </Link>
             <PrimaryCta trialLabel={trialLabel} />
           </div>
           <div className="site-grow">
