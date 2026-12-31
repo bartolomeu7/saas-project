@@ -12,6 +12,7 @@
  */
 
 import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
+import { AUTOMOTIVA_MD } from "./blog-automotiva.ts";
 import { CARDAPIO_MD } from "./blog-cardapio.ts";
 import { DORES_MEI_MD } from "./blog-dores-mei.ts";
 import { ERP_MD } from "./blog-erp.ts";
@@ -106,6 +107,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "sistema-para-estetica-automotiva-e-lava-rapido",
+    category: "orcamentos",
+    title: "Sistema para estética automotiva e lava-rápido: orçamento, agenda e ficha do carro",
+    metaTitle: "Sistema para estética automotiva e lava-rápido",
+    summary: "O que um sistema para estética automotiva e lava-rápido precisa ter: orçamento, agenda, ficha do carro, pacotes e caixa.",
+    description:
+      "Sistema para estética automotiva e lava-rápido: orçamento em PDF, agenda por profissional, placa e modelo do cliente, pacotes de lavagem e caixa.",
+    publishedAt: "2026-12-31",
+    coverAlt: "Agenda do dia de três profissionais de uma estética automotiva, com lavagens, polimentos e vitrificação",
+    images: [
+      { src: "/blog/automotiva-1.png", alt: "Agenda do dia de três profissionais de uma estética automotiva, com lavagens, polimentos e vitrificação" },
+      { src: "/blog/automotiva-2.png", alt: "Orçamento de serviço de exemplo com polimento, vitrificação e higienização somando o total", caption: "Orçamento em PDF, com a situação enviado, aprovado ou recusado." },
+      { src: "/blog/automotiva-3.png", alt: "Pacote de quatro lavagens comparado ao preço das lavagens avulsas, com a economia do cliente", caption: "Exemplo: o cliente paga menos por lavagem no pacote, e você recebe adiantado." },
+    ],
+    highlights: [
+      "Um sistema para estética automotiva e lava-rápido junta orçamento, agenda por profissional, ficha do carro e caixa.",
+      "A ficha do cliente guarda a placa e o modelo de cada carro, com busca pela placa; eles não aparecem na agenda nem na venda.",
+      "Pacotes de lavagem e pontos de fidelidade ajudam o cliente a voltar, e o agendamento online só reserva depois da sua aprovação.",
+      "O Prime Ges não emite nota fiscal, não cobra sinal pela internet e não tem checklist de vistoria nem ordem de serviço.",
+    ],
+    body: parseMarkdown(AUTOMOTIVA_MD),
+    related: ["como-montar-orcamento-que-o-cliente-aprova", "como-organizar-a-agenda-do-seu-negocio", "sistema-para-salao-de-beleza-e-barbearia"],
+  },
   {
     slug: "cardapio-online-para-lanchonete-e-delivery",
     category: "gestao",
