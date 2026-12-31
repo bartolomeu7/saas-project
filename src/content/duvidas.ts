@@ -36,7 +36,7 @@ export interface Doubt {
 }
 
 /** Data de publicação do conteúdo (sitemap e dados estruturados). Atualize ao revisar os textos. */
-export const DOUBTS_UPDATED_AT = "2026-11-25";
+export const DOUBTS_UPDATED_AT = "2026-12-30";
 
 export const DOUBTS: Doubt[] = [
   {
@@ -586,6 +586,303 @@ export const DOUBTS: Doubt[] = [
     limit: "Não emite nota fiscal e não calcula receitas nem ordens de produção.",
     screen: "caixa",
     related: ["como-controlar-estoque", "como-controlar-o-fluxo-de-caixa", "sistema-para-mercadinho"],
+  },
+  {
+    slug: "sistema-para-construcao-civil",
+    category: "Por tipo de negócio",
+    question: "Qual sistema usar em uma empresa de construção civil ou reformas?",
+    metaTitle: "Sistema para construção civil e reformas",
+    description:
+      "O que um sistema para construção civil pequena precisa ter: orçamento da obra, material, fornecedores e pagamento da turma. Veja o que o Prime Ges faz e não faz.",
+    answer:
+      "Uma pequena construtora, empreiteira ou equipe de reformas precisa montar o orçamento da obra, saber quanto cada cliente já pagou, controlar o material comprado e pagar a turma sem se perder nas contas.",
+    sections: [
+      {
+        heading: "Onde a obra costuma perder dinheiro",
+        items: [
+          "Orçamento feito no papel ou no WhatsApp, sem histórico do que foi combinado.",
+          "Material comprado e esquecido, sem conta a pagar registrada.",
+          "Cliente que pagou uma parte e ninguém sabe quanto falta.",
+          "Diária e vale da turma anotados de cabeça.",
+        ],
+      },
+      {
+        heading: "O que olhar antes de escolher",
+        items: [
+          "Orçamento com serviços e materiais, que dê para enviar em PDF.",
+          "Cobrança por cliente, com o que já foi pago e o que falta.",
+          "Compras com fornecedor, entrada no estoque e conta a pagar.",
+          "Controle de presença, vales e pagamento dos funcionários.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges junta o orçamento, o material e o pagamento da turma no mesmo lugar, com os nomes do dia a dia da obra.",
+      points: [
+        "Orçamento de obra com serviços e materiais, PDF para o cliente e situação enviado, aprovado ou recusado.",
+        "Cobrança de cada serviço feito, com o valor já pago e o que falta.",
+        "Compras: pedido ao fornecedor, recebimento com entrada no estoque e conta a pagar.",
+        "RH com presença, vales e fechamento de pagamentos da turma.",
+        "Financeiro com contas a pagar e a receber e o resultado do mês.",
+      ],
+    },
+    limit: "Não faz medição de obra nem cronograma, não emite nota fiscal e não substitui holerite, eSocial nem o contador.",
+    screen: "orcamento",
+    related: ["como-organizar-o-financeiro", "como-controlar-estoque", "sistema-de-gestao-para-mei"],
+  },
+  {
+    slug: "sistema-para-salao-de-beleza",
+    category: "Por tipo de negócio",
+    question: "Qual sistema usar em um salão de beleza ou barbearia?",
+    metaTitle: "Sistema para salão de beleza e barbearia",
+    description:
+      "O que um sistema para salão ou barbearia precisa ter: agenda por profissional, comanda, pacotes e comissão. Veja o que o Prime Ges faz e o que ele não faz.",
+    answer:
+      "Um salão ou barbearia precisa de agenda por profissional, registro do que foi feito em cada atendimento, controle de pacotes e de comissão, e um jeito de fazer o cliente voltar.",
+    sections: [
+      {
+        heading: "Problemas comuns",
+        items: [
+          "Horários marcados no caderno ou só no WhatsApp.",
+          "Comissão calculada de cabeça no fim do mês.",
+          "Pacote vendido sem ninguém saber quantas sessões restam.",
+          "Cliente que sumiu sem ninguém perceber.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges acompanha o atendimento do horário marcado até a venda.",
+      points: [
+        "Agenda por profissional, com o atendimento concluído virando venda.",
+        "Comanda com os serviços e produtos de cada atendimento.",
+        "Pacotes de sessões que o cliente usa nos próximos agendamentos.",
+        "Comissão por profissional nos relatórios, só de venda totalmente recebida.",
+        "Ficha de anamnese opcional, com as perguntas que a sua empresa define.",
+        "Link de agendamento online: o cliente pede um horário livre e você aprova.",
+        "Fidelidade com pontos e lista de aniversariantes.",
+      ],
+    },
+    limit: "As mensagens de WhatsApp abrem com o texto pronto e você decide cada envio: não há lembrete automático. Não emite nota fiscal.",
+    screen: "agenda",
+    related: ["sistema-para-lava-rapido", "como-controlar-o-fluxo-de-caixa", "como-escolher-sistema-para-pequenas-empresas"],
+  },
+  {
+    slug: "sistema-para-lanchonete",
+    category: "Por tipo de negócio",
+    question: "Qual sistema usar em uma lanchonete, pizzaria ou hamburgueria?",
+    metaTitle: "Sistema para lanchonete e pizzaria",
+    description:
+      "O que um sistema para lanchonete, pizzaria ou hamburgueria precisa ter: pedidos, adicionais, estoque, caixa e cardápio online. Veja o que o Prime Ges faz.",
+    answer:
+      "Uma lanchonete, pizzaria ou hamburgueria precisa registrar o pedido rápido, com adicionais e observação em cada item, acompanhar o estoque do que acaba, fechar o caixa e, se quiser, receber pedidos por um link.",
+    sections: [
+      {
+        heading: "Problemas comuns",
+        items: [
+          "Pedido anotado sem a observação do cliente.",
+          "Adicional esquecido na conta.",
+          "Insumo que acaba no meio do movimento.",
+          "Caixa que não bate no fim do turno.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges liga o pedido do balcão ao estoque e ao caixa, e abre um cardápio online.",
+      points: [
+        "Venda no balcão com adicionais e observação em cada item.",
+        "Estoque só dos produtos que você escolher, com alerta de estoque baixo.",
+        "Caixa com abertura, movimentações e fechamento com o saldo esperado.",
+        "Compras: pedido ao fornecedor, recebimento e conta a pagar.",
+        "Catálogo online no estilo da sua casa, com adicionais, observação e carrinho.",
+        "Pedidos online por etapas: novo, visto, em produção, pronto, saiu para entrega e concluído.",
+        "Fidelidade para o cliente voltar.",
+      ],
+    },
+    limit: "Sem cobrança online: o cliente informa como vai pagar na entrega, e o pedido não vira venda sozinho. Não emite nota fiscal.",
+    screen: "pedidos",
+    related: ["como-controlar-estoque", "como-controlar-o-fluxo-de-caixa", "sistema-para-padaria"],
+  },
+  {
+    slug: "sistema-para-acai-e-sobremesas",
+    category: "Por tipo de negócio",
+    question: "Qual sistema usar em uma loja de açaí ou sobremesas?",
+    metaTitle: "Sistema para loja de açaí e sobremesas",
+    description:
+      "O que um sistema para loja de açaí ou sobremesas precisa ter: venda rápida, adicionais, estoque de insumos e fidelidade. Veja o que o Prime Ges faz e não faz.",
+    answer:
+      "Uma loja de açaí ou sobremesas precisa vender rápido no balcão, cobrar os adicionais certos, saber o que está acabando e dar ao cliente um motivo para voltar.",
+    sections: [
+      {
+        heading: "Problemas comuns",
+        items: [
+          "Adicional servido e não cobrado.",
+          "Insumo que acaba sem aviso.",
+          "Fila no balcão por causa do registro lento.",
+          "Cliente fiel que ninguém reconhece.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges deixa a venda rápida e mostra o que está acabando.",
+      points: [
+        "Venda no balcão com adicionais e observação em cada item.",
+        "Estoque só dos insumos e produtos que você escolher, com alerta de estoque baixo.",
+        "Fidelidade com pontos, níveis e campanhas.",
+        "Catálogo online em que o cliente escolhe os adicionais, com pedidos acompanhados por etapas.",
+        "Caixa com abertura e fechamento, compras e fornecedores.",
+      ],
+    },
+    limit: "O tamanho vira produto separado, como “Açaí 300 ml” e “Açaí 500 ml”, e o sistema não baixa os insumos por receita. Não emite nota fiscal.",
+    screen: "venda",
+    related: ["como-controlar-estoque", "sistema-para-lanchonete", "sistema-para-padaria"],
+  },
+  {
+    slug: "sistema-para-loja-de-roupas",
+    category: "Por tipo de negócio",
+    question: "Qual sistema usar em uma loja de roupas pequena?",
+    metaTitle: "Sistema para loja de roupas pequena",
+    description:
+      "O que um sistema para loja de roupas pequena precisa controlar: peças, estoque, clientes e fidelidade. Veja o que o Prime Ges faz e o que ele não faz.",
+    answer:
+      "Uma loja de roupas pequena precisa saber quais peças tem, quanto vendeu, quem compra com frequência e quando repor, sem depender de caderno e de memória.",
+    sections: [
+      {
+        heading: "Onde a loja perde venda",
+        items: [
+          "Peça vendida que continua no estoque do caderno.",
+          "Reposição feita sem olhar o que sai mais.",
+          "Cliente fiel que ninguém reconhece.",
+          "Preço e custo que ninguém lembra de cabeça.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges liga a venda da peça ao estoque e ao cliente.",
+      points: [
+        "Cadastro das peças por categoria, com preço de venda e custo.",
+        "Estoque com saldo por peça, entrada de mercadoria e alerta de estoque baixo.",
+        "Venda com desconto e forma de pagamento, baixando o estoque.",
+        "Clientes com histórico, ranking e fidelidade por pontos.",
+        "Catálogo online com carrinho para receber pedidos.",
+      ],
+    },
+    limit: "Não tem grade de tamanho e cor: cada tamanho ou cor é cadastrado como um produto. Não emite nota fiscal.",
+    screen: "estoque",
+    related: ["como-controlar-estoque", "como-fazer-controle-de-vendas", "sistema-para-mercadinho"],
+  },
+  {
+    slug: "sistema-para-estetica-automotiva",
+    category: "Por tipo de negócio",
+    question: "Qual sistema usar em uma estética automotiva?",
+    metaTitle: "Sistema para estética automotiva",
+    description:
+      "O que um sistema para estética automotiva precisa ter: orçamento, agenda, serviços e ficha do cliente com o veículo. Veja o que o Prime Ges faz e não faz.",
+    answer:
+      "Uma estética automotiva precisa montar orçamento para os serviços maiores, marcar horários por profissional, saber qual veículo é de qual cliente e fazer o cliente voltar.",
+    sections: [
+      {
+        heading: "Problemas comuns",
+        items: [
+          "Orçamento passado só por mensagem, sem registro.",
+          "Placa e modelo do carro anotados em papel solto.",
+          "Horário marcado por conversa, com choque de agenda.",
+          "Cliente que fez um polimento e nunca mais voltou.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges acompanha o serviço do orçamento ao caixa.",
+      points: [
+        "Orçamento em PDF, com a situação enviado, aprovado ou recusado.",
+        "Agenda por profissional, com o atendimento concluído virando venda.",
+        "Ficha do cliente com a placa e o modelo do veículo, e busca pela placa.",
+        "Fidelidade com pontos, níveis e campanhas.",
+        "Link de agendamento online: o cliente pede um horário livre e você aprova.",
+      ],
+    },
+    limit: "A placa e o modelo ficam na ficha do cliente e não aparecem na agenda nem na venda. Não emite nota fiscal.",
+    screen: "orcamento",
+    related: ["sistema-para-lava-rapido", "como-controlar-o-fluxo-de-caixa", "como-escolher-sistema-para-pequenas-empresas"],
+  },
+  {
+    slug: "catalogo-ou-cardapio-online-para-receber-pedidos",
+    category: "Rotina da empresa",
+    question: "Como criar um catálogo ou cardápio online para receber pedidos?",
+    metaTitle: "Catálogo ou cardápio online para pedidos",
+    description:
+      "Como montar um catálogo ou cardápio online para receber pedidos: o que ele precisa ter e como acompanhar cada pedido. Veja o que o Prime Ges faz e não faz.",
+    answer:
+      "Para receber pedidos pela internet você precisa de uma página com os seus produtos e preços, um carrinho simples para o cliente e um jeito de acompanhar cada pedido até a entrega.",
+    sections: [
+      {
+        heading: "O que o catálogo precisa ter",
+        items: [
+          "Produtos em seções, com preço e foto.",
+          "Taxa de entrega e valor mínimo à vista.",
+          "Horário de funcionamento visível.",
+          "Forma de pagamento aceita, informada antes do pedido.",
+        ],
+      },
+      {
+        heading: "Como acompanhar os pedidos",
+        paragraphs: [
+          "Cada pedido precisa de uma situação clara (novo, em preparo, pronto, entregue). Assim o cliente não fica sem resposta e a equipe não perde pedido.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges cria um link com os seus produtos e organiza os pedidos que chegam por ele.",
+      points: [
+        "Link público com os produtos em seções, com adicionais, observação por item e carrinho.",
+        "Estilo visual do seu ramo, entre 12 opções.",
+        "Horário de funcionamento, pedido mínimo, formas de pagamento aceitas, tempo estimado e endereço da loja.",
+        "Taxa de entrega fixa, por bairro ou sem taxa.",
+        "Promoção com data para começar e terminar e selo “Mais pedido” nos produtos que mais saem.",
+        "Avaliações de clientes com pedido concluído, que você aprova antes de aparecerem.",
+        "Pedidos por etapas, com alerta de pedido novo e o aviso ao cliente no WhatsApp: você decide se envia.",
+      ],
+    },
+    limit: "Sem cobrança online: o cliente informa como vai pagar na entrega. O pedido não vira venda sozinho: estoque e caixa mudam quando você registra a venda.",
+    screen: "pedidos",
+    related: ["sistema-para-lanchonete", "como-fazer-controle-de-vendas", "como-controlar-estoque"],
+  },
+  {
+    slug: "agendamento-online-para-clientes",
+    category: "Rotina da empresa",
+    question: "Como deixar o cliente marcar horário pela internet?",
+    metaTitle: "Agendamento online para clientes",
+    description:
+      "Como deixar o cliente pedir horário pela internet sem perder o controle da agenda. Veja como funciona o link de agendamento do Prime Ges e o que ele não faz.",
+    answer:
+      "Para o cliente marcar pela internet você precisa de um link com os seus serviços, horários livres sempre atualizados e uma forma de confirmar o pedido antes de reservar, para não haver choque na agenda.",
+    sections: [
+      {
+        heading: "Por que aprovar antes de reservar?",
+        paragraphs: [
+          "Aprovar cada pedido evita dois clientes no mesmo horário e deixa você conferir o serviço antes de confirmar. O cliente pede; quem decide é o negócio.",
+        ],
+      },
+      {
+        heading: "O que pedir do sistema",
+        items: [
+          "Escolher quais serviços e profissionais aparecem no link.",
+          "Mostrar só os horários que estão livres.",
+          "Criar o agendamento na agenda quando você aprovar.",
+        ],
+      },
+    ],
+    prime: {
+      intro: "O Prime Ges dá um link de agendamento ligado à sua agenda.",
+      points: [
+        "Você escolhe os serviços e profissionais que aparecem no link.",
+        "O cliente vê os horários livres e faz o pedido.",
+        "O horário só fica reservado depois da sua aprovação, que cria o agendamento.",
+        "Concluir o atendimento gera a venda.",
+      ],
+    },
+    limit: "O cliente não paga pelo link e não é avisado sozinho quando você aprova ou recusa: a mensagem de WhatsApp sai do seu aparelho, e você decide enviar.",
+    screen: "agenda",
+    related: ["sistema-para-lava-rapido", "sistema-para-salao-de-beleza", "como-escolher-sistema-para-pequenas-empresas"],
   },
 ];
 
