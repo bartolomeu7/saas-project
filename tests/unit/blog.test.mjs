@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
+import { CARDAPIO_MD } from "../../src/content/blog-cardapio.ts";
 import { DORES_MEI_MD } from "../../src/content/blog-dores-mei.ts";
 import { ERP_MD } from "../../src/content/blog-erp.ts";
 import { ERP_MEI_MD } from "../../src/content/blog-erp-mei.ts";
@@ -212,6 +213,27 @@ describe("artigo de controle financeiro de obra", () => {
     for (const row of parts) assert.equal((sale * parseInt(row[1], 10)) / 100, number(row[2]));
     assert.equal(number(stages.at(-1)[2]), sale);
     assert.equal(parts.reduce((sum, row) => sum + number(row[2]), 0), sale);
+  });
+});
+
+describe("artigo de cardápio online", () => {
+  const post = getPost("cardapio-online-para-lanchonete-e-delivery");
+
+  it("palavra-chave, tamanho combinado, FAQ, 3 imagens, limites ditos e a conta do pedido fecha", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /Cardápio online para lanchonete e delivery/);
+    assert.ok(post.body.filter((block) => /cardápio/i.test(block.h2 ?? "")).length >= 3);
+    assert.ok(CARDAPIO_MD.length >= 6000 && CARDAPIO_MD.length <= 9000, "tamanho " + CARDAPIO_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    const text = textOf(post);
+    for (const limit of [/não cobra o cliente pela internet/, /Nada é enviado sozinho/, /não vira venda sozinho/, /não emite nota fiscal/, /não faz entregas/, /não confirma pagamento/]) assert.match(text, limit);
+    const [items, delivery, total] = [[0, 1, 2], 4, 5];
+    const rows = post.body.find((block) => "table" in block).table.rows.map((row) => Number(row[1]));
+    assert.equal(rows[items[0]] + rows[items[1]] + rows[items[2]], rows[3]);
+    assert.equal(rows[3] + rows[delivery], rows[total]);
+    assert.equal(2 * 32, rows[0]);
+    assert.equal(2 * 4, rows[1]);
   });
 });
 

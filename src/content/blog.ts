@@ -12,6 +12,7 @@
  */
 
 import { parseMarkdown, type BlogBlock } from "../lib/blog/markdown.ts";
+import { CARDAPIO_MD } from "./blog-cardapio.ts";
 import { DORES_MEI_MD } from "./blog-dores-mei.ts";
 import { ERP_MD } from "./blog-erp.ts";
 import { ERP_MEI_MD } from "./blog-erp-mei.ts";
@@ -105,6 +106,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "cardapio-online-para-lanchonete-e-delivery",
+    category: "gestao",
+    title: "Cardápio online para lanchonete e delivery: como montar e receber pedidos",
+    metaTitle: "Cardápio online para lanchonete e delivery: como montar",
+    summary: "Como montar um cardápio online para lanchonete e delivery: adicionais, taxa de entrega, pedidos por etapas e o que o sistema não faz.",
+    description:
+      "Cardápio online para lanchonete e delivery: o que ele precisa ter, como montar o seu, receber pedidos por etapas e o que o sistema não faz.",
+    publishedAt: "2026-12-31",
+    coverAlt: "Cardápio online no celular de uma lanchonete, com seções, produtos, adicionais e carrinho",
+    images: [
+      { src: "/blog/cardapio-1.png", alt: "Cardápio online no celular de uma lanchonete, com seções, produtos, adicionais e carrinho" },
+      { src: "/blog/cardapio-2.png", alt: "Pedido de exemplo com dois hambúrgueres, adicional de bacon, batata e taxa de entrega somando o total", caption: "O total do pedido: itens, adicional e taxa de entrega." },
+      { src: "/blog/cardapio-3.png", alt: "Etapas do pedido online: novo, visto, em produção, pronto, saiu para entrega e concluído", caption: "Você avança uma etapa de cada vez, e avisar o cliente é decisão sua." },
+    ],
+    highlights: [
+      "O cardápio online é um link com os seus produtos, adicionais e observação em cada item, para o pedido chegar completo.",
+      "A taxa de entrega pode ser fixa ou por bairro, e o pedido mínimo e o horário aparecem antes de o cliente pedir.",
+      "Cada pedido passa por seis etapas, com alerta de pedido novo; avisar o cliente abre o WhatsApp e você decide enviar.",
+      "O Prime Ges não cobra o cliente pela internet, não faz entregas e não emite nota fiscal.",
+    ],
+    body: parseMarkdown(CARDAPIO_MD),
+    related: ["fechamento-de-caixa-passo-a-passo", "como-fazer-inventario-de-estoque", "como-calcular-o-preco-de-venda"],
+  },
   {
     slug: "controle-financeiro-de-obra-e-reforma",
     category: "gestao",
