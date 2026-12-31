@@ -19,6 +19,7 @@ import { ERP_PRECO_MD } from "./blog-erp-preco.ts";
 import { ERP_VALE_A_PENA_MD } from "./blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
+import { OBRA_MD } from "./blog-obra.ts";
 import { PRECO_DE_VENDA_MD } from "./blog-preco-de-venda.ts";
 import { REFORMA_MD } from "./blog-reforma.ts";
 import { SALAO_MD } from "./blog-salao.ts";
@@ -104,6 +105,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "controle-financeiro-de-obra-e-reforma",
+    category: "gestao",
+    title: "Controle financeiro de obra e reforma: orçamento, material e pagamento da turma",
+    metaTitle: "Controle financeiro de obra e reforma: como fazer",
+    summary: "Como controlar o dinheiro de uma obra pequena ou reforma: orçamento, preço, recebimento em etapas, material e diárias da turma.",
+    description:
+      "Controle financeiro de obra e reforma: como montar o orçamento, chegar ao preço, receber em etapas e controlar o material e as diárias da turma.",
+    publishedAt: "2026-12-31",
+    coverAlt: "Do custo direto de uma reforma ao preço de venda, passando pelos imprevistos e pela margem de 20%",
+    images: [
+      { src: "/blog/obra-1.png", alt: "Do custo direto de uma reforma ao preço de venda, passando pelos imprevistos e pela margem de 20%" },
+      { src: "/blog/obra-2.png", alt: "Recebimento de uma obra em três etapas: entrada de 40%, meio da obra com 30% e entrega com 30%", caption: "A entrada de 40% quase cobre o material." },
+      { src: "/blog/obra-3.png", alt: "Fluxo da compra de material: pedido, recebimento, entrada no estoque e conta a pagar", caption: "Cada recebimento de material entra no estoque e gera a conta a pagar." },
+    ],
+    highlights: [
+      "O orçamento de obra separa mão de obra, material, imprevistos e margem, e sai em PDF para o cliente.",
+      "A margem entra no preço por divisão: somar a porcentagem ao custo deixa o lucro menor do que o planejado.",
+      "O Prime Ges registra a cobrança com saldo, a compra de material e as diárias da turma.",
+      "Ele não faz medição nem cronograma, não separa o resultado por obra e não emite nota fiscal.",
+    ],
+    body: parseMarkdown(OBRA_MD),
+    related: ["como-montar-orcamento-que-o-cliente-aprova", "como-calcular-o-preco-de-venda", "como-fazer-fluxo-de-caixa-em-7-passos"],
+  },
   {
     slug: "reforma-tributaria-mei-e-pequenas-empresas",
     category: "gestao",

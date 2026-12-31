@@ -9,6 +9,8 @@ import { ERP_PRECO_MD } from "../../src/content/blog-erp-preco.ts";
 import { ERP_VALE_A_PENA_MD } from "../../src/content/blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "../../src/content/blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "../../src/content/blog-lembrete.ts";
+import { OBRA_MD } from "../../src/content/blog-obra.ts";
+import { getDoubt } from "../../src/content/duvidas.ts";
 import { REFORMA_MD } from "../../src/content/blog-reforma.ts";
 import { PRECO_DE_VENDA_MD } from "../../src/content/blog-preco-de-venda.ts";
 import { SALAO_MD } from "../../src/content/blog-salao.ts";
@@ -44,7 +46,7 @@ describe("conteúdo do blog", () => {
       for (const part of splitLinks(textOf(p))) {
         if (!("href" in part)) continue;
         const [path, anchor] = part.href.split("#");
-        assert.ok(everyPage.includes(path) || getPost(path.replace(/^\/blog\//, "")), `${p.slug}: link ${part.href}`);
+        assert.ok(everyPage.includes(path) || getPost(path.replace(/^\/blog\//, "")) || getDoubt(path.replace(/^\/duvidas\//, "")), `${p.slug}: link ${part.href}`);
         if (anchor) assert.ok(read("src/config/marketing.ts").includes(`id: "${anchor}"`), `${p.slug}: âncora #${anchor}`);
       }
       assert.ok(splitLinks(textOf(p)).some((part) => "href" in part), p.slug + ": pelo menos um link interno");
@@ -177,6 +179,39 @@ describe("artigo de salão e barbearia", () => {
       commission += number(value);
     }
     assert.deepEqual([base, commission], [number(total[1]), number(total[3])]);
+  });
+});
+
+describe("artigo de controle financeiro de obra", () => {
+  const post = getPost("controle-financeiro-de-obra-e-reforma");
+  const number = (cell) => Number(cell.replace(".", "").replace(",", "."));
+
+  it("palavra-chave, tamanho combinado, FAQ, 3 imagens e limites ditos", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /Controle financeiro de obra e reforma/);
+    assert.ok(post.body.filter((block) => /obra|reforma/.test(block.h2 ?? "")).length >= 4);
+    assert.ok(OBRA_MD.length >= 6000 && OBRA_MD.length <= 9000, "tamanho " + OBRA_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    const text = textOf(post);
+    for (const limit of [/não monta cronograma nem faz medição/, /não substitui holerite, eSocial nem o contador/, /não emite nota fiscal/, /não sai separado por obra/, /não vira cobrança sozinho/]) assert.match(text, limit);
+  });
+
+  it("as contas do exemplo fecham: custo, imprevistos, preço com margem de 20% e as três etapas", () => {
+    const [price, stages] = post.body.filter((block) => "table" in block).map((block) => block.table.rows);
+    const [labor, material, freight, direct, extra, withExtra, sale, profit] = price.map((row) => number(row[1]));
+    const [workers, days, daily] = price[0][0].match(/(\d+) pedreiros x (\d+) dias x (\d+)/).slice(1).map(Number);
+    assert.equal(labor, workers * days * daily);
+    assert.equal(labor + material + freight, direct);
+    assert.equal(Math.round(direct * 0.08), extra);
+    assert.equal(direct + extra, withExtra);
+    assert.equal(Math.round(withExtra / 0.8), sale);
+    assert.equal(sale - withExtra, profit);
+    const parts = stages.slice(0, -1);
+    assert.equal(parts.reduce((sum, row) => sum + parseInt(row[1], 10), 0), 100);
+    for (const row of parts) assert.equal((sale * parseInt(row[1], 10)) / 100, number(row[2]));
+    assert.equal(number(stages.at(-1)[2]), sale);
+    assert.equal(parts.reduce((sum, row) => sum + number(row[2]), 0), sale);
   });
 });
 
