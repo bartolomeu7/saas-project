@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
+import { AUTOMOTIVA_MD } from "../../src/content/blog-automotiva.ts";
 import { CARDAPIO_MD } from "../../src/content/blog-cardapio.ts";
 import { DORES_MEI_MD } from "../../src/content/blog-dores-mei.ts";
 import { ERP_MD } from "../../src/content/blog-erp.ts";
@@ -234,6 +235,27 @@ describe("artigo de cardápio online", () => {
     assert.equal(rows[3] + rows[delivery], rows[total]);
     assert.equal(2 * 32, rows[0]);
     assert.equal(2 * 4, rows[1]);
+  });
+});
+
+describe("artigo de estética automotiva e lava-rápido", () => {
+  const post = getPost("sistema-para-estetica-automotiva-e-lava-rapido");
+  const number = (cell) => Number(cell.replace(".", ""));
+
+  it("palavra-chave, tamanho combinado, FAQ, 3 imagens, limites ditos e as contas dos exemplos fecham", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /Sistema para estética automotiva e lava-rápido/);
+    assert.ok(post.body.filter((block) => /estética|lava-rápido|carro/.test(block.h2 ?? "")).length >= 3);
+    assert.ok(AUTOMOTIVA_MD.length >= 6000 && AUTOMOTIVA_MD.length <= 9000, "tamanho " + AUTOMOTIVA_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    const text = textOf(post);
+    for (const limit of [/não emite nota fiscal/, /não cobra sinal/, /Nada é enviado sozinho/, /não tem checklist de vistoria nem ordem de serviço/, /não aparecem na agenda nem na venda/, /produtos não entram/]) assert.match(text, limit);
+    const [quote, pack] = post.body.filter((block) => "table" in block).map((block) => block.table.rows.map((row) => number(row[1])));
+    assert.equal(quote[0] + quote[1] + quote[2], quote[3]);
+    assert.equal(4 * 80, pack[0]);
+    assert.equal(pack[0] - pack[1], pack[2]);
+    assert.equal(pack[1] / 4, pack[3]);
   });
 });
 
