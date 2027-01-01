@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { BLOG_CATEGORIES, POSTS, getPost, latestPosts, relatedPosts, splitLinks } from "../../src/content/blog.ts";
 import { AUTOMOTIVA_MD } from "../../src/content/blog-automotiva.ts";
 import { CARDAPIO_MD } from "../../src/content/blog-cardapio.ts";
+import { ROUPAS_MD } from "../../src/content/blog-roupas.ts";
 import { DORES_MEI_MD } from "../../src/content/blog-dores-mei.ts";
 import { ERP_MD } from "../../src/content/blog-erp.ts";
 import { ERP_MEI_MD } from "../../src/content/blog-erp-mei.ts";
@@ -256,6 +257,26 @@ describe("artigo de estética automotiva e lava-rápido", () => {
     assert.equal(4 * 80, pack[0]);
     assert.equal(pack[0] - pack[1], pack[2]);
     assert.equal(pack[1] / 4, pack[3]);
+  });
+});
+
+describe("artigo de loja de roupas", () => {
+  const post = getPost("sistema-para-loja-de-roupas");
+  const number = (cell) => Number(cell.replace(".", ""));
+
+  it("palavra-chave, tamanho combinado, FAQ, 3 imagens, limites ditos e as contas dos exemplos fecham", () => {
+    for (const text of [post.title, post.metaTitle, post.description]) assert.match(text, /Sistema para loja de roupas/i);
+    assert.ok(post.body.filter((block) => /roupas|peça|estoque|cliente/i.test(block.h2 ?? "")).length >= 3);
+    assert.ok(ROUPAS_MD.length >= 6000 && ROUPAS_MD.length <= 9000, "tamanho " + ROUPAS_MD.length);
+    assert.ok(faqOf(post.body).length >= 3);
+    assert.equal(post.images.length, 3);
+    for (const image of post.images) assert.ok(existsSync(new URL(`../../public${image.src}`, import.meta.url)) && image.alt);
+    const text = textOf(post);
+    for (const limit of [/não emite nota fiscal/, /não tem grade de tamanho e cor/, /não tem um fluxo de troca/, /Nada é enviado sozinho/, /não cobra a cliente pela internet/, /não imprime etiquetas/]) assert.match(text, limit);
+    const [margin, fiado] = post.body.filter((block) => "table" in block).map((block) => block.table.rows.map((row) => number(row[1])));
+    assert.equal(margin[0] - margin[1], margin[2]);
+    assert.equal(margin[2] * 10, margin[3]);
+    assert.equal(fiado[0] - fiado[1], fiado[2]);
   });
 });
 

@@ -22,6 +22,7 @@ import { ERP_VALE_A_PENA_MD } from "./blog-erp-vale-a-pena.ts";
 import { FLUXO_CAIXA_MD } from "./blog-fluxo-caixa.ts";
 import { LEMBRETE_MD } from "./blog-lembrete.ts";
 import { OBRA_MD } from "./blog-obra.ts";
+import { ROUPAS_MD } from "./blog-roupas.ts";
 import { PRECO_DE_VENDA_MD } from "./blog-preco-de-venda.ts";
 import { REFORMA_MD } from "./blog-reforma.ts";
 import { SALAO_MD } from "./blog-salao.ts";
@@ -107,6 +108,30 @@ export function splitLinks(text: string): ({ text: string } | { text: string; hr
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "sistema-para-loja-de-roupas",
+    category: "estoque",
+    title: "Sistema para loja de roupas: estoque, vendas e clientes sem caderno",
+    metaTitle: "Sistema para loja de roupas",
+    summary: "O que um sistema para loja de roupas precisa controlar: peças, estoque, margem, fiado, clientes e catálogo online.",
+    description:
+      "Sistema para loja de roupas: cadastro de peças com custo, estoque com alerta, venda à vista ou fiado, fidelidade e catálogo online. Veja o que não faz.",
+    publishedAt: "2026-12-31",
+    coverAlt: "Lista de peças de uma loja de roupas com preço, custo e estoque, e duas peças com estoque baixo",
+    images: [
+      { src: "/blog/roupas-1.png", alt: "Lista de peças de uma loja de roupas com preço, custo e estoque, e duas peças com estoque baixo" },
+      { src: "/blog/roupas-2.png", alt: "Três camisetas com tamanho e cor diferentes, cada uma cadastrada como uma peça com o seu estoque", caption: "Sem grade de tamanho e cor: cada combinação é uma peça." },
+      { src: "/blog/roupas-3.png", alt: "Custo, preço de venda e margem de uma peça de roupa, com a margem de dez peças vendidas", caption: "Exemplo: custo 40, preço 90 e margem de 50 por peça." },
+    ],
+    highlights: [
+      "Um sistema para loja de roupas liga a peça ao estoque, à venda e ao cliente, com custo para ver a margem de cada item.",
+      "O Prime Ges não tem grade de tamanho e cor: cada tamanho e cor é cadastrado como uma peça separada, com um padrão de nome.",
+      "A venda aceita fiado por pagamento parcial, e o estoque baixa sozinho; cancelar a venda devolve a peça, sem fluxo de troca.",
+      "O Prime Ges não emite nota fiscal, não imprime etiquetas e o catálogo online não cobra a cliente pela internet.",
+    ],
+    body: parseMarkdown(ROUPAS_MD),
+    related: ["como-fazer-inventario-de-estoque", "como-calcular-o-preco-de-venda", "fechamento-de-caixa-passo-a-passo"],
+  },
   {
     slug: "sistema-para-estetica-automotiva-e-lava-rapido",
     category: "orcamentos",
