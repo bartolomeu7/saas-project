@@ -207,8 +207,8 @@ export const POSTS: BlogPost[] = [
   {
     slug: "reforma-tributaria-mei-e-pequenas-empresas",
     category: "gestao",
-    title: "Reforma Tributária 2026: como o MEI e as pequenas empresas serão afetados",
-    metaTitle: "Reforma Tributária 2026: MEI e pequenas empresas",
+    title: "Reforma Tributária: como o MEI e as pequenas empresas serão afetados",
+    metaTitle: "Reforma Tributária: MEI e pequenas empresas",
     summary: "O que muda para MEI e pequenas empresas a partir de 2027, em palavras simples, e como se organizar desde já.",
     description:
       "Reforma tributária para MEI e pequenas empresas: o que muda a partir de 2027, o que fazer agora e como organizar vendas e caixa para errar menos na mudança.",
@@ -232,11 +232,11 @@ export const POSTS: BlogPost[] = [
   {
     slug: "dores-do-mei-e-como-resolver",
     category: "gestao",
-    title: "As 5 maiores dores do MEI em 2026 (e como resolver sem complicar)",
-    metaTitle: "As 5 maiores dores do MEI em 2026 e como resolver",
+    title: "As 5 maiores dores do MEI (e como resolver sem complicar)",
+    metaTitle: "As 5 maiores dores do MEI e como resolver",
     summary: "Dinheiro misturado, estoque, lucro, agenda e reforma tributária: como resolver cada dor com organização simples.",
     description:
-      "Dores do MEI em 2026: dinheiro misturado, estoque sem controle, lucro invisível, agenda bagunçada e medo da reforma. Veja como resolver sem complicar nada.",
+      "Dores do MEI: dinheiro misturado, estoque sem controle, lucro invisível, agenda bagunçada e medo da reforma. Veja como resolver cada uma sem complicar nada.",
     publishedAt: "2026-12-16",
     coverAlt: "As cinco dores do MEI: dinheiro misturado, estoque, lucro, agenda e reforma tributária",
     images: [
@@ -280,11 +280,11 @@ export const POSTS: BlogPost[] = [
   {
     slug: "quanto-custa-um-erp-para-pequenas-empresas",
     category: "gestao",
-    title: "Quanto custa um ERP para pequenas empresas em 2026?",
-    metaTitle: "Quanto custa um ERP para pequenas empresas em 2026?",
+    title: "Quanto custa um ERP para pequenas empresas?",
+    metaTitle: "Quanto custa um ERP para pequenas empresas?",
     summary: "O que entra no preço de um sistema de gestão, os valores do Prime Ges e como comparar sem surpresa.",
     description:
-      "Quanto custa um ERP para pequenas empresas em 2026: o que compõe o preço, os valores dos planos do Prime Ges e como comparar propostas sem ter surpresas.",
+      "Quanto custa um ERP para pequenas empresas: o que compõe o preço, os valores dos planos do Prime Ges e como comparar propostas sem ter surpresas no contrato.",
     publishedAt: "2026-12-16",
     coverAlt: "Planos do Prime Ges em dezembro de 2026: teste grátis, mensal, trimestral e anual",
     images: [

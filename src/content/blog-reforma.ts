@@ -1,5 +1,5 @@
 /**
- * Texto do artigo "Reforma Tributária 2026: MEI e pequenas empresas". Regras conferidas em 16/12/2026
+ * Texto do artigo "Reforma Tributária: MEI e pequenas empresas". Regras conferidas em 16/12/2026
  * (notícias da Receita Federal sobre as Resoluções CGSN 190 e 194/2026): revise quando sair norma nova.
  */
 export const REFORMA_MD = `Sempre que o assunto é imposto, o dono de pequeno negócio sente o mesmo frio na barriga: vai ficar mais caro, vai ter mais papel, e se eu errar? Com a reforma tributária, a dúvida aumentou, porque as regras chegam aos poucos e cheias de siglas. Este guia explica em palavras simples a reforma tributária para MEI e pequenas empresas, o que muda na prática e o que dá para organizar desde já.
