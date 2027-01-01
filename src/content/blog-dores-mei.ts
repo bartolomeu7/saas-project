@@ -1,4 +1,4 @@
-/** Texto do artigo "As 5 maiores dores do MEI em 2026" (mesmo formato simples dos outros artigos, ver blog-lembrete.ts). */
+/** Texto do artigo "As 5 maiores dores do MEI" (mesmo formato simples dos outros artigos, ver blog-lembrete.ts). */
 export const DORES_MEI_MD = `Quem é MEI faz de tudo: vende, compra, atende, cobra e ainda tenta fechar as contas à noite. No meio disso, os mesmos problemas voltam todo mês. Este artigo reúne as cinco dores do MEI mais comuns, que também são problemas de pequenas empresas, e mostra como resolver cada uma com organização simples, sem curso de administração e sem planilha complicada.
 
 ## Quais são as principais dores do MEI?

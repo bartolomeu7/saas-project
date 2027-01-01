@@ -1,5 +1,5 @@
 /**
- * Texto do artigo "Quanto custa um ERP para pequenas empresas em 2026?".
+ * Texto do artigo "Quanto custa um ERP para pequenas empresas?".
  * Os valores dos planos são os da página /precos em 16/12/2026: se um plano mudar, mude aqui também.
  */
 export const ERP_PRECO_MD = `Antes de trocar o caderno por um sistema, todo dono de pequeno negócio faz a mesma pergunta: quanto vai custar? A dúvida faz sentido, porque o preço anunciado nem sempre é o que chega na fatura. Este guia mostra o que compõe o valor, quanto custa o Prime Ges e como comparar propostas sem surpresa.
@@ -21,7 +21,7 @@ Não existe um preço único. Cada fornecedor cobra de um jeito: por usuário, p
 
 ![Itens que compõem o preço de um sistema de gestão](img:2)
 
-## Quanto custa o Prime Ges em 2026?
+## Quanto custa o Prime Ges?
 
 Estes são os valores publicados em dezembro de 2026. Preços podem mudar, então confira a [página de planos](/precos) antes de decidir.
 
