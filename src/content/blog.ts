@@ -334,6 +334,7 @@ export const POSTS: BlogPost[] = [
     description:
       "Sistema para salão de beleza e barbearia: agenda online, agendamento pelo link, comissão por profissional, pacotes, caixa e como escolher o seu.",
     publishedAt: "2026-12-16",
+    updatedAt: "2027-01-01",
     coverAlt: "Agenda de três profissionais de um salão com os horários do dia preenchidos",
     images: [
       { src: "/blog/salao-1.png", alt: "Agenda de três profissionais de um salão com os horários do dia preenchidos" },
