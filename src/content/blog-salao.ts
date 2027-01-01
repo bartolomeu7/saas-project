@@ -91,13 +91,14 @@ O Prime Ges não emite nota fiscal. Se o seu salão precisa emitir, use o emisso
 
 ## Como começar a usar no seu salão ou barbearia?
 
-1. Cadastre os serviços com preço e duração.
-2. Cadastre a equipe e a disponibilidade de cada um.
-3. Lance os horários já marcados para as próximas semanas.
-4. Passe a concluir cada atendimento no sistema.
-5. Depois de uma semana, divulgue o link de agendamento.
+1. Escolha o ramo **Salão / Barbearia / Estética** no cadastro da empresa: o menu passa a usar nomes do seu dia a dia, como **Atendimentos** (a comanda) e **Produtos para vender**.
+2. Cadastre os serviços com preço e duração.
+3. Cadastre a equipe e a disponibilidade de cada um.
+4. Lance os horários já marcados para as próximas semanas.
+5. Passe a concluir cada atendimento no sistema.
+6. Depois de uma semana, divulgue o link de agendamento.
 
-Não tente cadastrar tudo de uma vez. Com serviços e equipe prontos, a agenda já funciona, e os clientes entram conforme aparecem. Veja os detalhes na página de [recursos para atender](/recursos#atendimento) e de [agendamento online](/recursos#online).
+Não tente cadastrar tudo de uma vez. Com serviços e equipe prontos, a agenda já funciona, e os clientes entram conforme aparecem. Veja os detalhes na página de [recursos para atender](/recursos#atendimento) e de [agendamento online](/recursos#online). Para uma resposta curta, leia [qual sistema usar em um salão de beleza ou barbearia](/duvidas/sistema-para-salao-de-beleza).
 
 ## Perguntas frequentes
 
